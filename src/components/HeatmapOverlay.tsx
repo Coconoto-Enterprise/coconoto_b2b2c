@@ -61,6 +61,134 @@ type Element = {
   deviceCounts: Record<string, number>;
 };
 
+type ElementBox = {
+  key: string;
+  label: string;
+  count: number;
+  x: number;   // document coordinates INSIDE the iframe, unscaled
+  y: number;
+  w: number;
+  h: number;
+  precise: boolean; // true = matched a real DOM node, false = recorded centroid
+};
+
+const JUNK_TAGS = new Set(['body', 'html', 'canvas', 'svg', 'line', 'path', 'g', 'img', 'br', 'script', 'style']);
+const NON_LATIN = /[^\u0000-\u00ff]/;
+
+function normalizeHref(raw: string): string {
+  if (!raw) return '';
+  try {
+    const u = new URL(raw, 'https://www.coconoto.africa');
+    return u.pathname + u.search;
+  } catch {
+    return raw;
+  }
+}
+
+/**
+ * Resolve recorded click targets against the LIVE page in the iframe.
+ *
+ * Recorded clicks only carry a tag, some text, an href and a viewport-relative
+ * position. Drawing a box at the average click position is wrong: the same nav
+ * link was clicked at 1272px, 1500px, 1536px and 1920px wide, so its "average"
+ * position matches no real layout. The live iframe already has the real DOM,
+ * so look the element up by href/text and use its actual bounding rect.
+ */
+function resolveElementBoxes(
+  doc: Document,
+  elements: Element[],
+  renderWidth: number,
+  renderHeight: number,
+): ElementBox[] {
+  const scrollY = doc.defaultView?.scrollY || 0;
+  const candidates = Array.from(
+    doc.querySelectorAll('a, button, input, select, textarea, h1, h2, h3, h4, p, label, [role="button"]'),
+  ).filter((n) => !n.closest('[aria-hidden="true"]')) as HTMLElement[];
+
+  const textOf = (n: HTMLElement) => (n.innerText || n.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+  const boxes: ElementBox[] = [];
+  for (const e of elements) {
+    const tag = (e.tag || '').toLowerCase();
+    if (JUNK_TAGS.has(tag)) continue;
+
+    const rawText = (e.text || '').replace(/\s+/g, ' ').trim();
+    // Multi-line dumps (the hidden SEO nav) and translated foreign text
+    // cannot be matched to the English page — they only produce noise.
+    if (rawText.includes('\n')) continue;
+    if (!rawText && !e.href) continue;
+    if (!rawText && NON_LATIN.test(e.text || '')) continue;
+    if (!/[A-Za-z0-9]/.test(rawText) && !e.href) continue;
+
+    const label = rawText.length > 34 ? `${rawText.slice(0, 33)}…` : (rawText || tag);
+    const needle = rawText.slice(0, 40).toLowerCase();
+    const href = normalizeHref(e.href);
+
+    let node: HTMLElement | null = null;
+    if (href) {
+      const links = candidates.filter((n) => {
+        if (n.tagName.toLowerCase() !== 'a') return false;
+        return normalizeHref(n.getAttribute('href') || '') === href;
+      });
+      // Prefer the link whose visible text also matches; several links can
+      // share a destination (logo + "Home", nav + footer).
+      node = links.find((n) => needle && textOf(n).startsWith(needle)) || links[0] || null;
+    }
+    if (!node && needle) {
+      node = candidates.find((n) => textOf(n).startsWith(needle)) || null;
+    }
+
+    const base = { key: e.key, label, count: e.count };
+    if (node) {
+      const r = node.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        boxes.push({
+          ...base,
+          x: Math.round(r.left + r.width / 2),
+          y: Math.round(scrollY + r.top + r.height / 2),
+          w: Math.round(Math.min(300, Math.max(36, r.width))),
+          h: Math.round(Math.min(80, Math.max(20, r.height))),
+          precise: true,
+        });
+        continue;
+      }
+    }
+    // A generic container with no href that cannot be matched is just noise
+    // (e.g. a div whose text is the whole hidden SEO nav). Drop it.
+    if (!href && (tag === 'div' || tag === 'span')) continue;
+
+    // Honest fallback: the recorded centroid, clearly marked as approximate.
+    const w = Math.min(240, Math.max(70, label.length * 7 + 18));
+    boxes.push({
+      ...base,
+      x: Math.min(renderWidth - w / 2 - 8, Math.max(w / 2 + 8, Math.round(e.nx * renderWidth))),
+      y: Math.round(e.sy + e.ny * renderHeight),
+      w,
+      h: 24,
+      precise: false,
+    });
+  }
+
+  // Highest count first, then nudge overlapping approximate boxes downward.
+  boxes.sort((a, b) => b.count - a.count || a.y - b.y);
+  const placed: ElementBox[] = [];
+  for (const b of boxes) {
+    let tries = 0;
+    while (
+      tries < 5 &&
+      !b.precise &&
+      placed.some((p) => Math.abs(p.x - b.x) < (p.w + b.w) / 2 + 6 && Math.abs(p.y - b.y) < (p.h + b.h) / 2 + 6)
+    ) {
+      b.y += 30;
+      tries++;
+    }
+    // Precise boxes must stay on their element; drop only overlapping ones.
+    if (placed.some((p) => Math.abs(p.x - b.x) < (p.w + b.w) / 2 + 4 && Math.abs(p.y - b.y) < (p.h + b.h) / 2 + 4)) continue;
+    placed.push(b);
+  }
+  return placed;
+}
+
 /**
  * Blend a heat value (0..1) into the classic heat colour ramp:
  * blue (cool) → green → yellow → orange → red (hot).
@@ -275,6 +403,17 @@ export default function HeatmapOverlay({ data, device, onDeviceChange, loading }
   const scaledWidth = renderWidth * scale;
   const panelHeight = renderHeight * scale;
 
+  // Re-resolve when the iframe document changes (page/path/device switch).
+  const [domVersion, setDomVersion] = useState(0);
+  useEffect(() => { setDomVersion((v) => v + 1); }, [iframeBody, docHeight]);
+
+  const elementBoxes = useMemo(() => {
+    if (!showElements || !iframeBody) return [];
+    const doc = iframeBody.ownerDocument;
+    if (!doc) return [];
+    return resolveElementBoxes(doc, data?.elements || [], renderWidth, renderHeight);
+  }, [showElements, iframeBody, data, renderWidth, renderHeight, domVersion]);
+
   const interactiveClicks = clicks.filter((c) => c.interactive).length;
 
   // ── Heat layer, rendered INSIDE the iframe document ─────────────────────
@@ -330,28 +469,31 @@ export default function HeatmapOverlay({ data, device, onDeviceChange, loading }
         />
       ))}
 
-      {showElements && (data?.elements || []).slice(0, 25).map((e, i) => (
+      {showElements && elementBoxes.map((b) => (
         <div
-          key={`e${i}`}
+          key={b.key}
+          title={b.precise ? `${b.count}× ${b.label} — matched on the live page` : `${b.count}× ${b.label} — approximate position`}
           style={{
             position: 'absolute',
-            left: `${e.nx * 100}%`,
-            top: e.sy + e.ny * renderHeight,
-            width: 190 * blobSize,
-            height: 26 * blobSize,
+            left: b.x,
+            top: b.y,
+            width: b.w,
+            height: b.h,
             transform: 'translate(-50%, -50%)',
-            border: '2px solid rgba(23,173,16,0.9)',
+            border: `2px ${b.precise ? 'solid' : 'dashed'} rgba(23,173,16,0.9)`,
             background: 'rgba(23,173,16,0.10)',
             borderRadius: 4,
           }}
         >
           <span style={{
-            position: 'absolute', top: -16, left: 0,
+            position: 'absolute', top: -17, left: 0,
             padding: '1px 5px', borderRadius: 3,
             background: GREEN, color: '#fff',
-            fontSize: 11, fontFamily: 'sans-serif', whiteSpace: 'nowrap',
+            fontSize: 11, fontFamily: 'sans-serif',
+            whiteSpace: 'nowrap', maxWidth: 260,
+            overflow: 'hidden', textOverflow: 'ellipsis',
           }}>
-            {e.count}× {e.text || e.tag || e.key}
+            {b.count}× {b.label}{b.precise ? '' : ' (approx.)'}
           </span>
         </div>
       ))}

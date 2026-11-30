@@ -123,7 +123,24 @@ try {
 
   const elementToggle = page.getByText('Show element boxes');
   await elementToggle.waitFor();
+  await page.getByRole('checkbox').check();
+  await page.waitForTimeout(400);
   log('Element boxes toggle renders', true);
+
+  // Boxes must sit on real DOM elements, not at averaged click coordinates.
+  const boxInfo = await page.frameLocator('iframe[title*="Heatmap preview"]').locator('body').evaluate(() => {
+    const layer = document.getElementById('__heatmap_layer');
+    const boxes = Array.from(layer?.querySelectorAll('[title*="matched on the live page"], [title*="approximate position"]') || []);
+    return {
+      count: boxes.length,
+      precise: boxes.filter((b) => b.getAttribute('title')?.includes('matched on the live page')).length,
+      widths: boxes.map((b) => parseFloat(b.style.width) || 0),
+    };
+  });
+  log('Element boxes resolve against the live DOM', boxInfo.precise > 0,
+    `${boxInfo.precise}/${boxInfo.count} precise`);
+  log('Boxes are sized to their elements, not a fixed 190px', boxInfo.widths.some((w) => w !== 190),
+    `widths: ${boxInfo.widths.map(Math.round).join(', ')}`);
 
   // Element ranking.
   const ranking = page.getByText('What they click most');
