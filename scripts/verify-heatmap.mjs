@@ -135,14 +135,39 @@ try {
   // not compressed into the first viewport. Switch back to density first.
   await page.getByRole('button', { name: 'Density' }).click();
   await page.waitForTimeout(200);
-  const blobTops = await page.locator('div[style*="radial-gradient"]').evaluateAll(
-    (els) => els.map((e) => parseFloat(e.style.top) || 0),
-  );
-  log('Below-fold click positioned at document Y', blobTops.some((t) => t > 500), `blob tops: ${blobTops.map(Math.round).join(', ')}`);
+  const blobTops = await page.frameLocator('iframe[title*="Heatmap preview"]')
+    .locator('#__heatmap_layer div[style*="radial-gradient"]')
+    .evaluateAll((els) => els.map((e) => parseFloat(e.style.top) || 0));
+  log('Below-fold click positioned at document Y', blobTops.some((t) => t > 1200), `blob tops: ${blobTops.map(Math.round).join(', ')}`);
 
   const fullPageLabel = page.getByText(/Full page ·/);
   await fullPageLabel.waitFor();
   log('Full-page height indicator renders', true, await fullPageLabel.textContent());
+
+  // The heat layer must be inside the iframe document — one scroll surface,
+  // so no second scrollbar and no drift between page and blobs.
+  const heatLayerCount = await page.frameLocator('iframe[title*="Heatmap preview"]').locator('#__heatmap_layer').count();
+  log('Heat layer portalled into the iframe document', heatLayerCount === 1, `${heatLayerCount} layers`);
+  const scrollbarHidden = await page.frameLocator('iframe[title*="Heatmap preview"]').locator('#__heatmap_preview_style').count();
+  log('Duplicate iframe scrollbar hidden', scrollbarHidden === 1, `${scrollbarHidden} style tags`);
+
+  // Exactly one scroll surface: the outer preview panel must not scroll at all.
+  const outerScroll = await page.locator('iframe[title*="Heatmap preview"]').evaluate(
+    (iframe) => {
+      const panel = iframe.closest('div[class*="rounded-lg"]');
+      return panel ? panel.scrollHeight - panel.clientHeight : -1;
+    },
+  );
+  log('No second scroll surface on the preview panel', outerScroll <= 1, `overflow=${outerScroll}px`);
+
+  // Scrolling the iframe moves the page and its blobs together.
+  const frame = page.frameLocator('iframe[title*="Heatmap preview"]');
+  await frame.locator('body').evaluate(() => window.scrollTo(0, 1200));
+  await page.waitForTimeout(250);
+  const frameScrollY = await frame.locator('body').evaluate(() => window.scrollY);
+  log('Preview scrolls as one document', frameScrollY > 800, `scrollY=${frameScrollY}`);
+  const blobStillThere = await frame.locator('#__heatmap_layer div[style*="radial-gradient"]').count();
+  log('Heat blobs survive scrolling', blobStillThere > 0, `${blobStillThere} blobs`);
 
   // Device switch triggers API call with device param.
   let heatDeviceCalled = null;
