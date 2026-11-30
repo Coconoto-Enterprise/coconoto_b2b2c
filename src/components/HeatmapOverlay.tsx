@@ -24,7 +24,7 @@
  * visitors saw, and nx/ny map directly onto the iframe's content box.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type UIEvent } from 'react';
 
 const GREEN = '#17AD10';
 
@@ -50,7 +50,7 @@ type Click = {
 
 type Element = {
   key: string; tag: string; text: string; id: string; href: string;
-  count: number; interactiveCount: number;
+  count: number; interactiveCount: number; linkCount: number;
   nx: number; ny: number; sy: number;
   deviceCounts: Record<string, number>;
 };
@@ -91,23 +91,25 @@ function heatColor(t: number): string {
  * relative to the hottest cell.
  */
 function buildBlobs(clicks: Click[], gridSize: number) {
-  const cells = new Map<string, { nx: number; ny: number; count: number; clicks: Click[] }>();
+  const cells = new Map<string, { nx: number; ny: number; sy: number; count: number; clicks: Click[] }>();
 
   clicks.forEach((c) => {
     const gx = Math.floor(c.nx * gridSize);
     const gy = Math.floor(c.ny * gridSize);
     const key = `${gx}:${gy}`;
-    if (!cells.has(key)) cells.set(key, { nx: 0, ny: 0, count: 0, clicks: [] });
+    if (!cells.has(key)) cells.set(key, { nx: 0, ny: 0, sy: 0, count: 0, clicks: [] });
     const cell = cells.get(key)!;
     cell.count++;
     cell.nx += c.nx;
     cell.ny += c.ny;
+    cell.sy += c.sy || 0;
     cell.clicks.push(c);
   });
 
   const raw = Array.from(cells.values()).map((cell) => ({
     nx: cell.nx / cell.count,
     ny: cell.ny / cell.count,
+    sy: cell.sy / cell.count,
     count: cell.count,
     clicks: cell.clicks,
   }));
@@ -139,6 +141,7 @@ function buildBlobs(clicks: Click[], gridSize: number) {
           group.count += other.count;
           group.nx = group.clicks.reduce((a, c) => a + c.nx, 0) / group.clicks.length;
           group.ny = group.clicks.reduce((a, c) => a + c.ny, 0) / group.clicks.length;
+          group.sy = group.clicks.reduce((a, c) => a + (c.sy || 0), 0) / group.clicks.length;
         }
       });
       merged.push(group);
@@ -177,10 +180,11 @@ export default function HeatmapOverlay({ data, device, onDeviceChange, loading }
   const [blobSize, setBlobSize] = useState(1);
   const [mode, setMode] = useState<'density' | 'dots'>('density');
   const [showElements, setShowElements] = useState(false);
-  const [hovered, setHovered] = useState<{ x: number; y: number; label: string; count: number } | null>(null);
+  const [hovered, setHovered] = useState<{ x: number; y: number; sy: number; label: string; count: number } | null>(null);
   const [iframeReady, setIframeReady] = useState(false);
   const [scale, setScale] = useState(1);
   const [panelWidth, setPanelWidth] = useState(0);
+  const [docHeight, setDocHeight] = useState(0);
   const panelRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
 
@@ -200,20 +204,22 @@ export default function HeatmapOverlay({ data, device, onDeviceChange, loading }
   }, [data?.path]);
 
   // Reset ready state when we navigate to a different page.
-  useEffect(() => { setIframeReady(false); }, [iframeSrc]);
+  useEffect(() => {
+    setIframeReady(false);
+    setDocHeight(0);
+  }, [iframeSrc]);
 
   // ── Fit the real viewport into the panel ────────────────────────────────
-  // The iframe renders at the true viewport size (e.g. 1440x900) and is then
-  // scaled down with a CSS transform. The heat overlay lives inside the same
-  // transformed wrapper, so it scales in lockstep — no coordinate maths
-  // needed beyond the 0..1 normalised click positions.
+  // Width is constrained by the panel; height is NOT — the page is allowed to
+  // be as tall as it really is and the preview scrolls. This shows the whole
+  // page instead of only the first screen.
   const PANEL_H = 560;
   useEffect(() => {
     const compute = () => {
       const el = panelRef.current;
       if (!el) return;
       const availW = el.clientWidth;
-      const s = Math.min(availW / viewport.w, PANEL_H / viewport.h, 1);
+      const s = Math.min(availW / viewport.w, 1);
       setScale(s > 0 ? s : 1);
       setPanelWidth(availW);
     };
@@ -222,6 +228,38 @@ export default function HeatmapOverlay({ data, device, onDeviceChange, loading }
     if (panelRef.current) ro.observe(panelRef.current);
     return () => ro.disconnect();
   }, [viewport.w, viewport.h]);
+
+  // ── Measure the embedded page's FULL height ─────────────────────────────
+  // The iframe runs at a real viewport height (e.g. 900px) so the layout is
+  // identical to a visitor's screen. Its document is often much taller; we
+  // read scrollHeight (same-origin iframe) and give the scroll container that
+  // full height, scaled down by the same factor as the width.
+  useEffect(() => {
+    if (!iframeReady) return;
+    let cancelled = false;
+    const measure = () => {
+      const frame = frameRef.current;
+      if (!frame?.contentDocument) return;
+      const h = frame.contentDocument.documentElement?.scrollHeight || viewport.h;
+      if (!cancelled) setDocHeight(Math.max(h, viewport.h));
+    };
+    measure();
+    // Lazy images and async sections grow the page after first paint.
+    const t1 = setTimeout(measure, 700);
+    const t2 = setTimeout(measure, 2000);
+    return () => { cancelled = true; clearTimeout(t1); clearTimeout(t2); };
+  }, [iframeReady, viewport.h, iframeSrc]);
+
+  // Keep the iframe's internal scroll in sync with the outer preview scroll.
+  // The iframe itself is pointer-events:none, so the only way to move through
+  // the page is this outer container.
+  // Deliberately no scrollTop state: re-rendering thousands of blobs on every
+  // scroll event would stutter. The sticky iframe already shows where you are.
+  const onScroll = (e: UIEvent<HTMLDivElement>) => {
+    const top = e.currentTarget.scrollTop;
+    const frame = frameRef.current;
+    if (frame?.contentWindow) frame.contentWindow.scrollTo(0, top / scale);
+  };
 
   const blobs = useMemo(() => {
     if (mode !== 'density' || !clicks.length) return [];
@@ -232,9 +270,10 @@ export default function HeatmapOverlay({ data, device, onDeviceChange, loading }
   const renderHeight = viewport.h;
   // Centre the scaled page inside the panel. Using `translateX(-50%)` here
   // would be wrong: the percentage is of the *unscaled* 1440px width, so the
-  // page would over-shift left. We compute the offset from the scaled width.
+  // page would over-shift left.
   const scaledWidth = renderWidth * scale;
   const leftOffset = Math.max(0, (panelWidth - scaledWidth) / 2);
+  const fullHeightPx = Math.max(docHeight || renderHeight, renderHeight) * scale;
 
   const interactiveClicks = clicks.filter(c => c.interactive).length;
 
@@ -332,9 +371,13 @@ export default function HeatmapOverlay({ data, device, onDeviceChange, loading }
         </span>
       </div>
 
-      {/* ── The page + overlay ──────────────────────────────────────────── */}
-      <div ref={panelRef} className="relative rounded-lg border border-gray-300 bg-gray-100 overflow-hidden"
-        style={{ height: 560 }}>
+      {/* ── The page + overlay (full document, scrollable) ─────────────── */}
+      <div
+        ref={panelRef}
+        onScroll={onScroll}
+        className="relative rounded-lg border border-gray-300 bg-gray-100"
+        style={{ height: PANEL_H, overflowY: 'auto', overflowX: 'hidden' }}
+      >
         {!iframeReady && (
           <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-500 z-20 bg-gray-100">
             Loading {data?.path || '/'}…
@@ -347,51 +390,63 @@ export default function HeatmapOverlay({ data, device, onDeviceChange, loading }
           </div>
         )}
 
-        {/* Sizing wrapper: we render the iframe at the real viewport size and
-            scale it down to fit the panel. The overlay below uses the same
-            scaled box so heat positions land on the right pixels. */}
-        <div
-          className="absolute top-0"
-          style={{
-            left: leftOffset,
-            width: renderWidth,
-            height: renderHeight,
-            transformOrigin: 'top left',
-            transform: `scale(${scale})`,
-          }}
-        >
-          <iframe
-            ref={frameRef}
-            src={iframeSrc}
-            title={`Heatmap preview of ${data?.path || '/'}`}
-            onLoad={() => setIframeReady(true)}
-            className="border-0 bg-white pointer-events-none"
-            style={{ width: renderWidth, height: renderHeight }}
-            // The preview must never be interactive: a click inside it would
-            // navigate the embedded page and break the overlay. `allow-scripts`
-            // is needed so the SPA boots and renders; `allow-same-origin` lets
-            // it load its own assets. No `allow-top-navigation` — links inside
-            // the preview stay trapped in the frame.
-            sandbox="allow-scripts allow-same-origin allow-popups"
-          />
+        {/* Full document height, scaled to the same factor as the width. */}
+        <div className="relative" style={{ height: fullHeightPx, width: '100%' }}>
+          {/* Sticky viewport: the iframe stays pinned while the outer container
+              scrolls, and its own content is scrolled in sync by onScroll(). */}
+          <div
+            className="sticky top-0 overflow-hidden"
+            style={{ left: leftOffset, width: scaledWidth, height: renderHeight * scale, marginLeft: leftOffset }}
+          >
+            <div
+              style={{
+                width: renderWidth,
+                height: renderHeight,
+                transformOrigin: 'top left',
+                transform: `scale(${scale})`,
+              }}
+            >
+              <iframe
+                ref={frameRef}
+                src={iframeSrc}
+                title={`Heatmap preview of ${data?.path || '/'}`}
+                onLoad={() => setIframeReady(true)}
+                className="border-0 bg-white pointer-events-none"
+                style={{ width: renderWidth, height: renderHeight }}
+                // The preview must never be interactive: a click inside it would
+                // navigate the embedded page and break the overlay. `allow-scripts`
+                // is needed so the SPA boots; `allow-same-origin` lets it load its
+                // assets and lets us read scrollHeight. No top-navigation.
+                sandbox="allow-scripts allow-same-origin allow-popups"
+              />
+            </div>
+          </div>
 
-          {/* ── Heat overlay ── */}
-          <div className="absolute inset-0 pointer-events-none">
+          {/* ── Heat overlay across the WHOLE document ──
+              A click's real page position is sy (page scroll at click time)
+              + ny × viewport height. Both are in unscaled px; multiply by the
+              same `scale` as the iframe so blobs land on the right element. */}
+          <div
+            className="absolute pointer-events-none"
+            style={{ top: 0, left: leftOffset, width: scaledWidth, height: fullHeightPx }}
+          >
             {mode === 'density' && blobs.map((b, i) => {
               const radius = 46 * blobSize;
               const size = radius * 2;
+              const colour = heatColor(b.intensity);
+              const rgba = (a: number) => colour.replace('rgb', 'rgba').replace(')', `, ${a})`);
               return (
                 <div
                   key={`b${i}`}
                   className="absolute rounded-full"
                   style={{
                     left: `${b.nx * 100}%`,
-                    top: `${b.ny * 100}%`,
+                    top: (b.sy + b.ny * renderHeight) * scale,
                     width: size,
                     height: size,
                     transform: 'translate(-50%, -50%)',
-                    background: `radial-gradient(circle, ${heatColor(b.intensity).replace('rgb', 'rgba').replace(')', `, ${0.55 * opacity})`)} 0%, ${heatColor(b.intensity).replace('rgb', 'rgba').replace(')', `, ${0.18 * opacity})`)} 45%, transparent 72%)`,
-                    boxShadow: `0 0 ${radius * 0.5}px ${heatColor(b.intensity).replace('rgb', 'rgba').replace(')', `, ${0.3 * opacity})`)}`,
+                    background: `radial-gradient(circle, ${rgba(0.55 * opacity)} 0%, ${rgba(0.18 * opacity)} 45%, transparent 72%)`,
+                    boxShadow: `0 0 ${radius * 0.5}px ${rgba(0.3 * opacity)}`,
                     zIndex: 2,
                   }}
                 />
@@ -404,7 +459,7 @@ export default function HeatmapOverlay({ data, device, onDeviceChange, loading }
                 className="absolute rounded-full"
                 style={{
                   left: `${c.nx * 100}%`,
-                  top: `${c.ny * 100}%`,
+                  top: (c.sy + c.ny * renderHeight) * scale,
                   width: 9, height: 9,
                   transform: 'translate(-50%, -50%)',
                   background: c.interactive ? 'rgba(220,38,38,0.85)' : 'rgba(245,158,11,0.85)',
@@ -424,7 +479,7 @@ export default function HeatmapOverlay({ data, device, onDeviceChange, loading }
                   className="absolute rounded"
                   style={{
                     left: `${e.nx * 100}%`,
-                    top: `${e.ny * 100}%`,
+                    top: (e.sy + e.ny * renderHeight) * scale,
                     width: w,
                     height: h,
                     transform: 'translate(-50%, -50%)',
@@ -443,13 +498,13 @@ export default function HeatmapOverlay({ data, device, onDeviceChange, loading }
               );
             })}
 
-            {/* Hover readout */}
+            {/* Hover readout — positioned in document space too. */}
             {hovered && (
               <div
                 className="absolute z-10 px-2 py-1 rounded text-[11px] whitespace-nowrap pointer-events-none"
                 style={{
                   left: `${hovered.x * 100}%`,
-                  top: `${hovered.y * 100}%`,
+                  top: (hovered.sy + hovered.y * renderHeight) * scale,
                   transform: 'translate(-50%, -160%)',
                   background: 'rgba(17,24,39,0.92)',
                   color: '#fff',
@@ -462,14 +517,17 @@ export default function HeatmapOverlay({ data, device, onDeviceChange, loading }
         </div>
       </div>
 
+      <div className="text-[11px] text-gray-400">
+        Full page · {Math.round(docHeight || renderHeight).toLocaleString()}px tall · scroll to see clicks further down
+      </div>
+
       {/* ── Element ranking (the actionable readout) ───────────────────── */}
       {(data?.elements || []).length > 0 && (
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="px-4 py-3 border-b">
             <h4 className="text-sm font-semibold text-gray-800">What they click most</h4>
             <p className="text-xs text-gray-500 mt-0.5">
-              Ranked by click count on this page. Non-interactive rows are clicks that hit something
-              that does nothing.
+              Ranked by click count on this page. Hover a row to jump to it in the preview above.
             </p>
           </div>
           <div className="overflow-x-auto">
@@ -486,12 +544,21 @@ export default function HeatmapOverlay({ data, device, onDeviceChange, loading }
                 {(data?.elements || []).slice(0, 15).map((e, i) => {
                   const total = data?.click_count || 1;
                   const share = Math.round((e.count / total) * 100);
-                  const dead = e.interactiveCount === 0;
+                  // "No link tag" is a statement about the DOM element the
+                  // tracker saw — NOT about whether the visitor could click it.
+                  // Text can be selectable, or a React handler can sit on an
+                  // ancestor with no <a>/<button> in sight.
+                  const noLink = e.linkCount === 0 && e.interactiveCount === 0;
+                  const docY = (e.sy + e.ny * renderHeight) * scale;
                   return (
                     <tr
                       key={e.key}
                       className="border-b border-gray-50 last:border-0 hover:bg-gray-50 cursor-pointer"
-                      onMouseEnter={() => setHovered({ x: e.nx, y: e.ny, label: e.text || e.tag, count: e.count })}
+                      onMouseEnter={() => {
+                        setHovered({ x: e.nx, y: e.ny, sy: e.sy, label: e.text || e.tag, count: e.count });
+                        const el = panelRef.current;
+                        if (el) el.scrollTo({ top: Math.max(0, docY - PANEL_H / 3), behavior: 'smooth' });
+                      }}
                       onMouseLeave={() => setHovered(null)}
                     >
                       <td className="py-2 px-4">
@@ -500,14 +567,17 @@ export default function HeatmapOverlay({ data, device, onDeviceChange, loading }
                           <span className="font-medium text-gray-800 truncate max-w-[260px]">
                             {e.text || e.tag}
                           </span>
-                          {dead && (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 whitespace-nowrap">
-                              not clickable
+                          {noLink && (
+                            <span
+                              title="The tracker did not find an <a> or <button> at this spot. The element may still be clickable via a JavaScript handler."
+                              className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 whitespace-nowrap"
+                            >
+                              no link tag
                             </span>
                           )}
                         </div>
                         <div className="text-[11px] text-gray-400 ml-7 truncate">
-                          &lt;{e.tag}&gt;{e.id ? ` #${e.id}` : ''}
+                          &lt;{e.tag}&gt;{e.id ? ` #${e.id}` : ''}{e.href ? ` → ${e.href}` : ''}
                         </div>
                       </td>
                       <td className="py-2 text-right font-medium tabular-nums">{e.count}</td>

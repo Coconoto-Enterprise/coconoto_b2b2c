@@ -27,6 +27,9 @@ const mockClicks = [
   mkClick(0.12, 0.25, 'desktop', true, 'Shop Now', 'button'),
   mkClick(0.5, 0.4, 'desktop', true, 'About us', 'a'),
   mkClick(0.8, 0.7, 'desktop', false, '', 'div'),
+  // A click made after scrolling 1200px down — its blob must sit at document
+  // Y = 1200 + ny*900, not inside the first viewport.
+  { ...mkClick(0.4, 0.3, 'desktop', true, 'Read more', 'a'), sy: 1200 },
   mkClick(0.3, 0.15, 'mobile', true, 'Buy now', 'button'),
   mkClick(0.31, 0.16, 'mobile', true, 'Buy now', 'button'),
 ];
@@ -37,16 +40,16 @@ const mockHeatmap = {
   device: 'all',
   clicks: mockClicks,
   elements: [
-    { key: 'button|Shop Now', tag: 'button', text: 'Shop Now', id: '', href: '', count: 3, interactiveCount: 3, nx: 0.12, ny: 0.25, sy: 0, deviceCounts: { desktop: 3 } },
-    { key: 'button|Buy now', tag: 'button', text: 'Buy now', id: '', href: '', count: 2, interactiveCount: 2, nx: 0.3, ny: 0.15, sy: 0, deviceCounts: { mobile: 2 } },
-    { key: 'a|About us', tag: 'a', text: 'About us', id: '', href: '/about', count: 1, interactiveCount: 1, nx: 0.5, ny: 0.4, sy: 0, deviceCounts: { desktop: 1 } },
-    { key: 'div|', tag: 'div', text: '', id: '', href: '', count: 1, interactiveCount: 0, nx: 0.8, ny: 0.7, sy: 0, deviceCounts: { desktop: 1 } },
+    { key: 'button|Shop Now', tag: 'button', text: 'Shop Now', id: '', href: '', count: 3, interactiveCount: 3, linkCount: 0, nx: 0.12, ny: 0.25, sy: 0, deviceCounts: { desktop: 3 } },
+    { key: 'button|Buy now', tag: 'button', text: 'Buy now', id: '', href: '', count: 2, interactiveCount: 2, linkCount: 0, nx: 0.3, ny: 0.15, sy: 0, deviceCounts: { mobile: 2 } },
+    { key: 'a|About us', tag: 'a', text: 'About us', id: '', href: '/about', count: 1, interactiveCount: 1, linkCount: 1, nx: 0.5, ny: 0.4, sy: 0, deviceCounts: { desktop: 1 } },
+    { key: 'div|', tag: 'div', text: '', id: '', href: '', count: 1, interactiveCount: 0, linkCount: 0, nx: 0.8, ny: 0.7, sy: 0, deviceCounts: { desktop: 1 } },
   ],
   scroll_buckets: [{ bucket: 0, reach_count: 30 }, { bucket: 1, reach_count: 18 }, { bucket: 2, reach_count: 9 }, { bucket: 3, reach_count: 4 }],
-  click_count: 7,
-  device_counts: { all: 7, desktop: 5, mobile: 2, tablet: 0 },
+  click_count: 8,
+  device_counts: { all: 8, desktop: 6, mobile: 2, tablet: 0 },
   above_fold_count: 7,
-  below_fold_count: 0,
+  below_fold_count: 1,
   viewports: ['1440x900', '390x844'],
 };
 
@@ -123,6 +126,23 @@ try {
   const ranking = page.getByText('What they click most');
   await ranking.waitFor();
   log('Element ranking renders', true);
+
+  // The badge must not claim "not clickable" any more.
+  const badBadge = await page.getByText('not clickable', { exact: true }).count();
+  log('No misleading "not clickable" badge', badBadge === 0, `${badBadge} found`);
+
+  // Full-page preview: a click at sy=1200 must be drawn far below the fold,
+  // not compressed into the first viewport. Switch back to density first.
+  await page.getByRole('button', { name: 'Density' }).click();
+  await page.waitForTimeout(200);
+  const blobTops = await page.locator('div[style*="radial-gradient"]').evaluateAll(
+    (els) => els.map((e) => parseFloat(e.style.top) || 0),
+  );
+  log('Below-fold click positioned at document Y', blobTops.some((t) => t > 500), `blob tops: ${blobTops.map(Math.round).join(', ')}`);
+
+  const fullPageLabel = page.getByText(/Full page ·/);
+  await fullPageLabel.waitFor();
+  log('Full-page height indicator renders', true, await fullPageLabel.textContent());
 
   // Device switch triggers API call with device param.
   let heatDeviceCalled = null;

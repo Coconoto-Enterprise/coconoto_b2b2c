@@ -636,6 +636,19 @@ async function handleHeatmap(supabase, res, req, sinceDate, untilDate) {
   // at x=340 on a 1440px desktop — even though those are completely different
   // elements on the page. Normalizing per-click makes (0..1) mean the same
   // relative position regardless of device.
+  // ── Reclassify historical "dead clicks" ────────────────────────────────
+  // The old tracker only looked 3 DOM levels up for a link/button. A click on
+  // the Mail/Phone SVG icon beside the contact details landed on <svg>, so it
+  // was stored as is_interactive=false even though it sits inside a real
+  // <a href="mailto:..."> / <a href="tel:...">. Re-derive from the stored href
+  // and tag so historical data is not mislabelled as "not clickable".
+  const INTERACTIVE_TAGS = new Set(['a', 'button', 'input', 'select', 'textarea', 'label', 'summary']);
+  const resolveInteractive = (c) => {
+    if (c.href) return true;                                  // any real link
+    if (INTERACTIVE_TAGS.has(String(c.tag || '').toLowerCase())) return true;
+    return c.interactive !== false;                            // trust the flag otherwise
+  };
+
   const enriched = (clicks || []).map((c) => {
     const vw = c.viewport_width || 1440;
     const vh = c.viewport_height || 900;
@@ -653,7 +666,7 @@ async function handleHeatmap(supabase, res, req, sinceDate, untilDate) {
       // offer a scroll-position filter.
       sy: c.doc_scroll_y || 0,
       device: deviceBySession[c.session_id] || 'desktop',
-      interactive: c.is_interactive !== false,
+      interactive: resolveInteractive(c),
       tag: c.tag_name || '',
       text: (c.element_text || '').slice(0, 60),
       id: c.element_id || '',
@@ -689,6 +702,7 @@ async function handleHeatmap(supabase, res, req, sinceDate, untilDate) {
         href: c.href,
         count: 0,
         interactiveCount: 0,
+        linkCount: 0,
         nx: 0,
         ny: 0,
         sy: 0,
@@ -698,6 +712,7 @@ async function handleHeatmap(supabase, res, req, sinceDate, untilDate) {
     const e = elemMap[key];
     e.count++;
     if (c.interactive) e.interactiveCount++;
+    if (c.href) e.linkCount++;
     e.deviceCounts[c.device] = (e.deviceCounts[c.device] || 0) + 1;
     // Centroid of the group's clicks — this is where we draw the element box.
     e.nx = (e.nx * (e.count - 1) + c.nx) / e.count;

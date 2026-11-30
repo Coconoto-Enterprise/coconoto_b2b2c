@@ -233,33 +233,57 @@ let eventSeq = 0;
 const recentClicks: Array<{ x: number; y: number; t: number }> = [];
 
 // ── Element analysis ────────────────────────────────────────────────────────
+const INTERACTIVE_TAGS = ['a', 'button', 'input', 'select', 'textarea', 'label', 'summary'];
+const INTERACTIVE_ROLES = ['button', 'link', 'tab', 'checkbox', 'radio', 'menuitem', 'option', 'switch'];
+
 function isInteractiveElement(el: HTMLElement): boolean {
   if (!el) return false;
-  const tag = el.tagName.toLowerCase();
-  if (['a', 'button', 'input', 'select', 'textarea', 'label'].includes(tag)) return true;
-  if (el.hasAttribute('role')) {
-    const role = el.getAttribute('role');
-    if (['button', 'link', 'tab', 'checkbox', 'radio', 'menuitem', 'option'].includes(role || '')) return true;
+
+  // Walk the WHOLE ancestor chain, not just 3 levels. A click on the small
+  // Mail/Phone SVG icon in the contact card lands on an <svg> nested several
+  // levels inside the <a href="mailto:..."> — the old 3-level check missed it
+  // and mislabelled a genuine link as a "dead click".
+  let node: Element | null = el;
+  for (let i = 0; node && i < 15; i++, node = node.parentElement) {
+    const tag = (node.tagName || '').toLowerCase();
+    if (INTERACTIVE_TAGS.includes(tag)) {
+      // A bare <a> with no href is not a link.
+      if (tag !== 'a' || node.hasAttribute('href')) return true;
+    }
+    const role = node.getAttribute('role');
+    if (role && INTERACTIVE_ROLES.includes(role)) return true;
+    if (node.hasAttribute('onclick') || node.hasAttribute('tabindex')) return true;
   }
-  if (el.hasAttribute('onclick')) return true;
-  // Check if element or any ancestor is interactive
-  let parent = el.parentElement;
-  for (let i = 0; i < 3 && parent; i++) {
-    const ptag = parent.tagName.toLowerCase();
-    if (['a', 'button', 'label'].includes(ptag)) return true;
-    if (parent.hasAttribute('role') && parent.getAttribute('role') === 'button') return true;
-    parent = parent.parentElement;
-  }
+
+  // React attaches click handlers by delegation on the root, so there is no
+  // `onclick` attribute in the DOM to find. `cursor: pointer` is the closest
+  // browser-level signal that the element was meant to be clicked.
+  try {
+    if (window.getComputedStyle(el).cursor === 'pointer') return true;
+  } catch { /* jsdom / detached node */ }
+
   return false;
 }
 
 function getElementInfo(el: HTMLElement) {
+  const tag = (el.tagName || '').toLowerCase();
+  // For SVG icons and nested spans, walk up to the nearest real link so the
+  // recorded element (and its href) describes what the visitor actually
+  // clicked, not just the innermost node under the pointer.
+  let linkNode: Element | null = el;
+  let href: string | null = null;
+  for (let i = 0; linkNode && i < 15; i++, linkNode = linkNode.parentElement) {
+    if (linkNode.tagName?.toLowerCase() === 'a' && linkNode.hasAttribute('href')) {
+      href = (linkNode as HTMLAnchorElement).href;
+      break;
+    }
+  }
   return {
-    tag: el.tagName.toLowerCase(),
-    text: (el.innerText || el.textContent || '').slice(0, 80).trim(),
+    tag,
+    text: ((el as HTMLElement).innerText || el.textContent || '').slice(0, 80).trim(),
     id: el.id || null,
     className: (el.className || '').toString().slice(0, 200),
-    href: el.tagName.toLowerCase() === 'a' ? (el as HTMLAnchorElement).href : null,
+    href,
     isInteractive: isInteractiveElement(el),
   };
 }
