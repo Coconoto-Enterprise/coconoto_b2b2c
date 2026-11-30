@@ -29,6 +29,30 @@
  *   - Input field values are NEVER tracked — only element metadata
  */
 
+// ── Preview / dashboard opt-out ────────────────────────────────────────────
+/**
+ * When the public site is rendered inside the analytics dashboard's heatmap
+ * iframe, the tracker inside that iframe would record a brand-new session for
+ * whoever is looking at the dashboard — polluting the very data being viewed.
+ *
+ * The dashboard loads the iframe with `?__analytics_preview=1`. We check for it
+ * here so the embedded page never writes to the analytics tables.
+ *
+ * This is checked on EVERY entry point (not just at module load) because the
+ * query string is always present at load time, but the tracker module is
+ * imported by App.tsx before the router resolves — so a module-level constant
+ * would be safe too. We use a function to be robust against late URL changes.
+ */
+export function isAnalyticsPreview(): boolean {
+  try {
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    return params.get('__analytics_preview') === '1';
+  } catch {
+    return false;
+  }
+}
+
 // ── Routes that must never be tracked ──────────────────────────────────────
 const EXCLUDED_PREFIXES = [
   '/vintage-dashboard',
@@ -40,6 +64,7 @@ const EXCLUDED_PREFIXES = [
 ];
 
 function isTrackable(pathname: string): boolean {
+  if (isAnalyticsPreview()) return false;
   return !EXCLUDED_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
@@ -539,6 +564,9 @@ export function handleVisibilityChange(): void {
 
 // ── Custom events (conversions, form submits, etc.) ────────────────────────
 export function trackCustomEvent(name: string, data?: Record<string, unknown>): void {
+  // Never record anything from the dashboard's heatmap preview iframe.
+  if (!sessionStarted || isAnalyticsPreview()) return;
+
   const sessionId = getSessionId();
   queueEvent({
     type: 'custom_event',

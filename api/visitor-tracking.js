@@ -601,24 +601,138 @@ async function handleRecent(supabase, res, req) {
 
 async function handleHeatmap(supabase, res, req, sinceDate, untilDate) {
   const path = req.query?.path || '/';
+  const device = req.query?.device || 'all';   // desktop | mobile | tablet | all
 
-  const { data: clicks } = await supabase.from('click_events')
-    .select('click_x, click_y, viewport_width, viewport_height, doc_scroll_y, is_interactive')
+  const { data: clicks, error: clickErr } = await supabase.from('click_events')
+    .select('session_id, click_x, click_y, viewport_width, viewport_height, doc_scroll_y, is_interactive, tag_name, element_text, element_id, element_class, href, clicked_at')
     .eq('page_path', path)
     .gte('clicked_at', sinceDate).lte('clicked_at', untilDate)
     .limit(5000);
+  if (clickErr) throw clickErr;
 
   const { data: scroll } = await supabase.from('scroll_heatmap')
     .select('bucket, reach_count')
     .eq('page_path', path)
     .gte('date', sinceDate.slice(0, 10)).lte('date', untilDate.slice(0, 10));
 
+  // ── Attach device_type via the session table ───────────────────────────
+  // click_events does not store device_type; the session row does. We pull the
+  // distinct session ids and look them up in one round-trip instead of an
+  // N+1 join, because PostgREST cannot JOIN across a filtered embed with the
+  // same flexibility we need here.
+  const sessionIds = Array.from(new Set((clicks || []).map(c => c.session_id).filter(Boolean)));
+  const deviceBySession = {};
+  if (sessionIds.length) {
+    const { data: sessions } = await supabase.from('visitor_sessions')
+      .select('id, device_type')
+      .in('id', sessionIds);
+    (sessions || []).forEach(s => { deviceBySession[s.id] = s.device_type || 'desktop'; });
+  }
+
+  // ── Normalize each click against ITS OWN viewport ──────────────────────
+  // This is the fix for the old broken overlay. The previous implementation
+  // scaled every click against a single global maxW/maxH, which meant a click
+  // at x=340 on a 390px phone was drawn at the same absolute pixel as a click
+  // at x=340 on a 1440px desktop — even though those are completely different
+  // elements on the page. Normalizing per-click makes (0..1) mean the same
+  // relative position regardless of device.
+  const enriched = (clicks || []).map((c) => {
+    const vw = c.viewport_width || 1440;
+    const vh = c.viewport_height || 900;
+    return {
+      x: c.click_x,
+      y: c.click_y,
+      vw,
+      vh,
+      nx: Math.max(0, Math.min(1, (c.click_x || 0) / vw)),
+      ny: Math.max(0, Math.min(1, (c.click_y || 0) / vh)),
+      // How far down the document the page was scrolled when the click
+      // happened. A click at y=300 with sy=0 is in the hero; the same y=300
+      // with sy=1800 is 1800px down the page. The dashboard uses this to
+      // separate "above the fold" from "below the fold" traffic, and to
+      // offer a scroll-position filter.
+      sy: c.doc_scroll_y || 0,
+      device: deviceBySession[c.session_id] || 'desktop',
+      interactive: c.is_interactive !== false,
+      tag: c.tag_name || '',
+      text: (c.element_text || '').slice(0, 60),
+      id: c.element_id || '',
+      href: c.href || '',
+      at: c.clicked_at,
+    };
+  });
+
+  // ── Device split ───────────────────────────────────────────────────────
+  const DEVICE_ORDER = ['desktop', 'mobile', 'tablet'];
+  const byDevice = {};
+  DEVICE_ORDER.forEach(d => { byDevice[d] = enriched.filter(c => c.device === d); });
+  // Clicks whose session we could not resolve fall back to 'desktop' above,
+  // so 'all' is simply the full set.
+  const scoped = device === 'all' ? enriched : (byDevice[device] || []);
+
+  // ── Element grouping (for the "show element boxes" layer + rankings) ───
+  // Group by a stable element identity so the same button clicked 40 times
+  // becomes one entry with a count, not 40 separate boxes.
+  const elementKey = (c) =>
+    c.id ? `#${c.id}`
+      : (c.href ? `a${c.href}` : `${c.tag}|${(c.text || '').slice(0, 32)}`);
+
+  const elemMap = {};
+  scoped.forEach((c) => {
+    const key = elementKey(c);
+    if (!elemMap[key]) {
+      elemMap[key] = {
+        key,
+        tag: c.tag,
+        text: c.text,
+        id: c.id,
+        href: c.href,
+        count: 0,
+        interactiveCount: 0,
+        nx: 0,
+        ny: 0,
+        sy: 0,
+        deviceCounts: {},
+      };
+    }
+    const e = elemMap[key];
+    e.count++;
+    if (c.interactive) e.interactiveCount++;
+    e.deviceCounts[c.device] = (e.deviceCounts[c.device] || 0) + 1;
+    // Centroid of the group's clicks — this is where we draw the element box.
+    e.nx = (e.nx * (e.count - 1) + c.nx) / e.count;
+    e.ny = (e.ny * (e.count - 1) + c.ny) / e.count;
+    e.sy = Math.round((e.sy * (e.count - 1) + c.sy) / e.count);
+  });
+
+  const elements = Object.values(elemMap)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 60);
+
+  // ── Per-device counts for the tab labels ───────────────────────────────
+  const deviceCounts = {};
+  DEVICE_ORDER.forEach(d => { deviceCounts[d] = byDevice[d].length; });
+  deviceCounts.all = enriched.length;
+
+  // ── Above / below the fold ─────────────────────────────────────────────
+  // A click is "above the fold" if the page had not been scrolled yet
+  // (doc_scroll_y === 0). Everything else happened further down the page.
+  const aboveFold = scoped.filter(c => c.sy < 40).length;
+
   return res.status(200).json({
     success: true,
     path,
-    clicks: clicks || [],
+    device,
+    clicks: scoped,
+    elements,
     scroll_buckets: scroll || [],
-    click_count: clicks?.length || 0,
+    click_count: scoped.length,
+    device_counts: deviceCounts,
+    above_fold_count: aboveFold,
+    below_fold_count: scoped.length - aboveFold,
+    // Viewport dimensions actually observed, so the dashboard can size the
+    // iframe to match what real visitors saw (e.g. 390x844 for mobile).
+    viewports: Array.from(new Set(enriched.map(c => `${c.vw}x${c.vh}`))).slice(0, 20),
   });
 }
 

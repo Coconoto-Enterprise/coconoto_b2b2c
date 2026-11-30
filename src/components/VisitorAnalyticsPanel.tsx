@@ -5,6 +5,7 @@ import {
   BarElement, Title, Tooltip, Legend, Filler,
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
+import HeatmapOverlay, { type HeatmapData } from './HeatmapOverlay';
 
 ChartJS.register(
   CategoryScale, LinearScale, PointElement, LineElement, BarElement,
@@ -63,8 +64,9 @@ export default function VisitorAnalyticsPanel() {
 
   // Heatmap tab state
   const [heatmapPath, setHeatmapPath] = useState('/');
-  const [heatmap, setHeatmap] = useState<any>(null);
+  const [heatmap, setHeatmap] = useState<HeatmapData | null>(null);
   const [heatmapLoading, setHeatmapLoading] = useState(false);
+  const [heatmapDevice, setHeatmapDevice] = useState<'desktop' | 'mobile' | 'tablet' | 'all'>('all');
 
   // Funnel tab
   const [funnel, setFunnel] = useState<any>(null);
@@ -137,7 +139,7 @@ export default function VisitorAnalyticsPanel() {
     (async () => {
       setHeatmapLoading(true);
       try {
-        const d = await call('heatmap', `&path=${encodeURIComponent(heatmapPath)}`);
+        const d = await call('heatmap', `&path=${encodeURIComponent(heatmapPath)}&device=${heatmapDevice}`);
         if (!cancelled) setHeatmap(d);
       } catch (e: any) {
         if (!cancelled) setError(e.message);
@@ -146,7 +148,7 @@ export default function VisitorAnalyticsPanel() {
       }
     })();
     return () => { cancelled = true; };
-  }, [tab, heatmapPath, call]);
+  }, [tab, heatmapPath, heatmapDevice, call]);
 
   // ── Live auto-refresh ──────────────────────────────────────────────────
   useEffect(() => {
@@ -369,41 +371,14 @@ export default function VisitorAnalyticsPanel() {
               <span className="text-xs text-gray-500">
                 {heatmapLoading ? 'Loading…' : `${heatmap?.click_count || 0} clicks recorded`}
               </span>
-              <span className="ml-auto text-xs text-gray-400">Red = many clicks · Blue = few</span>
             </div>
 
-            {/* Click heatmap — viewport-relative overlay */}
-            <div className="relative w-full rounded-lg border border-gray-300 bg-gradient-to-b from-gray-50 to-gray-100 overflow-hidden"
-              style={{ height: 420 }}>
-              <div className="absolute inset-0 opacity-30 pointer-events-none"
-                style={{ backgroundImage: 'linear-gradient(#e5e7eb 1px, transparent 1px), linear-gradient(90deg, #e5e7eb 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
-              {(heatmap?.clicks || []).map((c: any, i: number) => {
-                const maxW = Math.max(1440, ...(heatmap?.clicks || []).map((x: any) => x.viewport_width || 1440));
-                const maxH = Math.max(900, ...(heatmap?.clicks || []).map((x: any) => x.viewport_height || 900));
-                const left = Math.min(98, Math.max(2, ((c.click_x || 0) / maxW) * 100));
-                const top = Math.min(98, Math.max(2, ((c.click_y || 0) / maxH) * 100));
-                return (
-                  <div key={i}
-                    className="absolute rounded-full pointer-events-none"
-                    title={`${c.tag_name || 'click'} at ${c.click_x},${c.click_y}`}
-                    style={{
-                      left: `${left}%`, top: `${top}%`, width: 22, height: 22,
-                      transform: 'translate(-50%, -50%)',
-                      background: c.is_interactive === false
-                        ? 'radial-gradient(circle, rgba(245,158,11,0.55) 0%, rgba(245,158,11,0) 70%)'
-                        : 'radial-gradient(circle, rgba(220,38,38,0.35) 0%, rgba(220,38,38,0) 70%)',
-                    }} />
-                );
-              })}
-              {(heatmap?.clicks || []).length === 0 && !heatmapLoading && (
-                <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-500">
-                  No clicks on this page yet in the selected range.
-                </div>
-              )}
-              <div className="absolute bottom-2 left-2 text-[10px] text-gray-400 bg-white/70 px-1.5 py-0.5 rounded">
-                Viewport overlay · {heatmapPath}
-              </div>
-            </div>
+            <HeatmapOverlay
+              data={heatmap}
+              device={heatmapDevice}
+              onDeviceChange={setHeatmapDevice}
+              loading={heatmapLoading}
+            />
           </div>
 
           {/* Scroll heatmap */}
