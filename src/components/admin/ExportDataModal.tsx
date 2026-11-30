@@ -31,6 +31,8 @@ interface ExportDataModalProps {
   initialSelection?: string[];
   /** Current per-section status filter, e.g. { bookEventRequests: 'pending' }. */
   statusFilters?: Record<string, string>;
+  /** Section ids whose rows are still being fetched (e.g. visitor analytics). */
+  loadingSectionIds?: string[];
 }
 
 interface FormatOption {
@@ -83,6 +85,7 @@ const ExportDataModal: React.FC<ExportDataModalProps> = ({
   data,
   initialSelection,
   statusFilters = {},
+  loadingSectionIds = [],
 }) => {
   const [step, setStep] = useState<1 | 2>(1);
   const [selected, setSelected] = useState<string[]>([]);
@@ -365,12 +368,14 @@ const ExportDataModal: React.FC<ExportDataModalProps> = ({
                           </span>
                           <span
                             className={`flex-shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
-                              count > 0
-                                ? 'bg-white text-green-700 ring-1 ring-green-200'
-                                : 'bg-gray-100 text-gray-500'
+                              loadingSectionIds.includes(def.id)
+                                ? 'bg-amber-50 text-amber-700'
+                                : count > 0
+                                  ? 'bg-white text-green-700 ring-1 ring-green-200'
+                                  : 'bg-gray-100 text-gray-500'
                             }`}
                           >
-                            {count}
+                            {loadingSectionIds.includes(def.id) ? '…' : count}
                           </span>
                         </span>
                         <span className="mt-0.5 block truncate text-[11px] text-gray-500">

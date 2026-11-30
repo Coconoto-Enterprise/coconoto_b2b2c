@@ -154,6 +154,10 @@ const VintageDashboard: React.FC = () => {
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
   const [exportPreselect, setExportPreselect] = useState<string[]>([]);
+  // Visitor-analytics rows live in tables anon cannot read, so they are pulled
+  // through the service-role API when the export dialog opens.
+  const [analyticsExportData, setAnalyticsExportData] = useState<Record<string, unknown[]>>({});
+  const [analyticsExportLoading, setAnalyticsExportLoading] = useState(false);
   // Marketplace accounts state
   const [marketplaceAccounts, setMarketplaceAccounts] = useState<{ buyers: MarketplaceAccount[]; vendors: MarketplaceAccount[] }>({ buyers: [], vendors: [] });
   const [accountsLoading, setAccountsLoading] = useState(false);
@@ -297,6 +301,21 @@ const VintageDashboard: React.FC = () => {
   const openExport = (sectionId?: string) => {
     setExportPreselect(sectionId ? [sectionId] : []);
     setShowExportModal(true);
+
+    // Fetch analytics rows in the background. The modal is usable while this
+    // runs; counts appear as soon as the data arrives.
+    setAnalyticsExportLoading(true);
+    fetch('/api/visitor-tracking?action=export')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`Analytics export fetch failed (${r.status})`))))
+      .then((result) => {
+        if (!result?.success) throw new Error(result?.error || 'Analytics export fetch failed');
+        setAnalyticsExportData(result.data || {});
+      })
+      .catch((err) => {
+        console.error('Analytics export fetch error:', err);
+        setAnalyticsExportData({});
+      })
+      .finally(() => setAnalyticsExportLoading(false));
   };
 
   const sendEmail = async () => {
@@ -3002,7 +3021,9 @@ const VintageDashboard: React.FC = () => {
           waitlist: allData.waitlist,
           businessEmails,
           investmentInquiries: allData.investmentInquiries,
+          ...analyticsExportData,
         }}
+        loadingSectionIds={analyticsExportLoading ? ['visitorSessions', 'pageViews', 'clickEvents', 'rageClicks', 'deadClicks', 'scrollHeatmap', 'customEvents', 'sessionEvents'] : []}
         statusFilters={{
           bookEventRequests: statusFilters['book-events'],
           machineOrders: statusFilters['machine-orders'],

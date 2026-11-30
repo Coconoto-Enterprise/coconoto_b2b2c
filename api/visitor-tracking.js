@@ -137,6 +137,7 @@ export default async function handler(req, res) {
         case 'rage_clicks': return await handleRageClicks(supabase, res, req, sinceDate, untilDate);
         case 'dead_clicks': return await handleDeadClicks(supabase, res, req, sinceDate, untilDate);
         case 'custom_events': return await handleCustomEvents(supabase, res, sinceDate, untilDate);
+        case 'export': return await handleExport(supabase, res, req);
         default:
           return res.status(400).json({ success: false, error: `Unknown action: ${action}` });
       }
@@ -840,4 +841,54 @@ async function handleCustomEvents(supabase, res, sinceDate, untilDate) {
     .order('created_at', { ascending: false }).limit(200);
   if (error) throw error;
   return res.status(200).json({ success: true, events: data || [] });
+}
+
+/**
+ * Raw rows for every visitor-tracking table, for the dashboard's Export Data
+ * modal. The browser cannot read these tables directly (anon is revoked), so
+ * the service-role API has to serve them. Kept as an ?action= on this function
+ * because the Vercel Hobby plan is already at 12/12 serverless functions.
+ *
+ * Date filtering is done server-side with a generous default window; the
+ * modal applies its own optional date range on top of that.
+ */
+async function handleExport(supabase, res, req) {
+  const since = req.query?.since || '2020-01-01';
+  const until = req.query?.until || new Date().toISOString().slice(0, 10);
+  const sinceDate = `${since}T00:00:00Z`;
+  const untilDate = `${until}T23:59:59Z`;
+  const LIMIT = 5000;
+
+  // table -> [response key, date column]
+  const tables = {
+    visitor_sessions: ['visitorSessions', 'started_at'],
+    page_views: ['pageViews', 'entered_at'],
+    click_events: ['clickEvents', 'clicked_at'],
+    rage_clicks: ['rageClicks', 'detected_at'],
+    dead_clicks: ['deadClicks', 'clicked_at'],
+    scroll_heatmap: ['scrollHeatmap', 'date'],
+    custom_events: ['customEvents', 'created_at'],
+    session_events: ['sessionEvents', 'timestamp'],
+  };
+
+  const out = {};
+  const truncated = {};
+  await Promise.all(Object.entries(tables).map(async ([table, [key, dateCol]]) => {
+    const { data, error } = await supabase.from(table)
+      .select('*')
+      .gte(dateCol, sinceDate).lte(dateCol, untilDate)
+      .order(dateCol, { ascending: false })
+      .limit(LIMIT + 1);
+    if (error) throw error;
+    const rows = data || [];
+    truncated[key] = rows.length > LIMIT;
+    out[key] = rows.slice(0, LIMIT);
+  }));
+
+  return res.status(200).json({
+    success: true,
+    data: out,
+    truncated,
+    range: { since, until, limit_per_table: LIMIT },
+  });
 }

@@ -138,6 +138,92 @@ export const EXPORT_SECTIONS: ExportSectionDef[] = [
     columns: ['name', 'email', 'phone', 'company', 'amount', 'message', 'status', 'created_at'],
     dateFields: ['created_at'],
   },
+  // ── Visitor analytics (self-hosted; served by /api/visitor-tracking) ────
+  {
+    id: 'visitorSessions',
+    label: 'Visitor Sessions',
+    table: 'visitor_sessions',
+    description: 'Every visit — device, geo, duration, bounce and conversion',
+    columns: [
+      'id', 'entry_path', 'exit_path', 'referrer', 'referrer_host', 'device_type',
+      'browser', 'os', 'country', 'region', 'city', 'viewport_width', 'viewport_height',
+      'started_at', 'last_active', 'ended_at', 'page_count', 'click_count',
+      'duration_sec', 'is_bounce', 'is_bot', 'converted', 'conversion_event',
+    ],
+    dateFields: ['started_at', 'last_active'],
+  },
+  {
+    id: 'pageViews',
+    label: 'Page Views',
+    table: 'page_views',
+    description: 'Pages visited, time on page and scroll depth',
+    columns: [
+      'id', 'session_id', 'path', 'title', 'entered_at', 'exited_at',
+      'duration_sec', 'scroll_depth', 'exit_type', 'is_exit', 'funnel_stage',
+    ],
+    dateFields: ['entered_at', 'exited_at'],
+  },
+  {
+    id: 'clickEvents',
+    label: 'Click Events',
+    table: 'click_events',
+    description: 'Every click with coordinates and the element clicked',
+    columns: [
+      'id', 'session_id', 'page_path', 'tag_name', 'element_text', 'element_id',
+      'element_class', 'href', 'click_x', 'click_y', 'viewport_width',
+      'viewport_height', 'scroll_y', 'doc_scroll_y', 'clicked_at', 'is_interactive',
+    ],
+    dateFields: ['clicked_at'],
+  },
+  {
+    id: 'rageClicks',
+    label: 'Rage Clicks',
+    table: 'rage_clicks',
+    description: 'Frustration signals — repeated clicks in one spot',
+    columns: [
+      'id', 'session_id', 'page_path', 'element_tag', 'element_text',
+      'click_count', 'area_x', 'area_y', 'detected_at',
+    ],
+    dateFields: ['detected_at'],
+  },
+  {
+    id: 'deadClicks',
+    label: 'Dead Clicks',
+    table: 'dead_clicks',
+    description: 'Clicks on elements that did nothing',
+    columns: [
+      'id', 'session_id', 'page_path', 'tag_name', 'element_text',
+      'element_class', 'click_x', 'click_y', 'clicked_at',
+    ],
+    dateFields: ['clicked_at'],
+  },
+  {
+    id: 'scrollHeatmap',
+    label: 'Scroll Depth',
+    table: 'scroll_heatmap',
+    description: 'Daily reach counts per 25% scroll bucket',
+    columns: ['id', 'page_path', 'bucket', 'reach_count', 'date'],
+    dateFields: ['date'],
+  },
+  {
+    id: 'customEvents',
+    label: 'Custom Events',
+    table: 'custom_events',
+    description: 'Conversions and other tracked events',
+    columns: ['id', 'session_id', 'event_name', 'page_path', 'metadata', 'created_at'],
+    dateFields: ['created_at'],
+  },
+  {
+    id: 'sessionEvents',
+    label: 'Session Timelines',
+    table: 'session_events',
+    description: 'Full event replay data for each session',
+    columns: [
+      'id', 'session_id', 'seq', 'event_type', 'page_path',
+      'payload', 'timestamp', 'elapsed_ms',
+    ],
+    dateFields: ['timestamp'],
+  },
 ];
 
 const CURRENCY_KEYS = new Set(['price', 'total_price', 'amount', 'unit_price', 'subtotal']);
