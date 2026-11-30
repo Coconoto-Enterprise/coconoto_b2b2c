@@ -40,7 +40,10 @@ const DEVICE_VIEWPORT: Record<string, { w: number; h: number; label: string }> =
   tablet: { w: 820, h: 1180, label: 'Tablet' },
 };
 
-type DeviceKey = 'desktop' | 'mobile' | 'tablet' | 'all';
+// A heatmap is only meaningful within one viewport: clicks from a 390px phone
+// and a 1440px desktop occupy different coordinate spaces. There is deliberately
+// no "All" mode — mixing them is what put blobs below the footer on blank white.
+type DeviceKey = 'desktop' | 'mobile' | 'tablet';
 
 type Click = {
   x: number; y: number; vw: number; vh: number;
@@ -178,7 +181,6 @@ export default function HeatmapOverlay({ data, device, onDeviceChange, loading }
   const [hovered, setHovered] = useState<{ x: number; y: number; sy: number; label: string; count: number } | null>(null);
   const [iframeReady, setIframeReady] = useState(false);
   const [scale, setScale] = useState(1);
-  const [panelWidth, setPanelWidth] = useState(0);
   const [docHeight, setDocHeight] = useState(0);
   const [iframeBody, setIframeBody] = useState<HTMLElement | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -187,7 +189,7 @@ export default function HeatmapOverlay({ data, device, onDeviceChange, loading }
   const clicks = data?.clicks || [];
   const deviceCounts = data?.device_counts || {};
 
-  const viewport = DEVICE_VIEWPORT[device === 'all' ? 'desktop' : device] || DEVICE_VIEWPORT.desktop;
+  const viewport = DEVICE_VIEWPORT[device] || DEVICE_VIEWPORT.desktop;
 
   const iframeSrc = useMemo(() => {
     const path = data?.path || '/';
@@ -211,7 +213,6 @@ export default function HeatmapOverlay({ data, device, onDeviceChange, loading }
       const availW = el.clientWidth;
       const s = Math.min(availW / viewport.w, MAX_H / viewport.h, 1);
       setScale(s > 0 ? s : 1);
-      setPanelWidth(availW);
     };
     compute();
     const ro = new ResizeObserver(compute);
@@ -251,7 +252,11 @@ export default function HeatmapOverlay({ data, device, onDeviceChange, loading }
     let cancelled = false;
     const measure = () => {
       const doc = frameRef.current?.contentDocument;
-      const h = doc?.documentElement?.scrollHeight || viewport.h;
+      // Measure the site's own root, NOT documentElement.scrollHeight: the
+      // portal heat layer is appended to <body> and would otherwise inflate
+      // that number, extending the page with blank white space.
+      const root = doc?.getElementById('root');
+      const h = root ? root.getBoundingClientRect().height : (doc?.documentElement?.scrollHeight || viewport.h);
       if (!cancelled) setDocHeight(Math.max(h, viewport.h));
     };
     measure();
@@ -268,7 +273,6 @@ export default function HeatmapOverlay({ data, device, onDeviceChange, loading }
   const renderWidth = viewport.w;
   const renderHeight = viewport.h;
   const scaledWidth = renderWidth * scale;
-  const leftOffset = Math.max(0, (panelWidth - scaledWidth) / 2);
   const panelHeight = renderHeight * scale;
 
   const interactiveClicks = clicks.filter((c) => c.interactive).length;
@@ -281,6 +285,9 @@ export default function HeatmapOverlay({ data, device, onDeviceChange, loading }
       style={{
         position: 'absolute', top: 0, left: 0, width: '100%',
         height: Math.max(docHeight, renderHeight),
+        // Anything recorded beyond the page (stale data from a taller layout)
+        // is clipped instead of painting onto blank white below the footer.
+        overflow: 'hidden',
         pointerEvents: 'none', zIndex: 2147483000,
       }}
     >
@@ -371,9 +378,9 @@ export default function HeatmapOverlay({ data, device, onDeviceChange, loading }
       {/* ── Controls ───────────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <div className="flex rounded-lg border border-gray-200 overflow-hidden">
-          {(['desktop', 'mobile', 'tablet', 'all'] as DeviceKey[]).map((d) => {
+          {(['desktop', 'mobile', 'tablet'] as DeviceKey[]).map((d) => {
             const active = device === d;
-            const label = d === 'all' ? 'All' : DEVICE_VIEWPORT[d].label;
+            const label = DEVICE_VIEWPORT[d].label;
             const count = deviceCounts[d] ?? 0;
             return (
               <button
@@ -441,58 +448,66 @@ export default function HeatmapOverlay({ data, device, onDeviceChange, loading }
           <span className="inline-block w-3 h-3 rounded-full" style={{ background: 'rgb(220,38,38)' }} />Most clicks
         </span>
         <span className="text-gray-400">
-          {clicks.length} clicks · {interactiveClicks} on interactive elements ·{' '}
+          {DEVICE_VIEWPORT[device].label} · {clicks.length} clicks · {interactiveClicks} on interactive elements ·{' '}
           {data?.above_fold_count ?? 0} above the fold
         </span>
       </div>
 
       {/* ── The page + its own heat layer (ONE scroll surface) ──────────── */}
-      <div ref={panelRef} className="relative rounded-lg border border-gray-300 bg-gray-100 overflow-hidden"
-        // +2px for the 1px borders so clientHeight exactly fits the scaled page
-        // and the panel itself never becomes a second scroll surface.
-        style={{ height: panelHeight + 2 }}>
-        {!iframeReady && (
-          <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-500 z-20 bg-gray-100">
-            Loading {data?.path || '/'}…
-          </div>
-        )}
-        {loading && (
-          <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-500 z-20 bg-gray-50/80">
-            Refreshing…
-          </div>
-        )}
-        {clicks.length === 0 && iframeReady && !loading && (
-          <div className="absolute bottom-2 left-2 z-20 px-2 py-1 rounded text-[11px] text-gray-600 bg-white/85">
-            No clicks on this page yet in the selected range.
-          </div>
-        )}
+      {/* The outer div measures available width; the inner panel is sized to
+          the scaled page itself so a narrow phone preview isn't surrounded by
+          a large empty grey area. */}
+      <div ref={panelRef} className="w-full">
+        <div className="relative rounded-lg border border-gray-300 bg-gray-100 overflow-hidden mx-auto"
+          // +2px for the 1px borders so clientHeight exactly fits the scaled page
+          // and the panel itself never becomes a second scroll surface.
+          style={{ width: scaledWidth + 2, height: panelHeight + 2 }}>
+          {!iframeReady && (
+            <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-500 z-20 bg-gray-100">
+              Loading {data?.path || '/'}…
+            </div>
+          )}
+          {loading && (
+            <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-500 z-20 bg-gray-50/80">
+              Refreshing…
+            </div>
+          )}
+          {clicks.length === 0 && iframeReady && !loading && (
+            <div className="absolute bottom-2 left-2 z-20 px-2 py-1 rounded text-[11px] text-gray-600 bg-white/85">
+              No clicks on this page yet in the selected range.
+            </div>
+          )}
 
-        <div
-          className="absolute top-0"
-          style={{
-            left: leftOffset,
-            width: renderWidth,
-            height: renderHeight,
-            transformOrigin: 'top left',
-            transform: `scale(${scale})`,
-          }}
-        >
-          <iframe
-            ref={frameRef}
-            src={iframeSrc}
-            title={`Heatmap preview of ${data?.path || '/'}`}
-            onLoad={onIframeLoad}
-            className="border-0 bg-white"
-            style={{ width: renderWidth, height: renderHeight }}
-            sandbox="allow-scripts allow-same-origin allow-popups"
-          />
+          <div
+            className="absolute top-0 left-0"
+            style={{
+              width: renderWidth,
+              height: renderHeight,
+              transformOrigin: 'top left',
+              transform: `scale(${scale})`,
+            }}
+          >
+            <iframe
+              ref={frameRef}
+              src={iframeSrc}
+              title={`Heatmap preview of ${data?.path || '/'}`}
+              onLoad={onIframeLoad}
+              className="border-0 bg-white"
+              style={{ width: renderWidth, height: renderHeight }}
+              sandbox="allow-scripts allow-same-origin allow-popups"
+            />
+          </div>
         </div>
       </div>
 
       {heatLayer}
 
       <div className="text-[11px] text-gray-400">
-        Full page · {Math.round(docHeight || renderHeight).toLocaleString()}px tall · scroll inside the preview
+        {DEVICE_VIEWPORT[device].label} · {renderWidth}×{renderHeight} viewport · full page{' '}
+        {Math.round(docHeight || renderHeight).toLocaleString()}px tall · scroll inside the preview
+        <span className="block mt-0.5">
+          Each device is a separate view — phone and desktop clicks use different coordinates and are never mixed.
+        </span>
       </div>
 
       {/* ── Element ranking ────────────────────────────────────────────── */}

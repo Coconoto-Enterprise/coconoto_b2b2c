@@ -97,10 +97,13 @@ try {
   await heatmapsTab.click();
   log('Heatmaps sub-tab opens', true);
 
-  // The overlay component: device tabs.
-  const allBtn = page.getByRole('button', { name: /^All\s*\d+$/ });
-  await allBtn.waitFor({ timeout: 15000 });
-  log('Device tabs render (All/Desktop/Mobile/Tablet)', true, 'All button found');
+  // The overlay component: one device at a time. No "All" tab — mixing a
+  // phone's scroll offsets into a desktop page is what drew blobs on blank
+  // white below the footer.
+  const desktopBtn = page.getByRole('button', { name: /^Desktop\s*\d+$/ });
+  await desktopBtn.waitFor({ timeout: 15000 });
+  const allBtnCount = await page.getByRole('button', { name: /^All\s*\d+$/ }).count();
+  log('Per-device tabs render with no misleading All mode', allBtnCount === 0, `All buttons: ${allBtnCount}`);
 
   // The iframe with preview flag.
   const iframe = page.locator('iframe[title*="Heatmap preview"]');
@@ -140,9 +143,29 @@ try {
     .evaluateAll((els) => els.map((e) => parseFloat(e.style.top) || 0));
   log('Below-fold click positioned at document Y', blobTops.some((t) => t > 1200), `blob tops: ${blobTops.map(Math.round).join(', ')}`);
 
-  const fullPageLabel = page.getByText(/Full page ·/);
+  const fullPageLabel = page.getByText(/full page/i);
   await fullPageLabel.waitFor();
   log('Full-page height indicator renders', true, await fullPageLabel.textContent());
+
+  // Regression: every blob must sit on the actual page, never on blank white
+  // past the footer. The heat layer itself must not stretch the document.
+  const pageGeometry = await page.frameLocator('iframe[title*="Heatmap preview"]').locator('body').evaluate(() => {
+    const root = document.getElementById('root');
+    const layer = document.getElementById('__heatmap_layer');
+    return {
+      rootH: root ? root.getBoundingClientRect().height : 0,
+      docH: document.documentElement.scrollHeight,
+      layerH: layer ? layer.getBoundingClientRect().height : 0,
+      blobs: Array.from(layer?.querySelectorAll('div[style*="radial-gradient"]') || [])
+        .map((e) => parseFloat(e.style.top) || 0),
+    };
+  });
+  log('No blobs painted below the page footer',
+    pageGeometry.blobs.every((t) => t <= pageGeometry.rootH + 1),
+    `max blob Y=${Math.round(Math.max(0, ...pageGeometry.blobs))} page=${Math.round(pageGeometry.rootH)}`);
+  log('Heat layer does not stretch the document',
+    pageGeometry.docH <= pageGeometry.rootH + 2,
+    `doc=${Math.round(pageGeometry.docH)} root=${Math.round(pageGeometry.rootH)} layer=${Math.round(pageGeometry.layerH)}`);
 
   // The heat layer must be inside the iframe document — one scroll surface,
   // so no second scrollbar and no drift between page and blobs.

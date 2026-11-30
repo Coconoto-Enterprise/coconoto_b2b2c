@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useCallback } from 'react';
+import { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import {
   Chart as ChartJS,
   CategoryScale, LinearScale, PointElement, LineElement,
@@ -66,7 +66,16 @@ export default function VisitorAnalyticsPanel() {
   const [heatmapPath, setHeatmapPath] = useState('/');
   const [heatmap, setHeatmap] = useState<HeatmapData | null>(null);
   const [heatmapLoading, setHeatmapLoading] = useState(false);
-  const [heatmapDevice, setHeatmapDevice] = useState<'desktop' | 'mobile' | 'tablet' | 'all'>('all');
+  // One device at a time: phone and desktop clicks are different coordinate
+  // spaces and cannot be overlaid on one page. Start with whichever device has
+  // the most recorded clicks so the heatmap is never empty on first open.
+  type HeatDevice = 'desktop' | 'mobile' | 'tablet';
+  const [heatmapDevice, setHeatmapDevice] = useState<HeatDevice>('desktop');
+  const deviceChosen = useRef(false);
+  const handleDeviceChange = useCallback((d: HeatDevice) => {
+    deviceChosen.current = true;
+    setHeatmapDevice(d);
+  }, []);
 
   // Funnel tab
   const [funnel, setFunnel] = useState<any>(null);
@@ -140,7 +149,18 @@ export default function VisitorAnalyticsPanel() {
       setHeatmapLoading(true);
       try {
         const d = await call('heatmap', `&path=${encodeURIComponent(heatmapPath)}&device=${heatmapDevice}`);
-        if (!cancelled) setHeatmap(d);
+        if (!cancelled) {
+          setHeatmap(d);
+          if (!deviceChosen.current) {
+            const counts = d?.device_counts || {};
+            const dominant = (['desktop', 'mobile', 'tablet'] as HeatDevice[])
+              .sort((a, b) => (counts[b] || 0) - (counts[a] || 0))[0];
+            if ((counts[dominant] || 0) > 0 && dominant !== heatmapDevice) {
+              deviceChosen.current = true;
+              setHeatmapDevice(dominant);
+            }
+          }
+        }
       } catch (e: any) {
         if (!cancelled) setError(e.message);
       } finally {
@@ -376,7 +396,7 @@ export default function VisitorAnalyticsPanel() {
             <HeatmapOverlay
               data={heatmap}
               device={heatmapDevice}
-              onDeviceChange={setHeatmapDevice}
+              onDeviceChange={handleDeviceChange}
               loading={heatmapLoading}
             />
           </div>
