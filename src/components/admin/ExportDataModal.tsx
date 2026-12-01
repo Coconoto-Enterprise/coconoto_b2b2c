@@ -13,14 +13,23 @@ import {
   CheckCircle2,
   AlertCircle,
   Table2,
+  Activity,
+  ChevronDown,
+  ChevronRight,
+  Minus,
 } from 'lucide-react';
 import {
   EXPORT_SECTIONS,
   buildExportTable,
   exportTables,
   type ExportFormat,
+  type ExportSectionDef,
   type ExportTable,
 } from '../../utils/dashboardExport';
+
+const ANALYTICS_SECTIONS = EXPORT_SECTIONS.filter((def) => def.group === 'analytics');
+const ANALYTICS_IDS = ANALYTICS_SECTIONS.map((def) => def.id);
+const OTHER_SECTIONS = EXPORT_SECTIONS.filter((def) => def.group !== 'analytics');
 
 interface ExportDataModalProps {
   isOpen: boolean;
@@ -79,6 +88,58 @@ const FORMATS: FormatOption[] = [
   },
 ];
 
+interface SectionCardProps {
+  def: ExportSectionDef;
+  checked: boolean;
+  count: number;
+  loading: boolean;
+  onToggle: () => void;
+}
+
+const SectionCard: React.FC<SectionCardProps> = ({
+  def,
+  checked,
+  count,
+  loading,
+  onToggle,
+}) => (
+  <button
+    type="button"
+    data-testid="section-card"
+    onClick={onToggle}
+    className={`flex items-start gap-2.5 rounded-lg border p-2.5 text-left transition-colors ${
+      checked
+        ? 'border-green-500 bg-green-50'
+        : 'border-gray-200 bg-white hover:border-green-300 hover:bg-gray-50'
+    }`}
+  >
+    <span
+      className={`mt-0.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded border-2 ${
+        checked ? 'border-green-600 bg-green-600 text-white' : 'border-gray-300 bg-white'
+      }`}
+    >
+      {checked && <Check className="h-3 w-3" strokeWidth={3} />}
+    </span>
+    <span className="min-w-0 flex-1">
+      <span className="flex items-center justify-between gap-1">
+        <span className="truncate text-[13px] font-semibold text-gray-900">{def.label}</span>
+        <span
+          className={`flex-shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+            loading
+              ? 'bg-amber-50 text-amber-700'
+              : count > 0
+              ? 'bg-white text-green-700 ring-1 ring-green-200'
+              : 'bg-gray-100 text-gray-500'
+          }`}
+        >
+          {loading ? '…' : count}
+        </span>
+      </span>
+      <span className="mt-0.5 block truncate text-[11px] text-gray-500">{def.description}</span>
+    </span>
+  </button>
+);
+
 const ExportDataModal: React.FC<ExportDataModalProps> = ({
   isOpen,
   onClose,
@@ -89,6 +150,7 @@ const ExportDataModal: React.FC<ExportDataModalProps> = ({
 }) => {
   const [step, setStep] = useState<1 | 2>(1);
   const [selected, setSelected] = useState<string[]>([]);
+  const [analyticsExpanded, setAnalyticsExpanded] = useState(false);
   const [format, setFormat] = useState<ExportFormat>('xlsx');
   const [applyStatusFilter, setApplyStatusFilter] = useState(false);
   const [fromDate, setFromDate] = useState('');
@@ -106,11 +168,14 @@ const ExportDataModal: React.FC<ExportDataModalProps> = ({
     setApplyStatusFilter(false);
     setFromDate('');
     setToDate('');
-    setSelected(
+    const preselected =
       initialSelection && initialSelection.length > 0
         ? initialSelection
-        : EXPORT_SECTIONS.map((s) => s.id)
-    );
+        : EXPORT_SECTIONS.map((s) => s.id);
+    setSelected(preselected);
+    // Open the picker expanded only when the caller pre-selected a specific
+    // analytics table; otherwise analytics is one tidy, collapsed section.
+    setAnalyticsExpanded(preselected.some((id) => ANALYTICS_IDS.includes(id)) && !!initialSelection?.length);
   }, [isOpen, initialSelection]);
 
   /* ---- scroll lock + escape ---- */
@@ -142,10 +207,26 @@ const ExportDataModal: React.FC<ExportDataModalProps> = ({
   const selectedRows = selected.reduce((s, id) => s + (counts[id] || 0), 0);
   const allSelected = selected.length === EXPORT_SECTIONS.length;
 
+  const analyticsSelectedCount = ANALYTICS_IDS.filter((id) => selected.includes(id)).length;
+  const analyticsAllSelected = analyticsSelectedCount === ANALYTICS_IDS.length;
+  const analyticsPartlySelected = analyticsSelectedCount > 0 && !analyticsAllSelected;
+  const analyticsRows = ANALYTICS_IDS.reduce((s, id) => s + (counts[id] || 0), 0);
+  const analyticsLoading = ANALYTICS_IDS.some((id) => loadingSectionIds.includes(id));
+
   const toggleSection = (id: string) => {
     setSelected((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
+  };
+
+  /** The grouped checkbox selects (or clears) all eight analytics tables at once. */
+  const toggleAnalyticsAll = () => {
+    setSelected((prev) =>
+      analyticsAllSelected
+        ? prev.filter((id) => !ANALYTICS_IDS.includes(id))
+        : Array.from(new Set([...prev, ...ANALYTICS_IDS]))
+    );
+    setAnalyticsExpanded(true);
   };
 
   const toggleAll = () => {
@@ -338,53 +419,119 @@ const ExportDataModal: React.FC<ExportDataModalProps> = ({
               </button>
 
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {EXPORT_SECTIONS.map((def) => {
-                  const checked = selected.includes(def.id);
-                  const count = counts[def.id] || 0;
-                  return (
-                    <button
-                      type="button"
-                      key={def.id}
-                      onClick={() => toggleSection(def.id)}
-                      className={`flex items-start gap-2.5 rounded-lg border p-2.5 text-left transition-colors ${
-                        checked
-                          ? 'border-green-500 bg-green-50'
-                          : 'border-gray-200 bg-white hover:border-green-300 hover:bg-gray-50'
-                      }`}
-                    >
+                {OTHER_SECTIONS.map((def) => (
+                  <SectionCard
+                    key={def.id}
+                    def={def}
+                    checked={selected.includes(def.id)}
+                    count={counts[def.id] || 0}
+                    loading={loadingSectionIds.includes(def.id)}
+                    onToggle={() => toggleSection(def.id)}
+                  />
+                ))}
+              </div>
+
+              {/* Analytics is ONE section: check it to export all of it, expand
+                  it to pick individual visitor-data tables. */}
+              <div
+                data-testid="analytics-group"
+                className={`overflow-hidden rounded-lg border-2 transition-colors ${
+                  analyticsAllSelected || analyticsPartlySelected
+                    ? 'border-green-500 bg-green-50/60'
+                    : 'border-gray-200 bg-white hover:border-green-300'
+                }`}
+              >
+                <div className="flex items-start gap-3 p-3">
+                  <button
+                    type="button"
+                    onClick={toggleAnalyticsAll}
+                    aria-label={
+                      analyticsAllSelected
+                        ? 'Exclude all analytics data'
+                        : 'Include all analytics data'
+                    }
+                    aria-pressed={analyticsAllSelected}
+                    className={`mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded border-2 transition-colors ${
+                      analyticsAllSelected || analyticsPartlySelected
+                        ? 'border-green-600 bg-green-600 text-white'
+                        : 'border-gray-300 bg-white hover:border-green-500'
+                    }`}
+                  >
+                    {analyticsAllSelected ? (
+                      <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                    ) : analyticsPartlySelected ? (
+                      <Minus className="h-3.5 w-3.5" strokeWidth={3} />
+                    ) : null}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAnalyticsExpanded((v) => !v)}
+                    aria-expanded={analyticsExpanded}
+                    className="min-w-0 flex-1 text-left"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Activity className="h-4 w-4 flex-shrink-0 text-green-600" />
+                      <span className="min-w-0 flex-1 truncate text-sm font-semibold text-gray-900">
+                        Visitor Analytics
+                      </span>
                       <span
-                        className={`mt-0.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded border-2 ${
-                          checked
-                            ? 'border-green-600 bg-green-600 text-white'
-                            : 'border-gray-300 bg-white'
+                        className={`flex-shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                          analyticsLoading
+                            ? 'bg-amber-50 text-amber-700'
+                            : 'bg-gray-100 text-gray-600'
                         }`}
                       >
-                        {checked && <Check className="h-3 w-3" strokeWidth={3} />}
+                        {analyticsLoading ? '…' : analyticsRows}
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-center justify-between gap-1">
-                          <span className="truncate text-[13px] font-semibold text-gray-900">
-                            {def.label}
-                          </span>
-                          <span
-                            className={`flex-shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
-                              loadingSectionIds.includes(def.id)
-                                ? 'bg-amber-50 text-amber-700'
-                                : count > 0
-                                  ? 'bg-white text-green-700 ring-1 ring-green-200'
-                                  : 'bg-gray-100 text-gray-500'
-                            }`}
-                          >
-                            {loadingSectionIds.includes(def.id) ? '…' : count}
-                          </span>
-                        </span>
-                        <span className="mt-0.5 block truncate text-[11px] text-gray-500">
-                          {def.description}
-                        </span>
+                      <span className="flex-shrink-0 text-[11px] font-medium text-gray-500">
+                        {analyticsSelectedCount}/{ANALYTICS_SECTIONS.length}
                       </span>
-                    </button>
-                  );
-                })}
+                      {analyticsExpanded ? (
+                        <ChevronDown className="h-4 w-4 flex-shrink-0 text-gray-400" />
+                      ) : (
+                        <ChevronRight className="h-4 w-4 flex-shrink-0 text-gray-400" />
+                      )}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-gray-500">
+                      {analyticsAllSelected
+                        ? 'All visitor data included — visits, clicks, scroll and conversions.'
+                        : analyticsPartlySelected
+                        ? 'Some analytics tables selected. Expand to choose which ones.'
+                        : 'Check to export everything, or expand to pick individual tables.'}
+                    </span>
+                  </button>
+                </div>
+
+                {analyticsExpanded && (
+                  <div className="border-t border-green-200 bg-white/70 px-3 pb-3 pt-2.5">
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+                        Analytics tables
+                      </span>
+                      <button
+                        type="button"
+                        onClick={toggleAnalyticsAll}
+                        className="text-[11px] font-semibold text-green-700 hover:text-green-900 hover:underline"
+                      >
+                        {analyticsAllSelected
+                          ? 'Clear all analytics'
+                          : `Select all ${ANALYTICS_SECTIONS.length} analytics tables`}
+                      </button>
+                    </div>
+                    <div data-testid="analytics-subsections" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {ANALYTICS_SECTIONS.map((def) => (
+                        <SectionCard
+                          key={def.id}
+                          def={def}
+                          checked={selected.includes(def.id)}
+                          count={counts[def.id] || 0}
+                          loading={loadingSectionIds.includes(def.id)}
+                          onToggle={() => toggleSection(def.id)}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               <p className="pt-1 text-[11px] leading-relaxed text-gray-500">

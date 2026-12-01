@@ -21,6 +21,8 @@ export type CellType = 'text' | 'number' | 'currency' | 'date' | 'id';
 export interface ExportSectionDef {
   /** key in the `allData` object, or a virtual key for emails */
   id: string;
+  /** Sections sharing a group are shown as one collapsible item in the picker. */
+  group?: 'analytics';
   label: string;
   /** Supabase table name — included as metadata so the data team knows the source */
   table: string;
@@ -141,6 +143,7 @@ export const EXPORT_SECTIONS: ExportSectionDef[] = [
   // ── Visitor analytics (self-hosted; served by /api/visitor-tracking) ────
   {
     id: 'visitorSessions',
+    group: 'analytics',
     label: 'Visitor Sessions',
     table: 'visitor_sessions',
     description: 'Every visit — device, geo, duration, bounce and conversion',
@@ -154,6 +157,7 @@ export const EXPORT_SECTIONS: ExportSectionDef[] = [
   },
   {
     id: 'pageViews',
+    group: 'analytics',
     label: 'Page Views',
     table: 'page_views',
     description: 'Pages visited, time on page and scroll depth',
@@ -165,6 +169,7 @@ export const EXPORT_SECTIONS: ExportSectionDef[] = [
   },
   {
     id: 'clickEvents',
+    group: 'analytics',
     label: 'Click Events',
     table: 'click_events',
     description: 'Every click with coordinates and the element clicked',
@@ -177,6 +182,7 @@ export const EXPORT_SECTIONS: ExportSectionDef[] = [
   },
   {
     id: 'rageClicks',
+    group: 'analytics',
     label: 'Rage Clicks',
     table: 'rage_clicks',
     description: 'Frustration signals — repeated clicks in one spot',
@@ -188,6 +194,7 @@ export const EXPORT_SECTIONS: ExportSectionDef[] = [
   },
   {
     id: 'deadClicks',
+    group: 'analytics',
     label: 'Dead Clicks',
     table: 'dead_clicks',
     description: 'Clicks on elements that did nothing',
@@ -199,6 +206,7 @@ export const EXPORT_SECTIONS: ExportSectionDef[] = [
   },
   {
     id: 'scrollHeatmap',
+    group: 'analytics',
     label: 'Scroll Depth',
     table: 'scroll_heatmap',
     description: 'Daily reach counts per 25% scroll bucket',
@@ -207,6 +215,7 @@ export const EXPORT_SECTIONS: ExportSectionDef[] = [
   },
   {
     id: 'customEvents',
+    group: 'analytics',
     label: 'Custom Events',
     table: 'custom_events',
     description: 'Conversions and other tracked events',
@@ -215,6 +224,7 @@ export const EXPORT_SECTIONS: ExportSectionDef[] = [
   },
   {
     id: 'sessionEvents',
+    group: 'analytics',
     label: 'Session Timelines',
     table: 'session_events',
     description: 'Full event replay data for each session',
