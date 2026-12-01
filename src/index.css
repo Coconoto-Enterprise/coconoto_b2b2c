@@ -124,7 +124,8 @@
 }
 
 #editorjs a,
-.blog-page-content a {
+.blog-page-content a,
+.blog-post-content a {
   @apply text-blue-600 underline hover:opacity-75 !important;
 }
 
