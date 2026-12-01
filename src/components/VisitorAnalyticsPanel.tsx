@@ -40,6 +40,7 @@ const fmtTime = (iso: string) => {
   try { return new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); }
   catch { return iso; }
 };
+const shortSession = (id: string) => (id ? `${id.slice(0, 8)}…` : 'unknown');
 
 function Card({ label, value, sub, accent }: { label: string; value: string | number; sub?: string; accent?: string }) {
   return (
@@ -90,6 +91,7 @@ export default function VisitorAnalyticsPanel() {
 
   // Frustration tab
   const [frustration, setFrustration] = useState<any>(null);
+  const [showLegacyDead, setShowLegacyDead] = useState(false);
 
   const qs = useCallback(() => `since=${encodeURIComponent(since)}&until=${encodeURIComponent(until)}`, [since, until]);
 
@@ -132,7 +134,12 @@ export default function VisitorAnalyticsPanel() {
           if (!cancelled) setSessions(d.sessions || []);
         } else if (tab === 'frustration') {
           const [r, dc] = await Promise.all([call('rage_clicks'), call('dead_clicks')]);
-          if (!cancelled) setFrustration({ rage: r.rage_clicks || [], dead: dc.dead_clicks || [] });
+          if (!cancelled) setFrustration({
+            rage: r.rage_clicks || [],
+            dead: dc.dead_clicks || [],
+            legacyCount: dc.legacy_count || 0,
+            cutover: dc.cutover,
+          });
         }
       } catch (e: any) {
         if (!cancelled) setError(e.message);
@@ -612,6 +619,9 @@ export default function VisitorAnalyticsPanel() {
                     <div className="text-gray-500 mt-0.5">
                       {r.element_tag} "{r.element_text}" · {fmtTime(r.detected_at)}
                     </div>
+                    <div className="text-gray-400 mt-0.5">
+                      at {r.area_x ?? '?'},{r.area_y ?? '?'} · session {shortSession(r.session_id)}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -621,9 +631,21 @@ export default function VisitorAnalyticsPanel() {
           <div className="bg-white p-4 rounded-lg border border-gray-200">
             <h4 className="text-sm font-semibold text-gray-800 mb-1">Dead clicks</h4>
             <p className="text-xs text-gray-500 mb-3">Clicks on elements that do nothing — often a design that looks clickable.</p>
-            {frustration?.dead?.length ? (
+            {!!frustration?.legacyCount && (
+              <div className="mb-3 rounded border border-amber-200 bg-amber-50 p-2 text-[11px] text-amber-800">
+                {frustration.legacyCount} row{frustration.legacyCount === 1 ? '' : 's'} predate the fixed detector and are known false positives. Hidden by default.{' '}
+                <button
+                  type="button"
+                  className="font-semibold underline"
+                  onClick={() => setShowLegacyDead((v) => !v)}
+                >
+                  {showLegacyDead ? 'Hide legacy' : 'Show legacy'}
+                </button>
+              </div>
+            )}
+            {(frustration?.dead || []).filter((d: any) => showLegacyDead || !d.legacy).length ? (
               <div className="space-y-2 max-h-96 overflow-y-auto">
-                {frustration.dead.map((d: any) => (
+                {(frustration?.dead || []).filter((d: any) => showLegacyDead || !d.legacy).map((d: any) => (
                   <div key={d.id} className="text-xs border-b border-gray-100 pb-2">
                     <div className="flex justify-between">
                       <span className="font-medium text-gray-800">{d.page_path}</span>
@@ -631,6 +653,7 @@ export default function VisitorAnalyticsPanel() {
                     </div>
                     <div className="text-gray-500 mt-0.5">
                       {d.tag_name} "{d.element_text}" · {fmtTime(d.clicked_at)}
+                      {d.legacy && <span className="ml-1 rounded bg-amber-100 px-1 text-[10px] text-amber-800">legacy</span>}
                     </div>
                   </div>
                 ))}

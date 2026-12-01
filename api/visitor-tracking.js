@@ -37,6 +37,28 @@ function isBot(ua) {
 }
 
 /**
+ * Dead clicks recorded before the improved interactive-element detector was
+ * deployed are known false positives: the old tracker only walked three DOM
+ * levels and had no `cursor: pointer` fallback, so working blog cards, the
+ * floating sell pill and mailto/tel icons were logged as "dead". Keep those
+ * rows queryable (exports stay raw) but mark them as legacy so the dashboard
+ * does not present them as live frustration signal.
+ *
+ * The cutover is the deployment of commit ccc48f2 (Nov 30 2026). Override with
+ * DEAD_CLICK_DETECTOR_V2_AT if the detector is ever redeployed with a new
+ * cutover date.
+ */
+const DEAD_CLICK_DETECTOR_V2_AT = process.env.DEAD_CLICK_DETECTOR_V2_AT || '2026-12-01T00:00:00Z';
+
+export function annotateDeadClicks(rows, cutover = DEAD_CLICK_DETECTOR_V2_AT) {
+  const cutoverMs = Date.parse(cutover);
+  return (rows || []).map((row) => ({
+    ...row,
+    legacy: Number.isFinite(cutoverMs) && Date.parse(row?.clicked_at || '') < cutoverMs,
+  }));
+}
+
+/**
  * Gate for dashboard reads.
  *
  * The owner dashboard is gated client-side by localStorage('adminLoggedIn')
@@ -453,10 +475,14 @@ async function handleSummary(supabase, res, sinceDate, untilDate, since, until) 
     .select('*', { count: 'exact', head: true })
     .gte('detected_at', sinceDate).lte('detected_at', untilDate);
 
-  // Dead clicks
+  // Dead clicks — exclude rows recorded by the pre-Nov-30 detector, which
+  // mislabelled plenty of working elements as "dead".
   const { count: deadCount } = await supabase.from('dead_clicks')
     .select('*', { count: 'exact', head: true })
     .gte('clicked_at', sinceDate).lte('clicked_at', untilDate);
+  const { count: legacyDeadCount } = await supabase.from('dead_clicks')
+    .select('*', { count: 'exact', head: true })
+    .gte('clicked_at', sinceDate).lt('clicked_at', DEAD_CLICK_DETECTOR_V2_AT);
 
   // ── Aggregate ───────────────────────────────────────────────────────────
   const humanSessions = (sessions || []).filter(s => !s.is_bot);
@@ -549,7 +575,8 @@ async function handleSummary(supabase, res, sinceDate, untilDate, since, until) 
       conversions,
       conversion_rate: parseFloat(conversionRate),
       rage_clicks: rageCount || 0,
-      dead_clicks: deadCount || 0,
+      dead_clicks: Math.max(0, (deadCount || 0) - (legacyDeadCount || 0)),
+      dead_clicks_legacy: legacyDeadCount || 0,
     },
     breakdowns: { devices, browsers, os: osMap, countries: topCountries },
     timeseries,
@@ -832,7 +859,13 @@ async function handleDeadClicks(supabase, res, req, sinceDate, untilDate) {
 
   const { data, error } = await query;
   if (error) throw error;
-  return res.status(200).json({ success: true, dead_clicks: data || [] });
+  const annotated = annotateDeadClicks(data);
+  return res.status(200).json({
+    success: true,
+    dead_clicks: annotated,
+    legacy_count: annotated.filter((r) => r.legacy).length,
+    cutover: DEAD_CLICK_DETECTOR_V2_AT,
+  });
 }
 
 async function handleCustomEvents(supabase, res, sinceDate, untilDate) {
