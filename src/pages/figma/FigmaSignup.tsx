@@ -94,6 +94,7 @@ type SignupScreenProps = {
   googleLoading: boolean;
   error: string;
   submitAttempted: boolean;
+  clearError: () => void;
   onSubmit: (event: React.FormEvent) => void;
   onVerify: (event: React.FormEvent) => void;
   onBack: () => void;
@@ -120,6 +121,7 @@ function SignupScreen({
   googleLoading,
   error,
   submitAttempted,
+  clearError,
   onSubmit,
   onVerify,
   onBack,
@@ -127,7 +129,9 @@ function SignupScreen({
 }: SignupScreenProps) {
   const nameValid = fullName.trim().length >= 2;
   const emailValid = EMAIL_RE.test(email.trim());
-  const passwordValid = password.length >= 6;
+  // Keep in step with Clerk's own minimum, otherwise the field looks valid
+  // while the submit handler rejects it with "at least 8 characters".
+  const passwordValid = password.length >= 8;
   const confirmValid = confirmPassword.length > 0 && confirmPassword === password;
   const codeValid = code.trim().length >= 4;
 
@@ -233,7 +237,10 @@ function SignupScreen({
                   type="text"
                   name="code"
                   value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/[^\d]/g, '').slice(0, 8))}
+                  onChange={(e) => {
+                    setCode(e.target.value.replace(/[^\d]/g, '').slice(0, 8));
+                    clearError();
+                  }}
                   placeholder="Verification code"
                   aria-label="Verification code"
                   inputMode="numeric"
@@ -281,7 +288,10 @@ function SignupScreen({
                     type="text"
                     name="fullName"
                     value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
+                    onChange={(e) => {
+                      setFullName(e.target.value);
+                      clearError();
+                    }}
                     placeholder="Full name"
                     aria-label="Full name"
                     autoComplete="name"
@@ -297,7 +307,10 @@ function SignupScreen({
                     type="email"
                     name="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      clearError();
+                    }}
                     placeholder="Email address"
                     aria-label="Email address"
                     autoComplete="email"
@@ -313,7 +326,10 @@ function SignupScreen({
                     type={showPassword ? 'text' : 'password'}
                     name="password"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      clearError();
+                    }}
                     placeholder="Password"
                     aria-label="Password"
                     autoComplete="new-password"
@@ -341,7 +357,10 @@ function SignupScreen({
                     type={showConfirm ? 'text' : 'password'}
                     name="confirmPassword"
                     value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    onChange={(e) => {
+                      setConfirmPassword(e.target.value);
+                      clearError();
+                    }}
                     placeholder="Confirm password"
                     aria-label="Confirm password"
                     autoComplete="new-password"
@@ -619,6 +638,7 @@ function ClerkSignup() {
       googleLoading={googleLoading}
       error={error}
       submitAttempted={submitAttempted}
+      clearError={() => setError('')}
       onSubmit={handleSubmit}
       onVerify={handleVerify}
       onBack={() => {
@@ -664,8 +684,8 @@ function PasswordSignup() {
       setError('Please enter a valid email address.');
       return;
     }
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters.');
       return;
     }
     if (confirmPassword !== password) {
@@ -724,6 +744,7 @@ function PasswordSignup() {
       googleLoading={false}
       error={error}
       submitAttempted={submitAttempted}
+      clearError={() => setError('')}
       onSubmit={handleSubmit}
       onVerify={() => undefined}
       onBack={() => undefined}

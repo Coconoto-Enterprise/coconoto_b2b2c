@@ -64,8 +64,9 @@ export default function AnalyticsPanel() {
 
       setFetching(true);
       setError(null);
-      const qs = `?since=${encodeURIComponent(from)}&until=${encodeURIComponent(to)}`;
-      const res = await fetch(`/api/cloudflare-analytics${qs}`);
+      const qs = `&since=${encodeURIComponent(from)}&until=${encodeURIComponent(to)}`;
+      // Folded into the analytics function to stay under the 12-function limit.
+      const res = await fetch(`/api/visitor-tracking?action=cloudflare${qs}`);
       const json = await res.json();
       if (!json || !json.success) {
         const details = Array.isArray(json?.details) ? json.details.join(' | ') : json?.details;

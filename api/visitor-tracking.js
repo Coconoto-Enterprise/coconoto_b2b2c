@@ -20,6 +20,7 @@
 
 import { applyCorsAllowlist, getAllowedOrigins } from '../lib/shared-auth.js';
 import { requireAdminSession } from '../lib/admin-session.js';
+import handleCloudflareAnalytics from '../lib/cloudflare-analytics.js';
 import { createClient } from '@supabase/supabase-js';
 
 // ── Bot detection patterns ─────────────────────────────────────────────────
@@ -95,6 +96,14 @@ function getSupabase() {
 }
 
 export default async function handler(req, res) {
+  // Cloudflare zone analytics used to be its own function, which pushed the
+  // Vercel Hobby plan to its 12-function ceiling. It is dispatched here instead
+  // and keeps its own admin gate and CORS handling. `vercel.json` rewrites the
+  // old `/api/cloudflare-analytics` URL onto this action.
+  if (String(req.query?.action || '') === 'cloudflare') {
+    return handleCloudflareAnalytics(req, res);
+  }
+
   applyCorsAllowlist(req, res);
   if (req.method === 'OPTIONS') return res.status(200).end();
 
