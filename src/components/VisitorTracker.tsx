@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { CONSENT_EVENT } from '../lib/analyticsConsent';
 import {
   startSession,
   trackPageChange,
@@ -33,6 +34,16 @@ export default function VisitorTracker() {
     startSession(pathname);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // ── Consent granted after page load ────────────────────────────────────
+  // Analytics is opt-in. If the visitor accepts from the banner, start the
+  // session right away rather than waiting for a reload.
+  useEffect(() => {
+    const onConsent = () => startSession(pathname);
+    window.addEventListener(CONSENT_EVENT, onConsent);
+    return () => window.removeEventListener(CONSENT_EVENT, onConsent);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   // ── Route changes ──────────────────────────────────────────────────────
   useEffect(() => {

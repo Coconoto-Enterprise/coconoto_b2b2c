@@ -4,23 +4,35 @@
  *
  * Run: node scripts/test-safe-return-to.mjs
  *
- * No test runner: the repo has none, and this is one pure function. esbuild is
- * already present (Vite dependency) so the TypeScript source is compiled in
- * memory rather than duplicated here — the test can never drift from the code.
+ * No test runner: the repo has none, and this is one pure function. Vite's
+ * own transform compiles the TypeScript source in memory rather than
+ * duplicating it here — the test can never drift from the code.
+ *
+ * Vite 8 replaced transformWithEsbuild with transformWithOxc. Try the new API
+ * first and fall back to the old one so the script works on either version.
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-// Vite is already a devDependency and bundles esbuild; using its own transform
-// avoids depending on a nested node_modules/esbuild path.
-import { transformWithEsbuild } from 'vite';
+import * as vite from 'vite';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(resolve(here, '../src/lib/safeReturnTo.ts'), 'utf8');
-const { code: js } = await transformWithEsbuild(source, 'safeReturnTo.ts', {
-  loader: 'ts',
-  format: 'esm',
-});
+
+let js;
+if (typeof vite.transformWithOxc === 'function') {
+  const result = await vite.transformWithOxc(source, 'safeReturnTo.ts', {
+    format: 'esm',
+    target: 'es2022',
+  });
+  js = result.code;
+} else {
+  const result = await vite.transformWithEsbuild(source, 'safeReturnTo.ts', {
+    loader: 'ts',
+    format: 'esm',
+  });
+  js = result.code;
+}
 
 const { safeReturnTo } = await import(
   'data:text/javascript;base64,' + Buffer.from(js).toString('base64')

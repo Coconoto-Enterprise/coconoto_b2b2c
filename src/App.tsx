@@ -7,6 +7,7 @@ import { Hero } from './components/Hero';
 // CococycleHub / CocoConnect / CocoDrinkEat / Features / CTA) are kept on disk
 // but are no longer routed.
 import VisitorTracker from './components/VisitorTracker';
+import AnalyticsConsentBanner from './components/AnalyticsConsentBanner';
 import FigmaNav from './components/figma/FigmaNav';
 import FigmaFooter from './components/figma/FigmaFooter';
 import FigmaHomeSections from './components/figma/FigmaHomeSections';
@@ -121,6 +122,7 @@ function App() {
           our own Supabase via /api/visitor-tracking. Dashboard routes are
           excluded. See src/components/VisitorTracker.tsx. */}
       <VisitorTracker />
+      <AnalyticsConsentBanner />
       <HashScroller />
       <MarketplaceAuthProvider>
       <ToastProvider>

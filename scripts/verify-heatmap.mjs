@@ -1,4 +1,11 @@
-import pw from 'file:///C:/Users/ENOCH/.workbuddy-ai/binaries/node/workspace/node_modules/playwright/index.js';
+// Prefer a locally installed Playwright (CI). Fall back to this machine's
+// bundled copy so the script keeps working here without a reinstall.
+const pw = await (async () => {
+  try { return (await import('playwright')).default; }
+  catch {
+    return (await import('file:///C:/Users/ENOCH/.workbuddy-ai/binaries/node/workspace/node_modules/playwright/index.js')).default;
+  }
+})();
 
 const { chromium } = pw;
 

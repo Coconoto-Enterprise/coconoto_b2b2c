@@ -345,7 +345,11 @@ export async function getGuestBlogInteraction(blogId: string, email: string) {
     .maybeSingle();
 
   if (error) throw new Error(error.message);
-  return mergeGuestCounts(data || []);
+  // maybeSingle() returns one row or null, while mergeGuestCounts expects an
+  // array. Passing `data || []` made TS infer `never[] | <row>` at the call
+  // site; normalise to an array here and return the single row below.
+  const merged = await mergeGuestCounts(data ? [data] : []);
+  return merged[0] || null;
 }
 
 export async function saveGuestBlogInteraction(
@@ -372,18 +376,23 @@ export async function saveGuestBlogInteraction(
 
   if (error) throw new Error(error.message);
 
+  // PostgREST RPC results are typed as `unknown` by supabase-js because the
+  // return shape comes from a database function, not a table. Cast to the
+  // documented single-row result of `save_guest_blog_interaction`.
+  const result = data as Record<string, any> | null;
+
   return {
     interaction: {
-      id: data.interaction_id,
-      name: data.interaction_name,
-      email: data.interaction_email,
-      comment: data.interaction_comment,
-      liked: data.interaction_liked,
-      wants_newsletter: data.interaction_wants_newsletter,
-      created_at: data.interaction_created_at,
+      id: result?.interaction_id,
+      name: result?.interaction_name,
+      email: result?.interaction_email,
+      comment: result?.interaction_comment,
+      liked: result?.interaction_liked,
+      wants_newsletter: result?.interaction_wants_newsletter,
+      created_at: result?.interaction_created_at,
     },
-    likes: data.total_likes || 0,
-    comments: data.total_comments || 0,
+    likes: result?.total_likes || 0,
+    comments: result?.total_comments || 0,
   };
 }
 

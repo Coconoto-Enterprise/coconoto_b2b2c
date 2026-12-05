@@ -22,12 +22,15 @@
  * ✅ Raw SQL queries against your own data
  *
  * Privacy:
+ *   - OPT-IN under NDPA 2023: nothing is recorded before explicit consent
  *   - Session ID is random localStorage, not tied to auth identity
  *   - Dashboard routes excluded — no PII enters the pipeline
  *   - No cookies set — localStorage only
  *   - No IP collected client-side (GeoIP done server-side via Vercel)
  *   - Input field values are NEVER tracked — only element metadata
  */
+
+import { hasAnalyticsConsent } from './analyticsConsent';
 
 // ── Preview / dashboard opt-out ────────────────────────────────────────────
 /**
@@ -65,6 +68,9 @@ const EXCLUDED_PREFIXES = [
 
 function isTrackable(pathname: string): boolean {
   if (isAnalyticsPreview()) return false;
+  // NDPA 2023: no analytics at all until the visitor opts in. This is checked
+  // on every event, so rejecting consent stops tracking immediately.
+  if (!hasAnalyticsConsent()) return false;
   return !EXCLUDED_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
