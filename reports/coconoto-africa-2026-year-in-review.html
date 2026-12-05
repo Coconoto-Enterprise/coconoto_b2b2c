@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Coconoto Africa — 2026 Year in Review</title>
+<title>Coconoto Africa 2026 Year in Review</title>
 <style>
   :root{
     --green:#17AD10;
@@ -132,7 +132,7 @@
 
 <header>
   <span class="kicker">Annual General Meeting · 2026</span>
-  <h1>Coconoto Africa<br>Website &amp; Platform — Year in Review</h1>
+  <h1>Coconoto Africa<br>Website &amp; Platform Year in Review</h1>
   <p class="sub">A consolidated account of the engineering, product and infrastructure work delivered on coconoto.africa during 2026, prepared for the Board of Advisors and shareholders.</p>
   <div class="meta">
     <span><b>Reporting period:</b> 1 January – 1 December 2026</span>
@@ -141,7 +141,7 @@
   </div>
 </header>
 
-<div class="band">Scope: coconoto.africa — public website, marketplace (CoCo-Connect), analytics, identity, email and internal operations tooling</div>
+<div class="band">Scope: coconoto.africa, covering the public website, marketplace (CoCo-Connect), analytics, identity, email and internal operations tooling</div>
 
 <main>
 
@@ -150,7 +150,7 @@
 <div class="stats">
   <div class="stat"><div class="n">359</div><div class="l">commits delivered in 2026, all authored by the reporter</div></div>
   <div class="stat alt"><div class="n">+102k</div><div class="l">lines added (−54,465 removed) across the codebase</div></div>
-  <div class="stat dark"><div class="n">618</div><div class="l">distinct files touched — the platform changed end to end</div></div>
+  <div class="stat dark"><div class="n">618</div><div class="l">distinct files touched. The platform changed end to end</div></div>
   <div class="stat"><div class="n">12/12</div><div class="l">Vercel serverless functions; stayed inside the Hobby-plan cap while adding features</div></div>
 </div>
 <div class="stats">
@@ -159,7 +159,7 @@
   <div class="stat dark"><div class="n">49 → 2</div><div class="l">production dependency vulnerabilities (full audit: 49 → 11)</div></div>
   <div class="stat alt"><div class="n">22→</div><div class="l">Google-indexed pages, up from 17; 26 URLs in the sitemap</div></div>
 </div>
-<div class="callout"><b>Reading the numbers:</b> June was the peak delivery month (128 commits). The work spans design implementation, performance, security, identity, analytics and operations — not a single feature track.</div>
+<div class="callout"><b>Reading the numbers:</b> June was the peak delivery month (128 commits). The work spans design implementation, performance, security, identity, analytics and operations, not a single feature track.</div>
 
 <h2>2. Achievements by area</h2>
 
@@ -182,7 +182,7 @@
   </div>
   <div class="item d">
     <h3>First-party analytics</h3>
-    <p>Built a complete self-hosted analytics system on Supabase — replacing Microsoft Clarity — with 8 tables, 2 counter functions, 3 views and a 6-tab dashboard (overview, heatmaps, funnel, session replay, live, frustration). Rebuilt the heatmap as a real page overlay with device splitting and click-volume controls.</p>
+    <p>Built a complete self-hosted analytics system on Supabase, replacing Microsoft Clarity, with 8 tables, 2 counter functions, 3 views and a 6-tab dashboard (overview, heatmaps, funnel, session replay, live, frustration). Rebuilt the heatmap as a real page overlay with device splitting and click-volume controls.</p>
   </div>
   <div class="item">
     <h3>Identity &amp; access</h3>
@@ -201,10 +201,10 @@
 <h2>3. Challenges faced</h2>
 <table>
   <tr><th>Challenge</th><th>What it meant / status</th></tr>
-  <tr><td>Infrastructure ceiling</td><td>Vercel Hobby allows only 12 serverless functions — the cap was reached. Workarounds required moving private modules to <code>lib/</code> and folding endpoints into existing functions via <code>?action=</code>. No headroom left.</td></tr>
+  <tr><td>Infrastructure ceiling</td><td>Vercel Hobby allows only 12 serverless functions, so the cap was reached. Workarounds required moving private modules to <code>lib/</code> and folding endpoints into existing functions via <code>?action=</code>. No headroom left.</td></tr>
   <tr><td>Production data from dev</td><td>The dev server points at the production Supabase project. One test row was accidentally written to the live <code>service_contacts</code> table; it could not be removed without the service-role key and was flagged for the owner to delete.</td></tr>
-  <tr><td>Security exposure <span class="tag amber">CODE FIXED · DEPLOY PENDING</span></td><td><code>/api/data</code> was unauthenticated and leaked customer names, emails and phone numbers; the dashboard gate was only a <code>localStorage</code> flag. Replaced with a signed, httpOnly admin session issued by the login endpoint, enforced across all privileged APIs. 20/20 checks pass. <b>The live site was still serving the old code when this report was updated — deploy required.</b></td></tr>
-  <tr><td>External dependencies</td><td>Clerk keys are domain-locked, so critical flows (Google chooser, password reset, logout) cannot be fully exercised locally — only on the deployed domain. Longer sessions would require a paid Clerk plan.</td></tr>
+  <tr><td>Security exposure <span class="tag amber">CODE FIXED · DEPLOY PENDING</span></td><td><code>/api/data</code> was unauthenticated and leaked customer names, emails and phone numbers; the dashboard gate was only a <code>localStorage</code> flag. Replaced with a signed, httpOnly admin session issued by the login endpoint, enforced across all privileged APIs. 20/20 checks pass. <b>The live site was still serving the old code when this report was updated. Deploy required.</b></td></tr>
+  <tr><td>External dependencies</td><td>Clerk keys are domain-locked, so critical flows (Google chooser, password reset, logout) cannot be fully exercised locally, only on the deployed domain. Longer sessions would require a paid Clerk plan.</td></tr>
   <tr><td>Manual operations</td><td>Supabase migrations are never auto-applied; each schema change must be run by hand in the SQL editor, with idempotency and RLS statements written explicitly.</td></tr>
   <tr><td>Legacy debt</td><td>~14 pre-existing TypeScript errors remain in the blog service; 2 moderate production dependency advisories are unfixable without a breaking router upgrade. Analytics lacks a consent/NDPA gate.</td></tr>
 </table>
@@ -213,12 +213,12 @@
 <p class="lead">Priorities below are derived directly from the open items and risks recorded during the year's work.</p>
 <ol class="goals">
   <li><b>Deploy and verify the admin-session fix.</b> Set <code>ADMIN_SESSION_SECRET</code> in Vercel, deploy, then confirm the dashboards still sign in and that <code>/api/data?type=all-data</code> returns 401 without a cookie. Nothing else should outrank this.</li>
-  <li><b>Lift the Google OAuth app out of test mode</b> <span class="tag amber">EXTERNAL ACTION</span> — Google Cloud Console → Audience → Publish app; then verify the Clerk live flows on the deployed domain. Code side is complete.</li>
-  <li><b>Add analytics consent and privacy controls</b> <span class="tag">DONE</span> — opt-in banner with Accept/Reject and a footer "Analytics preferences" withdrawal link; tracking is gated on consent in the client tracker.</li>
-  <li><b>Resolve the remaining dependency advisories</b> <span class="tag">DONE</span> — npm audit is now at zero and <code>tsc --noEmit</code> is clean (React Router 6→7, Vite 5→8). Move off the Vercel Hobby function ceiling or restructure the API — still open at 12/12 functions.</li>
+  <li><b>Lift the Google OAuth app out of test mode</b> <span class="tag amber">EXTERNAL ACTION</span>. Google Cloud Console → Audience → Publish app; then verify the Clerk live flows on the deployed domain. Code side is complete.</li>
+  <li><b>Add analytics consent and privacy controls</b> <span class="tag">DONE</span>. Opt-in banner with Accept/Reject and a footer "Analytics preferences" withdrawal link; tracking is gated on consent in the client tracker.</li>
+  <li><b>Resolve the remaining dependency advisories</b> <span class="tag">DONE</span>. npm audit is now at zero and <code>tsc --noEmit</code> is clean (React Router 6→7, Vite 5→8). Move off the Vercel Hobby function ceiling or restructure the API. Still open at 12/12 functions.</li>
   <li><b>Turn the analytics system into decisions:</b> use the funnel, frustration and heatmap data to fix conversion drop-off on the shop checkout flow.</li>
-  <li><b>Finish the product surface:</b> 22 design image slots remain empty in <code>src/pages/figma/images.ts</code> (footer, hero artwork, banner, and 16 Coco-Connect shop product/review images). Coco DrinkEat is not a separate page — it is a completed section at <code>/cococycle-hub#drink-eat</code>, live and returning 200. Only final assets are needed; no code work remains.</li>
-  <li><b>Institutionalise verification:</b> <span class="tag">DONE</span> — GitHub Actions workflow runs audit, typecheck, build and the admin/frustration/redirect smoke tests on every push and PR.</li>
+  <li><b>Finish the product surface:</b> 22 design image slots remain empty in <code>src/pages/figma/images.ts</code> (footer, hero artwork, banner, and 16 Coco-Connect shop product/review images). Coco DrinkEat is not a separate page. It is a completed section at <code>/cococycle-hub#drink-eat</code>, live and returning 200. Only final assets are needed; no code work remains.</li>
+  <li><b>Institutionalise verification:</b> <span class="tag">DONE</span>. GitHub Actions workflow runs audit, typecheck, build and the admin/frustration/redirect smoke tests on every push and PR.</li>
 </ol>
 
 <div class="callout warn"><b>Deployment note:</b> The security fix is in the codebase but only takes effect once deployed with <code>ADMIN_SESSION_SECRET</code> set in Vercel. Until then the live endpoints behave as before. <b>Sources:</b> compiled from the project's dated work logs and Git history; the group chat referenced in the meeting message was not available, so any figures agreed there should be reconciled before submission.</div>
@@ -226,7 +226,7 @@
 </main>
 
 <footer>
-  <span><b>Coconoto Limited</b> — Website &amp; Platform, 2026 Year in Review</span>
+  <span><b>Coconoto Limited</b>, Website &amp; Platform, 2026 Year in Review</span>
   <span>Prepared for the Annual General Meeting · December 2026</span>
 </footer>
 

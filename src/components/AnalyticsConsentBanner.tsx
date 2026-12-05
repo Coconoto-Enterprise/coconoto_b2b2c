@@ -43,7 +43,7 @@ export default function AnalyticsConsentBanner() {
           <p className="text-sm font-semibold text-[#8CC63F]">Your privacy, your choice</p>
           <p className="mt-1 text-xs leading-relaxed text-[#d9c9bb]">
             We use first-party analytics to understand how the site is used and improve it.
-            This collects page views, clicks and scroll depth — no personal details, no
+            This collects page views, clicks and scroll depth. No personal details and no
             third-party trackers. You can change your choice at any time from the footer.
           </p>
         </div>
