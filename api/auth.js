@@ -1,6 +1,12 @@
 import { createClient } from '@supabase/supabase-js';
 import bcrypt from 'bcryptjs';
 import { clearSessionCookie, publicSession, readSession, setSessionCookie } from '../lib/marketplace-session.js';
+import {
+  clearAdminSessionCookie,
+  publicAdminSession,
+  readAdminSession,
+  setAdminSessionCookie,
+} from '../lib/admin-session.js';
 
 // Initialize Supabase only when needed
 let supabase;
@@ -68,6 +74,17 @@ export default async function handler(req, res) {
         return await handleClerkSession(data, res);
       case 'admin-login':
         return await handleAdminLogin(req, data, res);
+      case 'admin-session':
+        // Non-secret status check used by the dashboards on mount. It cannot
+        // grant access — every privileged API still calls requireAdminSession.
+        return res.status(200).json({
+          success: true,
+          authenticated: Boolean(readAdminSession(req)),
+          user: publicAdminSession(readAdminSession(req)),
+        });
+      case 'admin-logout':
+        clearAdminSessionCookie(res);
+        return res.status(200).json({ success: true });
       case 'email-user-login':
         return await handleEmailUserLogin(req, data, res);
       case 'email-user-create':
@@ -695,6 +712,12 @@ async function handleAdminLogin(req, data, res) {
     if (matchedUser) {
       const { password_hash, ...userData } = matchedUser;
       console.log('✅ Mail user login successful:', userData.login_email);
+      setAdminSessionCookie(res, {
+        id: userData.id,
+        email: userData.login_email,
+        name: userData.login_email,
+        role: userData.role || 'admin',
+      });
       return res.status(200).json({
         success: true,
         mailUser: userData
@@ -723,6 +746,12 @@ async function handleAdminLogin(req, data, res) {
       }
       if (mismatch === 0 && password === adminSecret) {
         console.log('✅ Super admin login successful');
+        setAdminSessionCookie(res, {
+          id: 'super-admin',
+          email: 'admin@coconoto.africa',
+          name: 'Administrator',
+          role: 'admin',
+        });
         return res.status(200).json({
           success: true,
           mailUser: {
@@ -847,6 +876,12 @@ async function handleEmailUserLogin(req, data, res) {
           mismatch |= providedSecret.charCodeAt(i) ^ defaultAdminSecret.charCodeAt(i);
         }
         if (mismatch === 0) {
+          setAdminSessionCookie(res, {
+            id: 'default-admin',
+            email: defaultAdminEmail,
+            name: defaultAdminEmail,
+            role: 'admin',
+          });
           return res.status(200).json({
             success: true,
             user: {
@@ -867,6 +902,12 @@ async function handleEmailUserLogin(req, data, res) {
     }
 
     const { password_hash, login_email, ...rest } = user;
+    setAdminSessionCookie(res, {
+      id: user.id,
+      email: login_email,
+      name: login_email,
+      role: user.role || 'admin',
+    });
     return res.status(200).json({
       success: true,
       user: {

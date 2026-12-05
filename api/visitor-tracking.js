@@ -19,6 +19,7 @@
 //   Dashboard reads: gated by an Origin allowlist check (see below).
 
 import { applyCorsAllowlist, getAllowedOrigins } from '../lib/shared-auth.js';
+import { requireAdminSession } from '../lib/admin-session.js';
 import { createClient } from '@supabase/supabase-js';
 
 // ── Bot detection patterns ─────────────────────────────────────────────────
@@ -134,9 +135,10 @@ export default async function handler(req, res) {
   }
 
   // ════════════════════════════════════════════════════════════════════════
-  // GET — dashboard queries (Origin allowlist gate)
+  // GET — dashboard queries (admin session + Origin allowlist)
   // ════════════════════════════════════════════════════════════════════════
   if (req.method === 'GET') {
+    if (!requireAdminSession(req, res)) return;
     if (!authorizeDashboardRead(req, res)) return;
 
     const supabase = getSupabase();

@@ -4,16 +4,19 @@
 // and hard-delete.
 //
 // SECURITY: This endpoint reads/writes the buyers and vendors tables using
-// the Supabase service-role key. It is gated by the same CORS allowlist as
-// the other admin endpoints. Real dashboard auth is tracked separately.
+// the Supabase service-role key. Since 2026-12-05 it requires the same
+// httpOnly admin session as the Vintage Dashboard — CORS headers alone never
+// refused a direct caller.
 
 import { applyCorsAllowlist } from '../lib/shared-auth.js';
 import { getMarketplaceSupabase } from '../lib/marketplace-session.js';
+import { requireAdminSession } from '../lib/admin-session.js';
 
 export default async function handler(req, res) {
-  applyCorsAllowlist(req, res);
+  applyCorsAllowlist(req, res, { allowCredentials: true });
 
   if (req.method === 'OPTIONS') return res.status(204).end();
+  if (!requireAdminSession(req, res)) return;
 
   if (req.method !== 'GET' && req.method !== 'POST') {
     return res.status(405).json({ success: false, error: 'Method not allowed' });

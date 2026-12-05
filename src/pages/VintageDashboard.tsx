@@ -182,14 +182,39 @@ const VintageDashboard: React.FC = () => {
     attachments: [] as File[]
   });
 
-  // Check if user is logged in
+  // Verify the server-issued session on mount. localStorage is display-only
+  // state now — it is never treated as proof of authentication.
   useEffect(() => {
-    const isLoggedIn = localStorage.getItem('adminLoggedIn');
-    // Temporarily bypass auth check for testing
-    if (!isLoggedIn) {
-      localStorage.setItem('adminLoggedIn', 'true');
-    }
+    let active = true;
+    fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'admin-session' }),
+    })
+      .then((r) => r.json())
+      .then((result) => {
+        if (!active) return;
+        if (!result?.authenticated) {
+          localStorage.removeItem('adminLoggedIn');
+          navigate('/vintage', { replace: true });
+        }
+      })
+      .catch(() => {
+        if (active) navigate('/vintage', { replace: true });
+      });
+    return () => { active = false; };
   }, [navigate]);
+
+  // A 401 (session expired) or 503 (server not configured) means the dashboard
+  // cannot safely show data — send the user back to sign-in.
+  const redirectIfUnauthorized = (status: number) => {
+    if (status === 401 || status === 503) {
+      localStorage.removeItem('adminLoggedIn');
+      navigate('/vintage', { replace: true });
+      return true;
+    }
+    return false;
+  };
 
   // Fetch data (without loading spinner - for auto-refresh)
   const fetchDataSilent = async () => {
@@ -198,6 +223,7 @@ const VintageDashboard: React.FC = () => {
 
       // Fetch emails
       const emailResponse = await fetch('/api/data?type=emails');
+      if (redirectIfUnauthorized(emailResponse.status)) return;
       if (!emailResponse.ok) {
         throw new Error(`Emails request failed with status ${emailResponse.status}`);
       }
@@ -247,6 +273,7 @@ const VintageDashboard: React.FC = () => {
 
       // Fetch emails
       const emailResponse = await fetch('/api/data?type=emails');
+      if (redirectIfUnauthorized(emailResponse.status)) return;
       if (!emailResponse.ok) {
         throw new Error(`Emails request failed with status ${emailResponse.status}`);
       }
@@ -258,6 +285,7 @@ const VintageDashboard: React.FC = () => {
 
       // Fetch ALL data from new API
       const allDataResponse = await fetch('/api/data?type=all-data');
+      if (redirectIfUnauthorized(allDataResponse.status)) return;
       if (!allDataResponse.ok) {
         throw new Error(`Data request failed with status ${allDataResponse.status}`);
       }
@@ -291,8 +319,16 @@ const VintageDashboard: React.FC = () => {
   };
 
   const handleLogout = () => {
+    // Clear the HTTP-only cookie server-side, then drop display-only state.
+    // Fire-and-forget: a hung request must never block the user signing out.
+    void fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'admin-logout' }),
+    }).catch(() => undefined);
     localStorage.removeItem('adminLoggedIn');
-    navigate('/vintage');
+    localStorage.removeItem('currentMailUser');
+    navigate('/vintage', { replace: true });
   };
 
   const handleRefresh = () => fetchData();

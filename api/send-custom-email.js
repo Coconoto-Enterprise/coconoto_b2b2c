@@ -8,6 +8,7 @@ import {
   sanitizeHeaderValue,
 } from '../lib/shared-auth.js';
 import { detectMimeFromBuffer } from '../lib/attachment-magic.js';
+import { requireAdminSession } from '../lib/admin-session.js';
 
 function determineEmailStatus(result) {
   if (!result) return 'failed';
@@ -332,12 +333,14 @@ export default async function handler(req, res) {
     return res.status(405).json({ success: false, error: 'Method not allowed' });
   }
 
-  // Admin mail composer. Callers must be a real, active row in `mail_users`
-  // (the same hand-rolled session the dashboards already keep in
-  // localStorage) — without it this endpoint is an open relay, since the
-  // recipient allowlist was removed. Abuse is further bounded by the
-  // attachment MIME/size allowlist.
-  // Auth runs below, once `senderId` / `senderEmail` have been parsed.
+  // Admin mail composer. Since 2026-12-05 this requires the server-issued
+  // httpOnly admin session. The `authorizeComposer` check below still runs
+  // against `mail_users` once senderId/senderEmail are parsed, so a valid
+  // session alone is not enough to claim another user's identity. Without
+  // the session this endpoint would be an open relay — the recipient
+  // allowlist was removed. Abuse is further bounded by the attachment
+  // MIME/size allowlist.
+  if (!requireAdminSession(req, res)) return;
 
   try {
     const contentType = req.headers['content-type'] || '';

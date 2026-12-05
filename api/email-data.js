@@ -31,6 +31,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { applyCorsAllowlist } from '../lib/shared-auth.js';
+import { requireAdminSession } from '../lib/admin-session.js';
 
 const MAX_LIMIT = 200;
 const DEFAULT_LIMIT = 25;
@@ -438,11 +439,15 @@ async function updateEmailLog(requester, body, res) {
 // ---------------------------------------------------------------------------
 
 export default async function handler(req, res) {
-  applyCorsAllowlist(req, res, { methods: 'GET, POST, PATCH, OPTIONS' });
+  applyCorsAllowlist(req, res, { methods: 'GET, POST, PATCH, OPTIONS', allowCredentials: true });
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
   }
+
+  // The existing `resolveRequester` check trusts a caller-supplied
+  // requesterId/email; require a real server-issued session before it runs.
+  if (!requireAdminSession(req, res)) return;
 
   if (!['GET', 'POST', 'PATCH'].includes(req.method)) {
     return res.status(405).json({ success: false, error: 'Method not allowed' });

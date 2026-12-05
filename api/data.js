@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { Resend } from 'resend';
 import { applyCorsAllowlist } from '../lib/shared-auth.js';
+import { requireAdminSession } from '../lib/admin-session.js';
 
 const supabaseUrl = process.env.VITE_SUPABASE_URL;
 // Server-side read path for the admin dashboard: use the service role key
@@ -24,13 +25,16 @@ export default async function handler(req, res) {
   // Strict CORS allowlist instead of `Access-Control-Allow-Origin: *`: this
   // endpoint returns customer submissions (names, emails, phones, addresses),
   // so browsers from non-allowlisted origins must not be able to read it.
-  // Direct (non-browser) callers are a separate concern — real dashboard
-  // auth is tracked in docs/security-audit-2026-08-17.fixes.md.
-  applyCorsAllowlist(req, res);
+  // 2026-12-05: the CORS allowlist alone never refused a request, and a
+  // direct caller could read every customer record. Require the httpOnly
+  // admin session cookie issued by /api/auth on successful sign-in.
+  applyCorsAllowlist(req, res, { allowCredentials: true });
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
   }
+
+  if (!requireAdminSession(req, res)) return;
 
   if (req.method !== 'GET') {
     return res.status(405).json({ success: false, error: 'Method not allowed' });

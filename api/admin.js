@@ -12,6 +12,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { applyCorsAllowlist } from '../lib/shared-auth.js';
+import { requireAdminSession } from '../lib/admin-session.js';
 
 const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -164,10 +165,9 @@ async function updatePrice(req, res) {
 // ─── Router ───────────────────────────────────────────────────────────────────
 
 export default async function handler(req, res) {
-  if (!applyCorsAllowlist(req, res)) {
-    if (req.method === 'OPTIONS') return res.status(204).end();
-  }
+  applyCorsAllowlist(req, res, { allowCredentials: true });
   if (req.method === 'OPTIONS') return res.status(204).end();
+  if (!requireAdminSession(req, res)) return;
 
   const action = req.query.action;
 

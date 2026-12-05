@@ -1,17 +1,16 @@
 import { applyCorsAllowlist } from '../lib/shared-auth.js';
+import { requireAdminSession } from '../lib/admin-session.js';
 
 export default async function handler(req, res) {
-  applyCorsAllowlist(req, res);
+  applyCorsAllowlist(req, res, { allowCredentials: true });
 
   if (req.method === 'OPTIONS') return res.status(200).end();
+  if (!requireAdminSession(req, res)) return;
   if (req.method !== 'GET') return res.status(405).json({ success: false, error: 'Method not allowed' });
 
   // Read-only endpoint serving aggregated Cloudflare analytics to the admin
-  // dashboard. No shared-secret gate: the token already falls back to
-  // VITE_CLOUDFLARE_API_TOKEN (public bundle), so a header check adds no real
-  // security — the old API_MUTATIONS_KEY gate just returned 503 to the
-  // browser. Real dashboard auth (Supabase session / Cloudflare Access) is
-  // tracked as a follow-up in docs/security-audit-2026-08-17.fixes.md.
+  // dashboard. The Cloudflare token itself is not a secret (it falls back to
+  // a VITE_ value), so access is controlled by the admin session instead.
 
   const zoneId = process.env.CLOUDFLARE_ZONE_ID || process.env.VITE_CLOUDFLARE_ZONE_ID;
   const apiToken = process.env.CLOUDFLARE_API_TOKEN || process.env.VITE_CLOUDFLARE_API_TOKEN;

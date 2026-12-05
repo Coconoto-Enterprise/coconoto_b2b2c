@@ -88,6 +88,22 @@ const TweetitDashboard: React.FC = () => {
   };
 
   useEffect(() => {
+    // localStorage holds display data only; the server-issued cookie is the
+    // real gate. Both login paths now issue it.
+    fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'admin-session' }),
+    })
+      .then((r) => r.json())
+      .then((result) => {
+        if (!result?.authenticated) {
+          localStorage.removeItem('tweetitUser');
+          navigate(`/tweetit${window.location.search || ''}`, { replace: true });
+        }
+      })
+      .catch(() => navigate(`/tweetit${window.location.search || ''}`, { replace: true }));
+
     const stored = localStorage.getItem('tweetitUser');
     if (!stored) {
       navigate(`/tweetit${window.location.search || ''}`);
@@ -162,9 +178,14 @@ const TweetitDashboard: React.FC = () => {
   }, [currentUser]);
 
   const handleLogout = () => {
+    void fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'admin-logout' }),
+    }).catch(() => undefined);
     localStorage.removeItem('tweetitUser');
     localStorage.removeItem('tweetitEmailRemember');
-    navigate('/tweetit');
+    navigate('/tweetit', { replace: true });
   };
 
   const handleSendEmail = async () => {
