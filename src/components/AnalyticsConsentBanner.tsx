@@ -44,7 +44,7 @@ export default function AnalyticsConsentBanner() {
           <p className="mt-1 text-xs leading-relaxed text-[#d9c9bb]">
             We use first-party analytics to understand how the site is used and improve it.
             This collects page views, clicks and scroll depth. No personal details and no
-            third-party trackers. You can change your choice at any time from the footer.
+            third-party trackers. You can opt out at any time.
           </p>
         </div>
         <div className="flex shrink-0 gap-3">

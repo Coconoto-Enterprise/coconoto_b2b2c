@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { clearAnalyticsConsent } from '../../lib/analyticsConsent';
 import { FaFacebook, FaInstagram, FaLinkedin, FaWhatsapp, FaEnvelope } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import Logo from '../../assets/CoconotoGreenLogoMark.webp';
@@ -95,16 +94,6 @@ export default function AboutFooter() {
             <Link to="/terms-of-service" onClick={() => window.scrollTo(0, 0)} className="hover:opacity-70">Terms</Link>
             <Link to="/privacy-policy" onClick={() => window.scrollTo(0, 0)} className="hover:opacity-70">Privacy</Link>
             <Link to="/cookie-policy" onClick={() => window.scrollTo(0, 0)} className="hover:opacity-70">Security</Link>
-            <button
-              type="button"
-              onClick={() => {
-                clearAnalyticsConsent();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="hover:opacity-70"
-            >
-              Analytics preferences
-            </button>
           </div>
           <p className="text-center">2026 - Coconoto. All rights reserved.</p>
           {/* react-icons draw with `fill="currentColor"`, so `text-white` here is
