@@ -252,6 +252,9 @@ export interface BlogAuthorProfile {
   profileImage: string;
 }
 
+const teamDisplayName = (profile: Profile) =>
+  `${profile.firstName} ${profile.lastName}`;
+
 const teamFullName = (profile: Profile) =>
   `${profile.firstName}${profile.middleName ? ` ${profile.middleName}` : ''} ${profile.lastName}`;
 
@@ -275,7 +278,7 @@ export const getBlogAuthorProfile = (author?: {
   ) {
     if (jola) {
       return {
-        fullName: teamFullName(jola),
+        fullName: teamDisplayName(jola),
         role: jola.role,
         profileImage: jola.profileImage,
       };
@@ -293,7 +296,7 @@ export const getBlogAuthorProfile = (author?: {
 
   if (team) {
     return {
-      fullName: teamFullName(team),
+      fullName: teamDisplayName(team),
       role: team.role,
       profileImage: team.profileImage,
     };

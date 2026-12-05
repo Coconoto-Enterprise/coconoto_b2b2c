@@ -33,8 +33,8 @@ const services = [
   { number: '04', title: 'Coco DrinkEat', body: 'We bring the ultimate coconut experience to your events with fresh pre-cut coconuts ready to drink and eat on the spot.', items: ['Fresh-cut coconuts at your venue', 'Drink coconut water on the spot', 'Custom branded serving stations'] },
 ];
 
-const team = profiles.map(({ firstName, middleName, lastName, role, profileImage }) => ({
-  name: `${firstName}${middleName ? ` ${middleName}` : ''} ${lastName}`,
+const team = profiles.map(({ firstName, lastName, role, profileImage }) => ({
+  name: `${firstName} ${lastName}`,
   role,
   image: profileImage,
 }));

@@ -408,20 +408,20 @@ export const BlogDetail: React.FC = () => {
           </button>
         </div>
 
-        {/* Banner */}
-        {blog.banner && (
-          <div className="max-w-7xl mx-auto px-4 mb-6">
-            <div className="aspect-video rounded-2xl overflow-hidden shadow-md bg-white">
-              <img src={blog.banner} alt={blog.title} className="w-full h-full object-contain" />
-            </div>
-          </div>
-        )}
-
         {/* Two-column layout */}
         <div className="max-w-7xl mx-auto px-4 pb-12 flex flex-col lg:flex-row gap-8 items-start">
 
           {/* ── Main article ── */}
-          <article className="flex-1 min-w-0 bg-white rounded-2xl shadow-md p-6 sm:p-10">
+          <article className="flex-1 min-w-0 overflow-hidden bg-white rounded-2xl shadow-md p-6 sm:p-10">
+            {/* Banner */}
+            {blog.banner && (
+              <div className="-mx-6 -mt-6 mb-8 sm:-mx-10 sm:-mt-10">
+                <div className="aspect-video w-full bg-white">
+                  <img src={blog.banner} alt={blog.title} className="w-full h-full object-contain" />
+                </div>
+              </div>
+            )}
+
             {/* Title & meta */}
             <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3 leading-tight">{blog.title}</h1>
             {blog.des && <p className="text-lg text-gray-500 mb-5 leading-relaxed">{blog.des}</p>}
