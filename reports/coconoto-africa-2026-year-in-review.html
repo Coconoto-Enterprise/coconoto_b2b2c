@@ -203,7 +203,7 @@
   <tr><th>Challenge</th><th>What it meant / status</th></tr>
   <tr><td>Infrastructure ceiling</td><td>Vercel Hobby allows only 12 serverless functions, so the cap was reached. Workarounds required moving private modules to <code>lib/</code> and folding endpoints into existing functions via <code>?action=</code>. No headroom left.</td></tr>
   <tr><td>Production data from dev</td><td>The dev server points at the production Supabase project. One test row was accidentally written to the live <code>service_contacts</code> table; it could not be removed without the service-role key and was flagged for the owner to delete.</td></tr>
-  <tr><td>Security exposure <span class="tag amber">CODE FIXED · DEPLOY PENDING</span></td><td><code>/api/data</code> was unauthenticated and leaked customer names, emails and phone numbers; the dashboard gate was only a <code>localStorage</code> flag. Replaced with a signed, httpOnly admin session issued by the login endpoint, enforced across all privileged APIs. 20/20 checks pass. <b>The live site was still serving the old code when this report was updated. Deploy required.</b></td></tr>
+  <tr><td>Security exposure <span class="tag">RESOLVED</span></td><td><code>/api/data</code> was unauthenticated and leaked customer names, emails and phone numbers; the dashboard gate was only a <code>localStorage</code> flag. Replaced with a signed, httpOnly admin session issued by the login endpoint, enforced across all privileged APIs. 20/20 checks pass. <b>Verified live: anonymous requests to <code>/api/data</code> now return 401.</b></td></tr>
   <tr><td>External dependencies</td><td>Clerk keys are domain-locked, so critical flows (Google chooser, password reset, logout) cannot be fully exercised locally, only on the deployed domain. Longer sessions would require a paid Clerk plan.</td></tr>
   <tr><td>Manual operations</td><td>Supabase migrations are never auto-applied; each schema change must be run by hand in the SQL editor, with idempotency and RLS statements written explicitly.</td></tr>
   <tr><td>Legacy debt</td><td>~14 pre-existing TypeScript errors remain in the blog service; 2 moderate production dependency advisories are unfixable without a breaking router upgrade. Analytics lacks a consent/NDPA gate.</td></tr>
@@ -212,7 +212,7 @@
 <h2>4. Goals for 2027</h2>
 <p class="lead">Priorities below are derived directly from the open items and risks recorded during the year's work.</p>
 <ol class="goals">
-  <li><b>Deploy and verify the admin-session fix.</b> Set <code>ADMIN_SESSION_SECRET</code> in Vercel, deploy, then confirm the dashboards still sign in and that <code>/api/data?type=all-data</code> returns 401 without a cookie. Nothing else should outrank this.</li>
+  <li><b>Confirm the admin-session fix at the AGM.</b> <span class="tag">LIVE</span> <code>ADMIN_SESSION_SECRET</code> is set in Vercel and an anonymous <code>/api/data?type=all-data</code> request now returns 401. Confirm the Vintage and Tweetit dashboards still sign in normally.</li>
   <li><b>Lift the Google OAuth app out of test mode</b> <span class="tag amber">EXTERNAL ACTION</span>. Google Cloud Console → Audience → Publish app; then verify the Clerk live flows on the deployed domain. Code side is complete.</li>
   <li><b>Add analytics consent and privacy controls</b> <span class="tag">DONE</span>. Opt-in banner with Accept/Reject and a footer "Analytics preferences" withdrawal link; tracking is gated on consent in the client tracker.</li>
   <li><b>Resolve the remaining dependency advisories</b> <span class="tag">DONE</span>. npm audit is now at zero and <code>tsc --noEmit</code> is clean (React Router 6→7, Vite 5→8). Move off the Vercel Hobby function ceiling or restructure the API. Still open at 12/12 functions.</li>
@@ -221,7 +221,7 @@
   <li><b>Institutionalise verification:</b> <span class="tag">DONE</span>. GitHub Actions workflow runs audit, typecheck, build and the admin/frustration/redirect smoke tests on every push and PR.</li>
 </ol>
 
-<div class="callout warn"><b>Deployment note:</b> The security fix is in the codebase but only takes effect once deployed with <code>ADMIN_SESSION_SECRET</code> set in Vercel. Until then the live endpoints behave as before. <b>Sources:</b> compiled from the project's dated work logs and Git history; the group chat referenced in the meeting message was not available, so any figures agreed there should be reconciled before submission.</div>
+<div class="callout warn"><b>Sources:</b> compiled from the project's dated work logs and Git history. The group chat referenced in the meeting message was not available, so any figures agreed there should be reconciled before submission.</div>
 
 </main>
 
