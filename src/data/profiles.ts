@@ -243,3 +243,65 @@ export const profiles: Profile[] = [
     headshotUrl: 'https://drive.google.com/open?id=12PRCfAfnQRwLc3Wo0XIv8zLJq4oWPdUJ'
   }
 ];
+
+const SHARED_BLOG_ADMIN_ID = '00000000-0000-0000-0000-000000000001';
+
+export interface BlogAuthorProfile {
+  fullName: string;
+  role: string;
+  profileImage: string;
+}
+
+const teamFullName = (profile: Profile) =>
+  `${profile.firstName}${profile.middleName ? ` ${profile.middleName}` : ''} ${profile.lastName}`;
+
+export const getBlogAuthorProfile = (author?: {
+  id?: string;
+  username?: string;
+  fullname?: string;
+  profile_img?: string;
+  bio?: string;
+}): BlogAuthorProfile => {
+  const jola = profiles.find((profile) => profile.id === 'mojolaoluwa-abiodun');
+
+  // Every published post was authored through the shared admin account, but
+  // the person who actually wrote them is Jola. Attribute those posts to her
+  // team profile so readers see a real name, role, and photo.
+  if (
+    !author ||
+    author.id === SHARED_BLOG_ADMIN_ID ||
+    author.username === 'admin' ||
+    author.fullname === 'Coconoto Admin'
+  ) {
+    if (jola) {
+      return {
+        fullName: teamFullName(jola),
+        role: jola.role,
+        profileImage: jola.profileImage,
+      };
+    }
+  }
+
+  const name = (author?.fullname || author?.username || '').trim().toLowerCase();
+  const team = profiles.find((profile) =>
+    [
+      teamFullName(profile),
+      `${profile.firstName} ${profile.lastName}`,
+      profile.email.split('@')[0],
+    ].some((candidate) => candidate.toLowerCase() === name)
+  );
+
+  if (team) {
+    return {
+      fullName: teamFullName(team),
+      role: team.role,
+      profileImage: team.profileImage,
+    };
+  }
+
+  return {
+    fullName: author?.fullname || author?.username || 'Coconoto Team',
+    role: author?.bio || '',
+    profileImage: author?.profile_img || '',
+  };
+};

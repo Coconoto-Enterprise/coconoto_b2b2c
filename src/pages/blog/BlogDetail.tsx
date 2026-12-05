@@ -6,6 +6,7 @@ import blogService from '../../services/mernBlogService';
 import { buildBlogUrlSlug, matchesBlogUrlParam } from '../../services/blogUrlUtils.js';
 import { supabase } from '../../lib/supabase';
 import blogLogo from '../../assets/blog-logo.webp';
+import { getBlogAuthorProfile } from '../../data/profiles';
 import FigmaNav from '../../components/figma/FigmaNav';
 import Footer from '../../components/Footer';
 
@@ -410,8 +411,8 @@ export const BlogDetail: React.FC = () => {
         {/* Banner */}
         {blog.banner && (
           <div className="max-w-7xl mx-auto px-4 mb-6">
-            <div className="h-72 sm:h-96 rounded-2xl overflow-hidden shadow-md">
-              <img src={blog.banner} alt={blog.title} className="w-full h-full object-cover" />
+            <div className="aspect-video rounded-2xl overflow-hidden shadow-md bg-white">
+              <img src={blog.banner} alt={blog.title} className="w-full h-full object-contain" />
             </div>
           </div>
         )}
@@ -450,20 +451,22 @@ export const BlogDetail: React.FC = () => {
             )}
 
             {/* Author */}
-            {blog.blog_authors && (
-              <div className="py-5 border-y border-gray-100 mb-8 flex items-center gap-4">
-                <img
-                  src={blog.blog_authors.profile_img || blogLogo}
-                  alt={blog.blog_authors.username}
-                  className="w-14 h-14 rounded-full object-cover border-2 border-amber-200"
-                />
-                <div>
-                  <p className="font-bold text-gray-900">{blog.blog_authors.fullname}</p>
-                  <p className="text-sm text-gray-500">@{blog.blog_authors.username}</p>
-                  {blog.blog_authors.bio && <p className="text-sm text-gray-600 mt-1">{blog.blog_authors.bio}</p>}
+            {blog.blog_authors && (() => {
+              const author = getBlogAuthorProfile(blog.blog_authors);
+              return (
+                <div className="py-5 border-y border-gray-100 mb-8 flex items-center gap-4">
+                  <img
+                    src={author.profileImage || blogLogo}
+                    alt={author.fullName}
+                    className="w-14 h-14 rounded-full object-cover border-2 border-amber-200"
+                  />
+                  <div>
+                    <p className="font-bold text-gray-900">{author.fullName}</p>
+                    {author.role && <p className="text-sm text-gray-500 mt-0.5">{author.role}</p>}
+                  </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {/* ── Content blocks ── */}
             <div className="blog-post-content space-y-4 mb-10">

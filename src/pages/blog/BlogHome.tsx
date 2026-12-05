@@ -4,6 +4,7 @@ import { Search, Loader } from 'lucide-react';
 import blogService from '../../services/mernBlogService';
 import { buildBlogUrlSlug } from '../../services/blogUrlUtils.js';
 import blogLogo from '../../assets/blog-logo.webp';
+import { getBlogAuthorProfile } from '../../data/profiles';
 import FigmaNav from '../../components/figma/FigmaNav';
 import Footer from '../../components/Footer';
 
@@ -195,21 +196,24 @@ export const BlogHome: React.FC = () => {
                   )}
 
                   {/* Author */}
-                  {blog.blog_authors && (
-                    <div className="flex items-center gap-2 mb-4 py-2 border-t">
-                      <img
-                        src={blog.blog_authors.profile_img || blogLogo}
-                        alt={blog.blog_authors.username}
-                        className="w-8 h-8 rounded-full bg-gray-300 border-2 border-black"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-gray-900 truncate">
-                          {blog.blog_authors.fullname}
-                        </p>
-                        <p className="text-xs text-gray-500">@{blog.blog_authors.username}</p>
+                  {blog.blog_authors && (() => {
+                    const author = getBlogAuthorProfile(blog.blog_authors);
+                    return (
+                      <div className="flex items-center gap-2 mb-4 py-2 border-t">
+                        <img
+                          src={author.profileImage || blogLogo}
+                          alt={author.fullName}
+                          className="w-8 h-8 rounded-full bg-gray-300 border-2 border-black object-cover"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-gray-900 truncate">
+                            {author.fullName}
+                          </p>
+                          {author.role && <p className="text-xs text-gray-500 truncate">{author.role}</p>}
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    );
+                  })()}
 
                   {/* Stats */}
                   <div className="flex gap-4 text-xs text-gray-500 pt-3 border-t">
