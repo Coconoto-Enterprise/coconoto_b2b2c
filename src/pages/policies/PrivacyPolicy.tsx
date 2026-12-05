@@ -1,4 +1,5 @@
 import LegalDocument from '@/components/legal/LegalDocument';
+import AnalyticsChoiceControl from '@/components/legal/AnalyticsChoiceControl';
 import { LEGAL_PAGES } from '../../../lib/legal-content.js';
 import type { LegalPage } from '@/types/legal';
 
@@ -7,5 +8,10 @@ import type { LegalPage } from '@/types/legal';
  * server-render this page into the HTML shell. Edit the text there, not here.
  */
 export default function PrivacyPolicy() {
-  return <LegalDocument page={LEGAL_PAGES['/privacy-policy'] as unknown as LegalPage} />;
+  return (
+    <>
+      <LegalDocument page={LEGAL_PAGES['/privacy-policy'] as unknown as LegalPage} />
+      <AnalyticsChoiceControl />
+    </>
+  );
 }
