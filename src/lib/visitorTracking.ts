@@ -30,7 +30,7 @@
  *   - Input field values are NEVER tracked — only element metadata
  */
 
-import { hasAnalyticsConsent } from './analyticsConsent';
+import { CONSENT_EVENT, hasAnalyticsConsent } from './analyticsConsent';
 
 // ── Preview / dashboard opt-out ────────────────────────────────────────────
 /**
@@ -187,6 +187,9 @@ const FLUSH_INTERVAL_MS = 4000;  // flush every 4 seconds
 const MAX_QUEUE_SIZE = 15;       // or when queue hits 15 events
 
 function queueEvent(data: Record<string, unknown>): void {
+  // Last line of defence: even if a caller forgets to check consent, no event
+  // enters the pipeline after opting out.
+  if (!hasAnalyticsConsent() || isAnalyticsPreview()) return;
   eventQueue.push(data);
   touchSession();
 
@@ -418,6 +421,31 @@ export function endSession(): void {
 
   flushQueue(); // Force flush on unload — don't wait for timer
   sessionStarted = false;
+}
+
+/**
+ * Opt-out must take effect immediately, not just for new sessions:
+ *   - stop scroll and mouse intervals
+ *   - discard anything not yet sent
+ *   - clear pending flush timer
+ *   - mark the session inactive so all event handlers become no-ops
+ * No session_end is sent on opt-out — that would still be an event after
+ * withdrawal of consent.
+ */
+function stopTrackingOnOptOut(): void {
+  stopScrollTracking();
+  stopMouseTracking();
+  mouseSamples.length = 0;
+  eventQueue.length = 0;
+  if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
+  sessionStarted = false;
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener(CONSENT_EVENT, (event) => {
+    const detail = (event as CustomEvent<{ choice: string | null }>).detail;
+    if (detail?.choice !== 'accepted') stopTrackingOnOptOut();
+  });
 }
 
 // ── Click tracking ──────────────────────────────────────────────────────────
