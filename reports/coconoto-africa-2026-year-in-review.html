@@ -213,7 +213,7 @@
 <p class="lead">Priorities below are derived directly from the open items and risks recorded during the year's work.</p>
 <ol class="goals">
   <li><b>Confirm the admin-session fix at the AGM.</b> <span class="tag">LIVE</span> <code>ADMIN_SESSION_SECRET</code> is set in Vercel and an anonymous <code>/api/data?type=all-data</code> request now returns 401. Confirm the Vintage and Tweetit dashboards still sign in normally.</li>
-  <li><b>Lift the Google OAuth app out of test mode</b> <span class="tag amber">EXTERNAL ACTION</span>. Google Cloud Console → Audience → Publish app; then verify the Clerk live flows on the deployed domain. Code side is complete.</li>
+  <li><b>Lift the Google OAuth app out of test mode</b> <span class="tag">DONE</span>. Published via Google Cloud Console → Audience → Publish app. Outstanding: verify the Clerk live flows on the deployed domain.</li>
   <li><b>Add analytics consent and privacy controls</b> <span class="tag">DONE</span>. Opt-in banner with Accept/Reject and a footer "Analytics preferences" withdrawal link; tracking is gated on consent in the client tracker.</li>
   <li><b>Resolve the remaining dependency advisories</b> <span class="tag">DONE</span>. npm audit is now at zero and <code>tsc --noEmit</code> is clean (React Router 6→7, Vite 5→8). Move off the Vercel Hobby function ceiling or restructure the API. Still open at 12/12 functions.</li>
   <li><b>Turn the analytics system into decisions:</b> use the funnel, frustration and heatmap data to fix conversion drop-off on the shop checkout flow.</li>
