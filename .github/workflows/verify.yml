@@ -1,0 +1,45 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    name: Typecheck, build and smoke tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Dependency audit
+        run: npm audit --audit-level=moderate
+
+      - name: TypeScript
+        run: npx tsc --noEmit
+
+      - name: Admin session checks
+        run: node scripts/verify-admin-auth.mjs
+
+      - name: Frustration data checks
+        run: node scripts/verify-frustration.mjs
+
+      - name: Open-redirect checks
+        run: npm run test:redirects
+
+      - name: Production build
+        run: npm run build
+
+      - name: Report
+        if: always()
+        run: echo "Verification completed. See individual steps above."
