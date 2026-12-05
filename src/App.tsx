@@ -8,9 +8,9 @@ import { Hero } from './components/Hero';
 // but are no longer routed.
 import VisitorTracker from './components/VisitorTracker';
 import AnalyticsConsentBanner from './components/AnalyticsConsentBanner';
-import FigmaNav from './components/figma/FigmaNav';
-import FigmaFooter from './components/figma/FigmaFooter';
-import FigmaHomeSections from './components/figma/FigmaHomeSections';
+import Nav from './components/Nav';
+import SiteFooter from './components/SiteFooter';
+import HomeSections from './components/HomeSections';
 import { navLogo } from './components/figma/homeSectionImages';
 import FloatingChatIcon from './components/FloatingChatIcon';
 import {
@@ -37,19 +37,19 @@ import {
   NotFound,
   ServerError,
   RouteFallback,
-  FigmaAbout,
-  FigmaEquipment,
-  FigmaCococycleHub,
-  FigmaLogin,
-  FigmaSignup,
-  FigmaResetPassword,
-  FigmaContact,
+  About,
+  Cocotech,
+  CococycleHub,
+  BuyerLogin,
+  BuyerSignup,
+  BuyerResetPassword,
+  Contact,
   FigmaBanner,
   FigmaIndex,
-  FigmaShop,
-  FigmaShopProduct,
-  FigmaShopCheckout,
-  FigmaShopConfirmed,
+  Shop,
+  ShopProduct,
+  ShopCheckout,
+  ShopConfirmed,
   SsoCallback,
   AuthComplete,
 } from './lazyComponents';
@@ -65,7 +65,7 @@ import { ToastProvider } from './components/ui/toast';
  * The offset clears the 72px sticky header, and the retry loop covers the
  * target arriving with its lazily-loaded page. Instant, not smooth: on a fresh
  * navigation an animated scroll from the top just looks like a stall. A click
- * on a link that is *already* on the page is handled in `FigmaNav`, which can
+ * on a link that is *already* on the page is handled in `Nav`, which can
  * scroll smoothly because nothing is loading.
  */
 function HashScroller() {
@@ -140,12 +140,12 @@ function App() {
               `/figma/home`, which renders the same sections as placeholders. */}
           <Route path="/" element={
             <>
-              <FigmaNav active="Home" logoSrc={navLogo} />
+              <Nav active="Home" logoSrc={navLogo} />
               <main>
                 <Hero />
-                <FigmaHomeSections withImages />
+                <HomeSections withImages />
               </main>
-              <FigmaFooter />
+              <SiteFooter />
               <FloatingChatIcon />
             </>
           } />
@@ -162,17 +162,17 @@ function App() {
               rather than the generic noun it happens to be — `/cocotech`, not
               `/services` — because the name is what people actually search for,
               and it is what the sitemap should advertise. */}
-          <Route path="/cocotech/*" element={<FigmaEquipment />} />
-          <Route path="/cococycle-hub/*" element={<FigmaCococycleHub />} />
+          <Route path="/cocotech/*" element={<Cocotech />} />
+          <Route path="/cococycle-hub/*" element={<CococycleHub />} />
           <Route path="/cococonnect" element={<Marketplace />} />
 
           {/* Coco-connect shop — the Figma frames: Desktop 41 (+ Frame 110 hero),
               Desktop 49, the checkout form and the confirmation screen. */}
-          <Route path="/shop" element={<FigmaShop />} />
-          <Route path="/shop/product/:slug" element={<FigmaShopProduct />} />
-          <Route path="/shop/checkout" element={<FigmaShopCheckout />} />
-          <Route path="/shop/order-confirmed" element={<FigmaShopConfirmed />} />
-          <Route path="/contact" element={<FigmaContact />} />
+          <Route path="/shop" element={<Shop />} />
+          <Route path="/shop/product/:slug" element={<ShopProduct />} />
+          <Route path="/shop/checkout" element={<ShopCheckout />} />
+          <Route path="/shop/order-confirmed" element={<ShopConfirmed />} />
+          <Route path="/contact" element={<Contact />} />
           {/* /login and /signup were the old site-wide auth frames. The Figma
               sign-in/sign-up screens ARE the CoCo-Connect auth now, so those
               two URLs forward to the marketplace routes rather than render a
@@ -184,8 +184,8 @@ function App() {
           <Route path="/blog/:blogParam" element={<BlogDetail />} />
           <Route path="/blog-editor/:blogId" element={<BlogEditor />} />
 
-          {/* Main About page — the Figma design (FigmaAbout renders its own Navbar + AboutFooter). */}
-          <Route path="/about" element={<FigmaAbout />} />
+          {/* Main About page — the Figma design (About renders its own Navbar + AboutFooter). */}
+          <Route path="/about" element={<About />} />
 
           {/* ── Redirects from the old Figma preview URLs ─────────────────── */}
           <Route path="/figma/about" element={<Navigate to="/about" replace />} />
@@ -230,12 +230,12 @@ function App() {
           <Route path="/vendor-dashboard" element={<MarketplaceProtectedRoute role="vendor"><VendorDashboard /></MarketplaceProtectedRoute>} />
           {/* Buyer auth is the Figma "Desktop 20" / "S 19" frames, wired to the
               same /api/auth buyer endpoints as before. */}
-          <Route path="/buyer-login" element={<FigmaLogin />} />
-          <Route path="/buyer-signup" element={<FigmaSignup />} />
+          <Route path="/buyer-login" element={<BuyerLogin />} />
+          <Route path="/buyer-signup" element={<BuyerSignup />} />
           {/* Clerk-driven forgotten-password flow (two steps: email → code +
               new password). Falls back to a "contact support" screen when
               Clerk is not configured. */}
-          <Route path="/buyer-reset-password" element={<FigmaResetPassword />} />
+          <Route path="/buyer-reset-password" element={<BuyerResetPassword />} />
           {/* Clerk OAuth round-trip: /sso-callback completes the handshake,
               /auth-complete trades the Clerk session for our cookie. Both are
               no-ops (redirect to /buyer-login) when Clerk is not configured. */}

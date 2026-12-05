@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { Settings, TrendingUp, Presentation, ShieldCheck } from 'lucide-react';
-import FigmaNav from '../../components/figma/FigmaNav';
-import FigmaFooter from '../../components/figma/FigmaFooter';
-import ImageSlot from '../../components/figma/ImageSlot';
-import NumberedRow from '../../components/figma/NumberedRow';
-import Certifications from '../../components/figma/Certifications';
-import { OrderDeshellerModal } from '../services/machines/OrderDeshellerModal';
-import { OrderDehuskerModal } from '../services/machines/OrderDehuskerModal';
-import { OrderCoconutMilkExtractorModal } from '../services/machines/OrderCoconutMilkExtractorModal';
+import Nav from '../components/Nav';
+import SiteFooter from '../components/SiteFooter';
+import ImageSlot from '../components/figma/ImageSlot';
+import NumberedRow from '../components/figma/NumberedRow';
+import Certifications from '../components/figma/Certifications';
+import { OrderDeshellerModal } from './services/machines/OrderDeshellerModal';
+import { OrderDehuskerModal } from './services/machines/OrderDehuskerModal';
+import { OrderCoconutMilkExtractorModal } from './services/machines/OrderCoconutMilkExtractorModal';
 
 /* ── Desktop 8 · data ───────────────────────────────────────────────────── */
 
@@ -139,7 +139,7 @@ const PRODUCTION_CARDS = [
   },
 ];
 
-export default function FigmaEquipment() {
+export default function Cocotech() {
   // Which row's order form is open, if any. One piece of state rather than four
   // booleans — only one modal can be open at a time, and the row's `orderForm`
   // value is already the key.
@@ -147,7 +147,7 @@ export default function FigmaEquipment() {
   const closeForm = () => setOpenForm(null);
   return (
     <div className="min-h-screen bg-white">
-      <FigmaNav active="Services" />
+      <Nav active="Services" />
 
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
       <section className="bg-white">
@@ -237,7 +237,7 @@ export default function FigmaEquipment() {
         <Certifications band="white" />
       </div>
 
-      <FigmaFooter />
+      <SiteFooter />
 
       {/* Order forms — one per machine, opened by the "order" control on its row.
           All four are quote-based: none of these machines carries a price. */}

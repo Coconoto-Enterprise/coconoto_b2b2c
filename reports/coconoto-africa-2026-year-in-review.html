@@ -198,26 +198,26 @@
   </div>
 </div>
 
-<h3>Where the Figma-named files actually run</h3>
-<p>Fourteen files with a <code>Figma</code> prefix are not design mock-ups sitting in a folder. They are the production code behind live pages, all verified returning 200 on the deployed domain. Three more are local-only workspace files and are deliberately excluded from the deployed build.</p>
+<h3>Where the design builds actually run</h3>
+<p>The fourteen live pages and shared components built from the Figma frames were renamed out of the Figma namespace and moved into the normal page and component structure. Nothing about them changed except their names and import paths. Every route was re-checked after the move and still returns 200 on the deployed domain.</p>
 <table>
   <tr><th>File</th><th>Live route</th></tr>
-  <tr><td><code>src/pages/FigmaAbout.tsx</code></td><td><code>/about</code></td></tr>
-  <tr><td><code>src/pages/figma/FigmaEquipment.tsx</code></td><td><code>/cocotech</code></td></tr>
-  <tr><td><code>src/pages/figma/FigmaCococycleHub.tsx</code></td><td><code>/cococycle-hub</code></td></tr>
-  <tr><td><code>src/pages/figma/FigmaContact.tsx</code></td><td><code>/contact</code></td></tr>
-  <tr><td><code>src/pages/figma/FigmaLogin.tsx</code></td><td><code>/buyer-login</code></td></tr>
-  <tr><td><code>src/pages/figma/FigmaSignup.tsx</code></td><td><code>/buyer-signup</code></td></tr>
-  <tr><td><code>src/pages/figma/FigmaResetPassword.tsx</code></td><td><code>/buyer-reset-password</code></td></tr>
-  <tr><td><code>src/pages/figma/FigmaShop.tsx</code></td><td><code>/shop</code></td></tr>
-  <tr><td><code>src/pages/figma/FigmaShopProduct.tsx</code></td><td><code>/shop/product/:slug</code></td></tr>
-  <tr><td><code>src/pages/figma/FigmaShopCheckout.tsx</code></td><td><code>/shop/checkout</code></td></tr>
-  <tr><td><code>src/pages/figma/FigmaShopConfirmed.tsx</code></td><td><code>/shop/order-confirmed</code></td></tr>
-  <tr><td><code>src/components/figma/FigmaNav.tsx</code></td><td>every page</td></tr>
-  <tr><td><code>src/components/figma/FigmaFooter.tsx</code></td><td>home, about, contact, cocotech, cococycle hub, shop</td></tr>
-  <tr><td><code>src/components/figma/FigmaHomeSections.tsx</code></td><td><code>/</code></td></tr>
+  <tr><td><code>src/pages/About.tsx</code></td><td><code>/about</code></td></tr>
+  <tr><td><code>src/pages/Cocotech.tsx</code></td><td><code>/cocotech</code></td></tr>
+  <tr><td><code>src/pages/CococycleHub.tsx</code></td><td><code>/cococycle-hub</code></td></tr>
+  <tr><td><code>src/pages/Contact.tsx</code></td><td><code>/contact</code></td></tr>
+  <tr><td><code>src/pages/BuyerLogin.tsx</code></td><td><code>/buyer-login</code></td></tr>
+  <tr><td><code>src/pages/BuyerSignup.tsx</code></td><td><code>/buyer-signup</code></td></tr>
+  <tr><td><code>src/pages/BuyerResetPassword.tsx</code></td><td><code>/buyer-reset-password</code></td></tr>
+  <tr><td><code>src/pages/Shop.tsx</code></td><td><code>/shop</code></td></tr>
+  <tr><td><code>src/pages/ShopProduct.tsx</code></td><td><code>/shop/product/:slug</code></td></tr>
+  <tr><td><code>src/pages/ShopCheckout.tsx</code></td><td><code>/shop/checkout</code></td></tr>
+  <tr><td><code>src/pages/ShopConfirmed.tsx</code></td><td><code>/shop/order-confirmed</code></td></tr>
+  <tr><td><code>src/components/Nav.tsx</code></td><td>every page</td></tr>
+  <tr><td><code>src/components/SiteFooter.tsx</code></td><td>home, about, contact, cocotech, cococycle hub, shop</td></tr>
+  <tr><td><code>src/components/HomeSections.tsx</code></td><td><code>/</code></td></tr>
 </table>
-<p><b>Not deployed:</b> <code>FigmaHome.tsx</code> is no longer routed, and <code>FigmaIndex.tsx</code> / <code>FigmaBanner.tsx</code> exist only under <code>vite dev</code>.</p>
+<p><b>Still local-only:</b> the three workspace files remain in <code>src/pages/figma/</code> and are deliberately excluded from the deployed build.</p>
 
 <div class="callout"><b>Work the commit history cannot show.</b> A large part of running this site is small production fixes made directly in the CMS or in a single file, none of which leave a trace in Git stats: removing a duplicated "Why Buy From Us" heading that had been published twice in the cocofiber buyer's guide, correcting copy and layout issues spotted while reading live pages, and fixing form and validation defects the moment a user reports them. They are individually minor. Collectively they are what keeps a live site credible, and they do not appear in the 359-commit figure above.</div>
 

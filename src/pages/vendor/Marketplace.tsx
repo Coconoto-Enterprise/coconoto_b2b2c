@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import FigmaNav from '../../components/figma/FigmaNav';
+import Nav from '../../components/Nav';
 import { AccountMenu, AccountLinks, LoginLink } from '../../components/figma/AccountMenu';
 import Footer from '../../components/Footer';
 import {
@@ -122,7 +122,7 @@ export function Marketplace() {
 
       {/* Navbar — the shared site navbar, with the marketplace account menu in
           its right-hand cluster instead of the Join Waitlist CTA. */}
-      <FigmaNav
+      <Nav
         account={isBuyerLoggedIn ? <AccountMenu /> : <LoginLink />}
         mobileAccount={
           isBuyerLoggedIn ? (
@@ -136,7 +136,7 @@ export function Marketplace() {
       />
 
       {/* Hero Section */}
-      {/* FigmaNav is sticky/in-flow, so this only needs breathing room — it used
+      {/* Nav is sticky/in-flow, so this only needs breathing room — it used
           to be `mt-20` to clear the old fixed navbar. */}
       <div className="hidden lg:block mt-6 px-4 sm:px-6 lg:px-8 pt-8">
         <div className="max-w-7xl mx-auto rounded-3xl border border-white/40 bg-white/65 backdrop-blur-xl shadow-[0_10px_50px_rgba(12,64,39,0.12)] p-6 sm:p-8 lg:p-10">
@@ -183,7 +183,7 @@ export function Marketplace() {
         </div>
       </div>
 
-      {/* `pt-20` was left over from the old fixed navbar: FigmaNav is sticky and
+      {/* `pt-20` was left over from the old fixed navbar: Nav is sticky and
           in flow now, so on mobile it was just an 80px dead band under the
           header. 20px reads as deliberate breathing room. */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 lg:pt-10 pb-10">

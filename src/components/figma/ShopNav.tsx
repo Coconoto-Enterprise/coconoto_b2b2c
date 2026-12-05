@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown, Menu, ShoppingCart, Trash2, X } from 'lucide-react';
-import { NAV_ITEMS, under, type FigmaNavKey } from './FigmaNav';
+import { NAV_ITEMS, under, type NavKey } from '../Nav';
 import ImageSlot from './ImageSlot';
 import { useShopCart } from '../../pages/figma/shop/ShopCartContext';
 import { naira } from '../../pages/figma/shop/shopData';
@@ -10,15 +10,15 @@ import whiteLogo from '../../assets/CoconotoWhitePalmLogo.png';
 /**
  * The **black** navbar used by the Coco-connect shop (`/shop`).
  *
- * Same links as `FigmaNav` — it imports `NAV_ITEMS` from there rather than
+ * Same links as `Nav` — it imports `NAV_ITEMS` from there rather than
  * keeping its own copy — but on `#0B0B0B` with a cart, a green Buy pill and the
  * round account avatar at the right end, as drawn in Desktop 41 / 49.
  *
- * Kept as its own component instead of a `variant` prop on `FigmaNav`: the dark
+ * Kept as its own component instead of a `variant` prop on `Nav`: the dark
  * treatment changes the logo asset, every text colour, the dropdown panel and
  * the right-hand cluster, so a prop would just mean branching on ~20 strings.
  */
-export default function ShopNav({ active }: { active?: FigmaNavKey }) {
+export default function ShopNav({ active }: { active?: NavKey }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { lines, count, subtotal, setQuantity, remove } = useShopCart();

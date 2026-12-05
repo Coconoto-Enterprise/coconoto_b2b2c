@@ -11,8 +11,8 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import ImageSlot from './ImageSlot';
-import { LongArrow } from './NumberedRow';
+import ImageSlot from './figma/ImageSlot';
+import { LongArrow } from './figma/NumberedRow';
 /**
  * Lazy + mount-on-demand, for the same reason as HuskSaleModal in
  * FloatingChatIcon: this was a static import, which dragged `@supabase/supabase-js`
@@ -20,7 +20,7 @@ import { LongArrow } from './NumberedRow';
  * while closed, so gating on `bookEventOpen` is visually identical.
  */
 const BookEventModal = lazy(() =>
-  import('../BookEventModal').then((m) => ({ default: m.BookEventModal })),
+  import('./BookEventModal').then((m) => ({ default: m.BookEventModal })),
 );
 import {
   PILLAR_SLIDESHOWS,
@@ -28,7 +28,7 @@ import {
   ECOSYSTEM_ICONS,
   efficientMachineIcon,
   lowMaintenanceIcon,
-} from './homeSectionImages';
+} from './figma/homeSectionImages';
 
 /* ───────────────────────────────────────────────────────────────────────────
  *  The content sections of the Figma "Home" frame (Desktop 42), extracted so
@@ -315,7 +315,7 @@ function FadingSlideshow({
   );
 }
 
-export default function FigmaHomeSections({ withImages = false }: { withImages?: boolean }) {
+export default function HomeSections({ withImages = false }: { withImages?: boolean }) {
   // Owned here rather than by a page: the Coco DrinkEat card lives inside this
   // component, so the form it opens has to be mounted alongside it.
   const [bookEventOpen, setBookEventOpen] = useState(false);

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import FigmaNav from '../../components/figma/FigmaNav';
-import FigmaFooter from '../../components/figma/FigmaFooter';
+import Nav from '../../components/Nav';
+import SiteFooter from '../../components/SiteFooter';
 import ImageSlot from '../../components/figma/ImageSlot';
-import FigmaHomeSections from '../../components/figma/FigmaHomeSections';
+import HomeSections from '../../components/HomeSections';
 import { WaitlistModal } from '../../components/WaitlistModal';
 
 /* ───────────────────────────────────────────────────────────────────────────
@@ -22,7 +22,7 @@ import { WaitlistModal } from '../../components/WaitlistModal';
  *
  *  Content sits in a 1240px column (x=100 → 1340) inside the 1440 frame.
  *
- *  Everything below the hero now lives in `FigmaHomeSections`, because the live
+ *  Everything below the hero now lives in `HomeSections`, because the live
  *  home page (`/`) renders the same sections with real photos. This page keeps
  *  the placeholder slots — it is a temporary harness for checking the design
  *  against Figma and will be scrapped.
@@ -33,7 +33,7 @@ export default function FigmaHome() {
 
   return (
     <div className="min-h-screen bg-white">
-      <FigmaNav active="Home" />
+      <Nav active="Home" />
 
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden bg-white">
@@ -87,9 +87,9 @@ export default function FigmaHome() {
       </section>
 
       {/* Ecosystem · Coco-Connect marketplace · 3 pillars · Why choose · CTA */}
-      <FigmaHomeSections />
+      <HomeSections />
 
-      <FigmaFooter />
+      <SiteFooter />
 
       <WaitlistModal isOpen={waitlistOpen} onClose={() => setWaitlistOpen(false)} />
     </div>

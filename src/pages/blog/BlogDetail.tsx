@@ -7,7 +7,7 @@ import { buildBlogUrlSlug, matchesBlogUrlParam } from '../../services/blogUrlUti
 import { supabase } from '../../lib/supabase';
 import blogLogo from '../../assets/blog-logo.webp';
 import { getBlogAuthorProfile } from '../../data/profiles';
-import FigmaNav from '../../components/figma/FigmaNav';
+import Nav from '../../components/Nav';
 import Footer from '../../components/Footer';
 
 // EditorJS-authored blocks get rendered verbatim via dangerouslySetInnerHTML.
@@ -361,7 +361,7 @@ export const BlogDetail: React.FC = () => {
   if (loading) {
     return (
       <>
-        <FigmaNav />
+        <Nav />
         <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <Loader className="w-8 h-8 text-amber-700 animate-spin" />
       </div>
@@ -372,7 +372,7 @@ export const BlogDetail: React.FC = () => {
   if (error || !blog) {
     return (
       <>
-        <FigmaNav />
+        <Nav />
         <div className="min-h-screen bg-gray-50">
         <div className="max-w-4xl mx-auto px-4 py-8">
           <button
@@ -395,7 +395,7 @@ export const BlogDetail: React.FC = () => {
 
   return (
     <>
-      <FigmaNav />
+      <Nav />
       <div className="min-h-screen bg-gray-50 pt-16">
         {/* Back nav */}
         <div className="max-w-7xl mx-auto px-4 py-6">

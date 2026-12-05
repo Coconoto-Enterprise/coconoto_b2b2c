@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import FigmaNav from '@/components/figma/FigmaNav';
+import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import { LEGAL_UPDATED } from '../../../lib/legal-content.js';
 import type { LegalBlock, LegalPage } from '@/types/legal';
@@ -62,7 +62,7 @@ const renderBlock = (block: LegalBlock, key: string): React.ReactNode => {
 export default function LegalDocument({ page, children }: { page: LegalPage; children?: React.ReactNode }) {
   return (
     <div className="flex flex-col min-h-screen">
-      <FigmaNav />
+      <Nav />
 
       <div className="flex-grow bg-[#faf7f3] py-12">
         <div className="container mx-auto px-6">

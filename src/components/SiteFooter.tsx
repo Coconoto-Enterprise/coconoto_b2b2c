@@ -1,8 +1,8 @@
 import React from 'react';
-import AboutFooter from '../about/AboutFooter';
+import AboutFooter from './about/AboutFooter';
 
 /**
- * Chrome for the Figma pages.
+ * Site footer used by the design-built pages.
  *
  * These pages used to draw their own 505px dark footer (soil photo at 85% black,
  * its own column grid and contact details — which had drifted onto placeholder
@@ -14,6 +14,6 @@ import AboutFooter from '../about/AboutFooter';
  * footer uses the committed `fotterimage.png` and `CoconotoGreenLogoMark.png`
  * assets directly, so those two slots are no longer referenced by any page.
  */
-export default function FigmaFooter() {
+export default function SiteFooter() {
   return <AboutFooter />;
 }

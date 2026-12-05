@@ -1,12 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Check } from 'lucide-react';
-import ShopNav from '../../components/figma/ShopNav';
-import FigmaFooter from '../../components/figma/FigmaFooter';
-import ImageSlot from '../../components/figma/ImageSlot';
-import { ShopCartProvider } from './shop/ShopCartContext';
-import { naira } from './shop/shopData';
-import { readOrder } from './shop/orderStorage';
+import ShopNav from '../components/figma/ShopNav';
+import SiteFooter from '../components/SiteFooter';
+import ImageSlot from '../components/figma/ImageSlot';
+import { ShopCartProvider } from './figma/shop/ShopCartContext';
+import { naira } from './figma/shop/shopData';
+import { readOrder } from './figma/shop/orderStorage';
 
 function SummaryRow({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
@@ -122,12 +122,12 @@ function ConfirmedBody() {
         </div>
       </main>
 
-      <FigmaFooter />
+      <SiteFooter />
     </div>
   );
 }
 
-export default function FigmaShopConfirmed() {
+export default function ShopConfirmed() {
   return (
     <ShopCartProvider>
       <ConfirmedBody />

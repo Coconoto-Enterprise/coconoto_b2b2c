@@ -28,24 +28,24 @@ export const ServerError = lazy(() => import('./pages/errors/ServerError'));
 export const BlogHome = lazy(() => import('./pages/blog/BlogHome'));
 export const BlogDetail = lazy(() => import('./pages/blog/BlogDetail'));
 export const BlogEditor = lazy(() => import('./components/blog/BlogEditor'));
-export const FigmaAbout = lazy(() => import('./pages/FigmaAbout'));
+export const About = lazy(() => import('./pages/About'));
 
-// --- Figma frame builds (Coconoto Project) — one page per frame ---
+// --- Design builds promoted from the Figma frames — one page per frame ---
 export const FigmaHome = lazy(() => import('./pages/figma/FigmaHome'));
-export const FigmaEquipment = lazy(() => import('./pages/figma/FigmaEquipment'));
-export const FigmaCococycleHub = lazy(() => import('./pages/figma/FigmaCococycleHub'));
-export const FigmaLogin = lazy(() => import('./pages/figma/FigmaLogin'));
-export const FigmaSignup = lazy(() => import('./pages/figma/FigmaSignup'));
-export const FigmaResetPassword = lazy(() => import('./pages/figma/FigmaResetPassword'));
-export const FigmaContact = lazy(() => import('./pages/figma/FigmaContact'));
+export const Cocotech = lazy(() => import('./pages/Cocotech'));
+export const CococycleHub = lazy(() => import('./pages/CococycleHub'));
+export const BuyerLogin = lazy(() => import('./pages/BuyerLogin'));
+export const BuyerSignup = lazy(() => import('./pages/BuyerSignup'));
+export const BuyerResetPassword = lazy(() => import('./pages/BuyerResetPassword'));
+export const Contact = lazy(() => import('./pages/Contact'));
 export const FigmaBanner = lazy(() => import('./pages/figma/FigmaBanner'));
 export const FigmaIndex = lazy(() => import('./pages/figma/FigmaIndex'));
 
 // --- Coco-connect shop (Desktop 41 · 49 · checkout · confirmation) ---
-export const FigmaShop = lazy(() => import('./pages/figma/FigmaShop'));
-export const FigmaShopProduct = lazy(() => import('./pages/figma/FigmaShopProduct'));
-export const FigmaShopCheckout = lazy(() => import('./pages/figma/FigmaShopCheckout'));
-export const FigmaShopConfirmed = lazy(() => import('./pages/figma/FigmaShopConfirmed'));
+export const Shop = lazy(() => import('./pages/Shop'));
+export const ShopProduct = lazy(() => import('./pages/ShopProduct'));
+export const ShopCheckout = lazy(() => import('./pages/ShopCheckout'));
+export const ShopConfirmed = lazy(() => import('./pages/ShopConfirmed'));
 export const SsoCallback = lazy(() =>
   import('./pages/figma/AuthCallback').then((m) => ({ default: m.SsoCallback })),
 );
@@ -63,7 +63,10 @@ export const ProductLayout = lazy(() =>
 export const HelpCenter = lazy(() =>
   import('./pages/support/HelpCenter').then((m) => ({ default: m.HelpCenter })),
 );
-export const Contact = lazy(() =>
+// The legacy hand-built contact page is no longer routed; `/contact` renders the
+// design build above. Kept on disk, renamed here so the live export keeps the
+// plain `Contact` name.
+export const LegacyContact = lazy(() =>
   import('./pages/support/Contact').then((m) => ({ default: m.Contact })),
 );
 export const Marketplace = lazy(() =>

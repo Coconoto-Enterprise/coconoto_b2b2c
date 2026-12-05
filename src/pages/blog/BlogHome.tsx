@@ -5,7 +5,7 @@ import blogService from '../../services/mernBlogService';
 import { buildBlogUrlSlug } from '../../services/blogUrlUtils.js';
 import blogLogo from '../../assets/blog-logo.webp';
 import { getBlogAuthorProfile } from '../../data/profiles';
-import FigmaNav from '../../components/figma/FigmaNav';
+import Nav from '../../components/Nav';
 import Footer from '../../components/Footer';
 
 interface Blog {
@@ -74,8 +74,8 @@ export const BlogHome: React.FC = () => {
 
   return (
     <>
-      <FigmaNav />
-      {/* No top spacer: FigmaNav is sticky (in flow), so it already occupies the
+      <Nav />
+      {/* No top spacer: Nav is sticky (in flow), so it already occupies the
           top of the document. The old fixed navbar needed `pt-16` to clear it. */}
       <div className="min-h-screen bg-gradient-to-b from-amber-50 to-white">
       {/* Header */}

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import FigmaNav from '../components/figma/FigmaNav';
+import Nav from '../components/Nav';
 import AboutFooter from '../components/about/AboutFooter';
 import { profiles } from '../data/profiles';
 import heroBg from '../assets/aboutbackground1.webp';
@@ -49,7 +49,7 @@ function ImageCard({ src, alt, className = '' }: { src: string; alt: string; cla
   return <img src={src} alt={alt} className={`h-full w-full rounded-[10px] object-cover ${className}`} />;
 }
 
-function FigmaAbout({ contentOnly = false }: { contentOnly?: boolean }) {
+function About({ contentOnly = false }: { contentOnly?: boolean }) {
   const teamScrollerRef = useRef<HTMLDivElement>(null);
   const teamTrackRef = useRef<HTMLDivElement>(null);
   // Offset + period live in refs so the marquee loop and the drag handlers agree
@@ -249,7 +249,7 @@ function FigmaAbout({ contentOnly = false }: { contentOnly?: boolean }) {
 
   return (
     <div className="figma-about bg-white font-inter text-[#101010]">
-      {!contentOnly && <FigmaNav />}
+      {!contentOnly && <Nav />}
       <main>
         {/* `min-h-[792px]` is the Figma desktop frame height. On a 390x844 phone the
             sticky nav (72px) plus 792px of hero is more than a full screen of empty
@@ -296,4 +296,4 @@ function FigmaAbout({ contentOnly = false }: { contentOnly?: boolean }) {
   );
 }
 
-export default FigmaAbout;
+export default About;

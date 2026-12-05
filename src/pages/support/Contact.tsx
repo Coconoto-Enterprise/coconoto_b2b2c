@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { Mail, Phone, MapPin } from 'lucide-react';
 import { FaFacebook, FaInstagram, FaLinkedin, FaWhatsapp } from 'react-icons/fa';
-import FigmaNav from '../../components/figma/FigmaNav';
+import Nav from '../../components/Nav';
 import Footer from '../../components/Footer';
 import { sendContactEmails } from '../../utils/vercelEmailService';
 
@@ -57,7 +57,7 @@ export function Contact() {
   };
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
-      <FigmaNav />
+      <Nav />
 
       <main className="flex-grow">
         <div className="bg-green-700 text-white py-12 w-full text-center">

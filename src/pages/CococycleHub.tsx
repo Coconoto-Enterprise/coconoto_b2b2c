@@ -1,22 +1,22 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import FigmaNav from '../../components/figma/FigmaNav';
-import FigmaFooter from '../../components/figma/FigmaFooter';
-import ImageSlot from '../../components/figma/ImageSlot';
-import NumberedRow from '../../components/figma/NumberedRow';
-import Certifications from '../../components/figma/Certifications';
-import { BookEventModal } from '../../components/BookEventModal';
-import { ProductCartProvider, useProductCart } from '../../components/ProductCartContext';
-import { FloatingCartButton } from '../../components/FloatingCartButton';
-import { ProductCheckoutModal } from '../../components/ProductCheckoutModal';
-import markIcon from '../../assets/mark.svg';
+import Nav from '../components/Nav';
+import SiteFooter from '../components/SiteFooter';
+import ImageSlot from '../components/figma/ImageSlot';
+import NumberedRow from '../components/figma/NumberedRow';
+import Certifications from '../components/figma/Certifications';
+import { BookEventModal } from '../components/BookEventModal';
+import { ProductCartProvider, useProductCart } from '../components/ProductCartContext';
+import { FloatingCartButton } from '../components/FloatingCartButton';
+import { ProductCheckoutModal } from '../components/ProductCheckoutModal';
+import markIcon from '../assets/mark.svg';
 // Cart thumbnails. The page itself renders Figma image slots, but the cart and
 // checkout need a real image URL, so these reuse the product photos the old
 // ProductsList used.
-import cocopeatImg from '../../assets/cocpeat1.jpeg';
-import fiberImg from '../../assets/fiber.jpeg';
-import cocopotImg from '../../assets/cocopot2.jpg';
-import biocharImg from '../../assets/biochar.jpeg';
+import cocopeatImg from '../assets/cocpeat1.jpeg';
+import fiberImg from '../assets/fiber.jpeg';
+import cocopotImg from '../assets/cocopot2.jpg';
+import biocharImg from '../assets/biochar.jpeg';
 
 /* ── Desktop 11 · data ──────────────────────────────────────────────────── */
 
@@ -133,7 +133,7 @@ const EVENT_SERVICES = [
   'Custom Serving Stations',
 ];
 
-export default function FigmaCococycleHub() {
+export default function CococycleHub() {
   // The cart lives in context, so the provider has to wrap the page that both
   // adds to it and renders the checkout.
   return (
@@ -163,7 +163,7 @@ function CococycleHubPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <FigmaNav active="Services" />
+      <Nav active="Services" />
 
       {/* ── Hero banner ──────────────────────────────────────────────────── */}
       <section className="relative">
@@ -315,7 +315,7 @@ function CococycleHubPage() {
       {/* ── Certifications ───────────────────────────────────────────────── */}
       <Certifications band="grey" />
 
-      <FigmaFooter />
+      <SiteFooter />
 
       {/* The Coco DrinkEat booking form, opened by "Place an order now". */}
       <BookEventModal isOpen={bookEventOpen} onClose={() => setBookEventOpen(false)} />

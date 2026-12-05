@@ -12,9 +12,9 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { ClerkProvider, useClerk, useSignIn } from '@clerk/clerk-react';
-import ImageSlot from '../../components/figma/ImageSlot';
-import { img } from './images';
-import { useMarketplaceAuth } from '../../context/MarketplaceAuthContext';
+import ImageSlot from '../components/figma/ImageSlot';
+import { img } from './figma/images';
+import { useMarketplaceAuth } from '../context/MarketplaceAuthContext';
 import {
   CLERK_PUBLISHABLE_KEY,
   clerkEnabled,
@@ -22,7 +22,7 @@ import {
   clerkSessionToken,
   describeClerkError,
   exchangeClerkSession,
-} from '../../lib/clerk';
+} from '../lib/clerk';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -35,7 +35,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NOT_READY =
   'We could not reach the sign-in service. Check your connection, turn off any content blocker for this site, then try again — or email support@coconoto.africa and we will reset it for you.';
 
-/** Same metrics as FigmaLogin so the two screens read as one flow. */
+/** Same metrics as BuyerLogin so the two screens read as one flow. */
 const inputClass = (invalid: boolean) =>
   `h-[60px] w-full rounded-[8px] border bg-white pl-[52px] pr-4 font-lora text-[15px] text-black outline-none transition-colors placeholder:text-[#505050] lg:h-[clamp(46px,6.6vh,60px)] ${
     invalid ? 'border-[#D92D20] focus:border-[#D92D20]' : 'border-[#DCDCDC] focus:border-[#17AD10]'
@@ -59,7 +59,7 @@ const iconClass =
  * Only Clerk accounts are covered. Vendors still keep bcrypt passwords on the
  * `vendors` table, so the "no account" message points them at support.
  */
-export default function FigmaResetPassword() {
+export default function BuyerResetPassword() {
   if (!clerkEnabled) return <Unavailable />;
 
   return (

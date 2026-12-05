@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
-import ShopNav from '../../components/figma/ShopNav';
-import FigmaFooter from '../../components/figma/FigmaFooter';
-import ImageSlot from '../../components/figma/ImageSlot';
-import { ShopCartProvider } from './shop/ShopCartContext';
-import ShopProductCard from './shop/ShopProductCard';
-import { SHOP_CATEGORIES, SHOP_PRODUCTS } from './shop/shopData';
+import ShopNav from '../components/figma/ShopNav';
+import SiteFooter from '../components/SiteFooter';
+import ImageSlot from '../components/figma/ImageSlot';
+import { ShopCartProvider } from './figma/shop/ShopCartContext';
+import ShopProductCard from './figma/shop/ShopProductCard';
+import { SHOP_CATEGORIES, SHOP_PRODUCTS } from './figma/shop/shopData';
 
 /* ── Frame 110 · hero ───────────────────────────────────────────────────── */
 
@@ -165,12 +165,12 @@ function ShopBody() {
         </div>
       </section>
 
-      <FigmaFooter />
+      <SiteFooter />
     </div>
   );
 }
 
-export default function FigmaShop() {
+export default function Shop() {
   return (
     <ShopCartProvider>
       <ShopBody />

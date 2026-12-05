@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Mail, Phone, MapPin, CheckCircle2 } from 'lucide-react';
-import FigmaNav from '../../components/figma/FigmaNav';
-import FigmaFooter from '../../components/figma/FigmaFooter';
-import ImageSlot from '../../components/figma/ImageSlot';
-import { supabase } from '../../lib/supabase';
-import { sendContactEmails } from '../../utils/vercelEmailService';
-import { trackCustomEvent } from '../../lib/visitorTracking';
+import Nav from '../components/Nav';
+import SiteFooter from '../components/SiteFooter';
+import ImageSlot from '../components/figma/ImageSlot';
+import { supabase } from '../lib/supabase';
+import { sendContactEmails } from '../utils/vercelEmailService';
+import { trackCustomEvent } from '../lib/visitorTracking';
 
 const DETAILS = [
   { icon: Mail, label: 'Email:', value: 'coconotoenterprise@gmail.com', href: 'mailto:coconotoenterprise@gmail.com' },
@@ -38,7 +38,7 @@ const EMPTY = { name: '', email: '', message: '' };
  * message) where the old page had four — the table's `phone` column is filled
  * with an empty string so the insert shape stays identical.
  */
-export default function FigmaContact() {
+export default function Contact() {
   const [form, setForm] = useState(EMPTY);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState('');
@@ -93,7 +93,7 @@ export default function FigmaContact() {
 
   return (
     <div className="min-h-screen bg-white">
-      <FigmaNav />
+      <Nav />
 
       {/* ── Background band with the contact card ────────────────────────── */}
       <section className="relative">
@@ -240,7 +240,7 @@ export default function FigmaContact() {
         </div>
       </section>
 
-      <FigmaFooter />
+      <SiteFooter />
     </div>
   );
 }

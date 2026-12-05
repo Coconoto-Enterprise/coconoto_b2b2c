@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ExternalLink } from 'lucide-react';
-import FigmaNav from '../../components/figma/FigmaNav';
-import FigmaFooter from '../../components/figma/FigmaFooter';
+import Nav from '../../components/Nav';
+import SiteFooter from '../../components/SiteFooter';
 import { FIGMA_IMAGES } from './images';
 
 interface FrameEntry {
@@ -208,7 +208,7 @@ function PendingImages() {
 export default function FigmaIndex() {
   return (
     <div className="min-h-screen bg-white">
-      <FigmaNav active="Home" />
+      <Nav active="Home" />
 
       <section className="bg-white">
         <div className="mx-auto max-w-[1240px] px-5 pb-14 pt-[70px] sm:px-8">
@@ -325,7 +325,7 @@ export default function FigmaIndex() {
         </div>
       </section>
 
-      <FigmaFooter />
+      <SiteFooter />
     </div>
   );
 }

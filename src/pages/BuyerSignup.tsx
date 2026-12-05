@@ -2,12 +2,12 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { User, Mail, Lock, Eye, EyeOff, Loader2, AlertCircle, ShieldCheck } from 'lucide-react';
 import { ClerkProvider, useClerk, useSignUp } from '@clerk/clerk-react';
-import ImageSlot from '../../components/figma/ImageSlot';
-import { GoogleMark } from '../../components/figma/BrandMarks';
-import { img } from './images';
-import { buyerSignup } from '../../services/buyerService';
-import { trackCustomEvent } from '../../lib/visitorTracking';
-import { useMarketplaceAuth } from '../../context/MarketplaceAuthContext';
+import ImageSlot from '../components/figma/ImageSlot';
+import { GoogleMark } from '../components/figma/BrandMarks';
+import { img } from './figma/images';
+import { buyerSignup } from '../services/buyerService';
+import { trackCustomEvent } from '../lib/visitorTracking';
+import { useMarketplaceAuth } from '../context/MarketplaceAuthContext';
 import {
   CLERK_PUBLISHABLE_KEY,
   clerkEnabled,
@@ -15,8 +15,8 @@ import {
   clerkSessionToken,
   describeClerkError,
   exchangeClerkSession,
-} from '../../lib/clerk';
-import { safeReturnTo } from '../../lib/safeReturnTo';
+} from '../lib/clerk';
+import { safeReturnTo } from '../lib/safeReturnTo';
 
 /* ───────────────────────────────────────────────────────────────────────────
  *  "S 19" — Create Your Account.  Every number below is lifted straight from
@@ -62,7 +62,7 @@ const EYE = 'absolute right-[29px] top-1/2 -translate-y-1/2 text-[#3F3F3F] hover
 const SOCIAL =
   'flex h-[65px] lg:h-[clamp(44px,7vh,65px)] w-full items-center justify-center gap-[20px] rounded-[15px] border border-[#B5B5B5] bg-white font-lora text-[16px] font-medium text-black transition-colors hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-60';
 
-export default function FigmaSignup() {
+export default function BuyerSignup() {
   if (!clerkEnabled) return <PasswordSignup />;
 
   return (

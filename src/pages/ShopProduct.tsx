@@ -1,17 +1,17 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Check, ChevronRight, Star } from 'lucide-react';
-import ShopNav from '../../components/figma/ShopNav';
-import FigmaFooter from '../../components/figma/FigmaFooter';
-import ImageSlot from '../../components/figma/ImageSlot';
-import { ShopCartProvider, useShopCart } from './shop/ShopCartContext';
-import ShopProductCard from './shop/ShopProductCard';
+import ShopNav from '../components/figma/ShopNav';
+import SiteFooter from '../components/SiteFooter';
+import ImageSlot from '../components/figma/ImageSlot';
+import { ShopCartProvider, useShopCart } from './figma/shop/ShopCartContext';
+import ShopProductCard from './figma/shop/ShopProductCard';
 import {
   SHOP_REVIEWS,
   findProduct,
   naira,
   similarProducts,
-} from './shop/shopData';
+} from './figma/shop/shopData';
 
 /** Five stars, filled up to `rating` (rounded). */
 function Stars({ rating, className = '' }: { rating: number; className?: string }) {
@@ -290,12 +290,12 @@ function ProductBody() {
         </div>
       </div>
 
-      <FigmaFooter />
+      <SiteFooter />
     </div>
   );
 }
 
-export default function FigmaShopProduct() {
+export default function ShopProduct() {
   return (
     <ShopCartProvider>
       <ProductBody />

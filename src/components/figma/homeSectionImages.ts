@@ -64,7 +64,7 @@ export { default as navLogo } from '../../assets/nav-logo.png';
  * so drawing these at the same 20px box matches without any padding fudge.
  *
  * "Built to last" has no artwork yet and still renders its lucide `HardDrive`.
- * Re-exported from here so `FigmaHomeSections` keeps importing every home-section
+ * Re-exported from here so `HomeSections` keeps importing every home-section
  * image from one place, like `navLogo` above.
  */
 export { default as efficientMachineIcon } from '../../assets/efficentimachineicon.webp';

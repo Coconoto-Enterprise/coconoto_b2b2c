@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Check } from 'lucide-react';
-import ShopNav from '../../components/figma/ShopNav';
-import FigmaFooter from '../../components/figma/FigmaFooter';
-import ImageSlot from '../../components/figma/ImageSlot';
-import { ShopCartProvider, useShopCart } from './shop/ShopCartContext';
-import { naira, type ShopProduct } from './shop/shopData';
-import { saveOrder, type OrderSnapshot } from './shop/orderStorage';
-import { trackCustomEvent } from '../../lib/visitorTracking';
+import ShopNav from '../components/figma/ShopNav';
+import SiteFooter from '../components/SiteFooter';
+import ImageSlot from '../components/figma/ImageSlot';
+import { ShopCartProvider, useShopCart } from './figma/shop/ShopCartContext';
+import { naira, type ShopProduct } from './figma/shop/shopData';
+import { saveOrder, type OrderSnapshot } from './figma/shop/orderStorage';
+import { trackCustomEvent } from '../lib/visitorTracking';
 
 /** Express shipping surcharge, added on top of the flat delivery fee. */
 const EXPRESS_FEE = 3000;
@@ -297,7 +297,7 @@ function CheckoutBody() {
         </div>
       </form>
 
-      <FigmaFooter />
+      <SiteFooter />
     </div>
   );
 }
@@ -311,7 +311,7 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-export default function FigmaShopCheckout() {
+export default function ShopCheckout() {
   return (
     <ShopCartProvider>
       <CheckoutBody />

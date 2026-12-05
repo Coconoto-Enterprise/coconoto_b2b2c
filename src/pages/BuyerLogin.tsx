@@ -2,12 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Mail, Lock, Eye, EyeOff, X, Loader2, AlertCircle } from 'lucide-react';
 import { ClerkProvider, useClerk, useSignIn } from '@clerk/clerk-react';
-import ImageSlot from '../../components/figma/ImageSlot';
-import { GoogleMark } from '../../components/figma/BrandMarks';
-import { img } from './images';
-import { buyerLogin } from '../../services/buyerService';
-import { vendorLogin } from '../../services/vendorService';
-import { useMarketplaceAuth } from '../../context/MarketplaceAuthContext';
+import ImageSlot from '../components/figma/ImageSlot';
+import { GoogleMark } from '../components/figma/BrandMarks';
+import { img } from './figma/images';
+import { buyerLogin } from '../services/buyerService';
+import { vendorLogin } from '../services/vendorService';
+import { useMarketplaceAuth } from '../context/MarketplaceAuthContext';
 import {
   CLERK_PUBLISHABLE_KEY,
   clerkEnabled,
@@ -18,8 +18,8 @@ import {
   exchangeClerkSession,
   hasLiveClerkSession,
   isMarkedSignedOut,
-} from '../../lib/clerk';
-import { safeReturnTo } from '../../lib/safeReturnTo';
+} from '../lib/clerk';
+import { safeReturnTo } from '../lib/safeReturnTo';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -46,7 +46,7 @@ const inputClass = (invalid: boolean) =>
  * Either way the user ends up with the same signed cookie, so the dashboards
  * and every `/api/marketplace` call are untouched.
  */
-export default function FigmaLogin() {
+export default function BuyerLogin() {
   if (!clerkEnabled) return <PasswordLogin />;
 
   return (

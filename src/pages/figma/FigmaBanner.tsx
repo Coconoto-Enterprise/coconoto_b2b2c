@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, BadgeCheck, Leaf, Globe } from 'lucide-react';
-import FigmaNav from '../../components/figma/FigmaNav';
-import FigmaFooter from '../../components/figma/FigmaFooter';
+import Nav from '../../components/Nav';
+import SiteFooter from '../../components/SiteFooter';
 import ImageSlot from '../../components/figma/ImageSlot';
 import { LongArrow } from '../../components/figma/NumberedRow';
 
@@ -96,13 +96,13 @@ export default function FigmaBanner() {
     <div className="flex min-h-screen flex-col bg-white">
       {/* No `active` override: this frame isn't a site page, so no nav item
           should light up. */}
-      <FigmaNav />
+      <Nav />
 
       <section className="flex flex-1 flex-col bg-white">
         <BannerStrip className="flex-1" />
       </section>
 
-      <FigmaFooter />
+      <SiteFooter />
     </div>
   );
 }

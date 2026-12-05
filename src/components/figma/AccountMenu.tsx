@@ -5,7 +5,7 @@ import { useMarketplaceAuth } from '../../context/MarketplaceAuthContext';
 
 /**
  * The marketplace account menu, lifted out of the old `BuyerNavbar` so it can be
- * dropped into the shared `FigmaNav`'s `account` slot.
+ * dropped into the shared `Nav`'s `account` slot.
  *
  * Exports three pieces because the navbar needs them in three different places:
  * `AccountMenu` sits in the desktop cluster, `AccountLinks` goes in the mobile

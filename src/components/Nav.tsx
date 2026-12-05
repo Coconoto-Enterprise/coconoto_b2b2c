@@ -1,19 +1,19 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown, Menu, X } from 'lucide-react';
-import ImageSlot from './ImageSlot';
+import ImageSlot from './figma/ImageSlot';
 /**
  * Same treatment as Hero's copy: the nav is in the entry chunk, so a static
  * import here drags Supabase onto every page. Modal is null while closed.
  */
 const WaitlistModal = lazy(() =>
-  import('../WaitlistModal').then((m) => ({ default: m.WaitlistModal })),
+  import('./WaitlistModal').then((m) => ({ default: m.WaitlistModal })),
 );
 
-export type FigmaNavKey = 'Home' | 'Services' | 'Marketplace' | 'Blog' | 'About Us' | 'Contact us';
+export type NavKey = 'Home' | 'Services' | 'Marketplace' | 'Blog' | 'About Us' | 'Contact us';
 
 interface NavItem {
-  label: FigmaNavKey;
+  label: NavKey;
   to: string;
   /**
    * Extra path prefixes that should also light this item up. Needed because one
@@ -76,7 +76,7 @@ function scrollToId(id: string) {
  * The Coconoto navbar as drawn in the Figma frames — Lora links, green underline
  * on the active item, and a bright green CTA pill.
  *
- * This is now the **only** navbar on the site. It is used by the Figma-built
+ * This is now the **only** navbar on the site. It is used by the design-built
  * pages, by every legacy page (blog, profile, policies, errors, help centre,
  * about) and by the marketplace.
  *
@@ -92,7 +92,7 @@ function scrollToId(id: string) {
  *    its account dropdown in the right-hand cluster instead of the Join Waitlist
  *    CTA — without forking the navbar.
  */
-export default function FigmaNav({
+export default function Nav({
   active,
   logoSrc,
   account,
@@ -100,7 +100,7 @@ export default function FigmaNav({
   showCta = true,
 }: {
   /** Overrides the route-derived active item. */
-  active?: FigmaNavKey;
+  active?: NavKey;
   /**
    * Real wordmark for the `nav-logo` slot. The registry already resolves this,
    * so it is only needed to point one page at a different file.
