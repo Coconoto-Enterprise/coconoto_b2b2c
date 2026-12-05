@@ -7,6 +7,8 @@
     { "source": "/marketplace", "destination": "/cococonnect", "permanent": true },
     { "source": "/marketplace/:path*", "destination": "/cococonnect/:path*", "permanent": true },
 
+    { "source": "/figma", "destination": "/", "permanent": true },
+    { "source": "/figma/banner", "destination": "/", "permanent": true },
     { "source": "/figma/home", "destination": "/", "permanent": true },
     { "source": "/figma/about", "destination": "/about", "permanent": true },
     { "source": "/figma/equipment", "destination": "/cocotech", "permanent": true },

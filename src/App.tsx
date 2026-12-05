@@ -115,6 +115,12 @@ function LegacyRedirect({ to }: { to: string }) {
 }
 
 function App() {
+  // `/figma` is a local design workspace: the place new Figma frames are mocked
+  // up before they are polished and promoted to a real route. `DEV` is true
+  // only for `vite dev`; production builds have no knowledge of these routes,
+  // so a deployed visitor can never reach the workspace.
+  const isLocalFigmaWorkspace = import.meta.env.DEV;
+
   return (
     <BrowserRouter>
       {/* Self-hosted visitor analytics — no third-party script, no Clarity.
@@ -200,13 +206,14 @@ function App() {
           <Route path="/product/*" element={<LegacyRedirect to="/cococycle-hub" />} />
           <Route path="/marketplace/*" element={<LegacyRedirect to="/cococonnect" />} />
 
-          {/* ── The frame index and the decorative banner strip ─────────────
-              `/figma` was retired as a build artefact, then brought back on the
-              owner's request as the one place that lists every frame with links
-              and screenshots. It is an internal index, not a site page: it is not
-              in `PUBLIC_PAGES`, so it never reaches the sitemap. */}
-          <Route path="/figma" element={<FigmaIndex />} />
-          <Route path="/figma/banner" element={<FigmaBanner />} />
+          {/* ── Local-only Figma workspace ──────────────────────────────────
+              The frame index and decorative banner strip are development
+              scaffolding, not site pages. They are registered only when running
+              `vite dev`. On the live site vercel.json forwards both URLs to `/`
+              before the SPA loads; if anything ever bypasses that, the catch-all
+              below renders the 404 page instead. */}
+          {isLocalFigmaWorkspace && <Route path="/figma" element={<FigmaIndex />} />}
+          {isLocalFigmaWorkspace && <Route path="/figma/banner" element={<FigmaBanner />} />}
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms-of-service" element={<TermsOfService />} />
           <Route path="/cookie-policy" element={<CookiePolicy />} />

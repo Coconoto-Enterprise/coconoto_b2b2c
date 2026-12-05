@@ -789,6 +789,9 @@ async function handleBlogMeta(req, res) {
 // Without this, every unknown URL returned 200 via the SPA fallback, which
 // Google treated as soft-404s.
 
+// `/figma` and `/figma/banner` are local-only design scaffolding. They are
+// redirected at the edge in vercel.json and must NOT be served as SPA pages
+// here, otherwise a production visitor could still load the workspace shell.
 const SPA_ROUTES = [
   '/login', '/signup', '/500',
   '/buyer-login', '/buyer-signup', '/buyer-dashboard', '/buyer-reset-password',
@@ -798,7 +801,6 @@ const SPA_ROUTES = [
   '/tweetit', '/tweetit-dashboard',
   '/profile', '/profile/links',
   '/sso-callback', '/auth-complete',
-  '/figma', '/figma/banner',
   '/shop/checkout', '/shop/order-confirmed',
 ];
 

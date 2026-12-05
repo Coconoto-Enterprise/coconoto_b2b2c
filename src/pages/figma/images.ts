@@ -25,6 +25,13 @@
  *  TIP: keep the recommended aspect ratio so the layout stays identical to the
  *  Figma design. Anything roughly close is fine because every slot uses
  *  `object-cover`, so the image is cropped rather than stretched.
+ *
+ *  LIVE vs LOCAL
+ *  -------------
+ *  `/figma` is a LOCAL-ONLY design workspace (gated by `import.meta.env.DEV` in
+ *  App.tsx). Empty slots marked LOCAL below are test artwork for that workspace
+ *  and never appear on coconoto.africa. Only the `shop-*` slots marked LIVE are
+ *  visible to real visitors; those are the ones worth supplying first.
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
@@ -80,6 +87,7 @@ export const FIGMA_IMAGES: Record<string, string> = {
   // ── Shared chrome ────────────────────────────────────────────────────────
   'nav-logo': navLogo, //  188 × 30   – Coconoto wordmark on the navbar
 
+  //  LOCAL TEST ONLY — not used anywhere on the live site.
   //  ⚠️ NOT SUPPLIED, and not used. The live pages render the *real* site footer
   //  (`components/about/AboutFooter.tsx`), which pulls in its own
   //  `CoconotoGreenLogoMark.png` / `fotterimage.png`. These two slots only matter
@@ -89,6 +97,7 @@ export const FIGMA_IMAGES: Record<string, string> = {
   'footer-bg': '', // 1440 × 505  – soil photo behind the footer
 
   // ── Home ─────────────────────────────────────────────────────────────────
+  //  LOCAL TEST ONLY — only FigmaHome.tsx renders these, and it is not routed.
   //  ⚠️ NOT SUPPLIED. The Figma hero's decorative artwork. The live home page
   //  uses the site's own `Hero` (Threads background + coconut photos), so these
   //  three are only ever rendered by `/figma/home`.
@@ -149,10 +158,12 @@ export const FIGMA_IMAGES: Record<string, string> = {
   'contact-coconut-icon': contactCoconutIcon, //  128 × 128  – coconut illustration
 
   // ── Frame 624908 · Decorative banner ─────────────────────────────────────
+  //  LOCAL TEST ONLY — FigmaBanner is now reachable only via `vite dev`.
   //  ⚠️ NOT SUPPLIED. The flat-lay artwork behind "Everything Coconut."
   'banner-image': '', // 1460 × 543
 
   // ── Coco-connect shop · Desktop 41 / 49 / checkout ───────────────────────
+  //  LIVE — these are the only empty slots a real visitor can see.
   //  ⚠️ NONE SUPPLIED. Every slot below renders a dashed placeholder naming
   //  itself, so drop the file in `src/assets/`, import it above and paste it
   //  here — no page code changes.
