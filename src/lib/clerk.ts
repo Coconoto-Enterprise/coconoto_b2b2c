@@ -139,6 +139,8 @@ export function describeClerkError(error: unknown): string {
       return 'That code did not work. Check your email and try again.';
     case 'verification_expired':
       return 'That code has expired. Send a new one.';
+    case 'verification_already_verified':
+      return 'This account is already verified. Sign in to continue.';
     case 'session_exists':
       return 'You are already signed in, but this browser lost its Coconoto session. Sign out and sign in again.';
     default:

@@ -573,16 +573,40 @@ function ClerkSignup() {
     setIsLoading(true);
 
     try {
-      const attempt = await signUp.attemptEmailAddressVerification({ code: code.trim() });
+      // The code may already have been accepted on an earlier click. Clerk then
+      // answers the next `sign_ups` POST with 422 / `verification_already_verified`
+      // even though a session exists. Finish the profile link instead of
+      // reporting a failure for an account that was actually created.
+      const alreadyVerified = signUp.createdSessionId || clerk.session?.id;
+      if (signUp.status === 'complete' && alreadyVerified) {
+        await setActive({ session: alreadyVerified });
+        await completeSignUp();
+        return;
+      }
 
-      if (attempt.status !== 'complete' || !attempt.createdSessionId) {
+      const attempt = await signUp.attemptEmailAddressVerification({ code: code.trim() });
+      const sessionId = attempt.createdSessionId || signUp.createdSessionId || clerk.session?.id;
+
+      if (attempt.status !== 'complete' || !sessionId) {
         setError('That code did not work. Check your email and try again.');
         return;
       }
 
-      await setActive({ session: attempt.createdSessionId });
+      await setActive({ session: sessionId });
       await completeSignUp();
     } catch (clerkError) {
+      // Same recovery for the thrown case: if Clerk now holds a session, the
+      // 422 was a duplicate call, not a bad code.
+      const sessionId = signUp.createdSessionId || clerk.session?.id;
+      if (sessionId) {
+        try {
+          await setActive({ session: sessionId });
+          await completeSignUp();
+          return;
+        } catch {
+          // Fall through to the readable error below.
+        }
+      }
       setError(describeClerkError(clerkError));
     } finally {
       setIsLoading(false);
