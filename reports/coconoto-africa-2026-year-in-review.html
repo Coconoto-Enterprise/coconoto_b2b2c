@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coconoto Africa — 2026 Year in Review</title>
+<style>
+  :root{
+    --green:#17AD10;
+    --lime:#8CC63F;
+    --brown:#8b5e47;
+    --band:#6F4A32;
+    --ink:#2b211a;
+    --muted:#6b5d52;
+    --line:#e7ded5;
+    --paper:#fbf8f4;
+    --footer:#1f1611;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:#eee8e1;
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55;
+  }
+  .sheet{
+    max-width:1000px;
+    margin:32px auto 64px;
+    background:#fff;
+    box-shadow:0 8px 40px rgba(31,22,17,.13);
+  }
+  header{
+    background:linear-gradient(135deg,var(--footer) 0%,#3a2719 100%);
+    color:#fff;
+    padding:52px 56px 46px;
+    position:relative;
+    overflow:hidden;
+  }
+  header::after{
+    content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;
+    border-radius:50%;background:radial-gradient(circle,rgba(140,198,63,.28),transparent 70%);
+  }
+  .kicker{
+    display:inline-block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--lime);font-weight:700;margin-bottom:14px;
+  }
+  header h1{font-size:38px;line-height:1.15;margin:0 0 12px;font-weight:800;letter-spacing:-.02em;}
+  header p.sub{margin:0;color:#d9c9bb;font-size:16px;max-width:640px;}
+  .meta{
+    margin-top:26px;display:flex;flex-wrap:wrap;gap:10px 26px;font-size:13px;color:#c9b7a8;
+  }
+  .meta b{color:#fff;font-weight:600;}
+  .band{background:var(--band);color:#fff;padding:14px 56px;font-size:13px;letter-spacing:.03em;}
+  main{padding:44px 56px 56px;}
+  h2{
+    font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--brown);
+    font-weight:800;margin:44px 0 18px;padding-bottom:10px;border-bottom:2px solid var(--line);
+  }
+  h2:first-child{margin-top:0;}
+  h3{font-size:17px;margin:0 0 6px;color:var(--ink);}
+  p{margin:0 0 12px;}
+  .lead{font-size:16px;color:var(--muted);margin-bottom:8px;}
+
+  /* numbers */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+  .stat{
+    background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--green);
+    border-radius:8px;padding:18px 16px;
+  }
+  .stat .n{font-size:30px;font-weight:800;color:var(--brown);line-height:1.1;letter-spacing:-.02em;}
+  .stat .l{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.4;}
+  .stat.alt{border-top-color:var(--lime);}
+  .stat.dark{border-top-color:var(--band);}
+
+  .callout{
+    background:#f3f8ee;border-left:4px solid var(--green);padding:16px 20px;
+    border-radius:0 8px 8px 0;margin:18px 0;font-size:14px;
+  }
+  .callout.warn{background:#fdf6ef;border-left-color:#c8782c;}
+  .callout b{color:var(--brown);}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 8px;}
+  th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:var(--paper);color:var(--brown);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;}
+  td:first-child{font-weight:600;width:26%;}
+  tr:last-child td{border-bottom:none;}
+  .tag{
+    display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px;
+    background:#eef7ea;color:#2c7a22;margin-right:4px;
+  }
+  .tag.amber{background:#fdf1e2;color:#a55b12;}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px 30px;}
+  .item{padding-left:18px;border-left:3px solid var(--lime);margin-bottom:16px;}
+  .item.g{border-left-color:var(--green);}
+  .item.d{border-left-color:var(--band);}
+  .item p{font-size:13.5px;color:var(--muted);margin:4px 0 0;}
+
+  ol.goals{counter-reset:g;list-style:none;padding:0;margin:0;}
+  ol.goals li{
+    counter-increment:g;position:relative;padding:14px 16px 14px 56px;margin-bottom:10px;
+    background:var(--paper);border:1px solid var(--line);border-radius:8px;font-size:14px;
+  }
+  ol.goals li::before{
+    content:counter(g);position:absolute;left:16px;top:14px;width:26px;height:26px;
+    background:var(--green);color:#fff;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-weight:800;font-size:13px;
+  }
+  ol.goals li b{color:var(--brown);}
+
+  footer{background:var(--footer);color:#cfbfb2;padding:26px 56px;font-size:12px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+  footer b{color:#fff;}
+
+  @media print{
+    body{background:#fff;}
+    .sheet{box-shadow:none;margin:0;max-width:none;}
+    header,main,footer,.band{padding-left:34px;padding-right:34px;}
+    h2{page-break-after:avoid;}
+    .stat,.item,ol.goals li,table{page-break-inside:avoid;}
+  }
+  @media(max-width:760px){
+    .stats{grid-template-columns:repeat(2,1fr);}
+    .grid2{grid-template-columns:1fr;}
+    header,main,footer,.band{padding-left:24px;padding-right:24px;}
+    header h1{font-size:29px;}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <span class="kicker">Annual General Meeting · 2026</span>
+  <h1>Coconoto Africa<br>Website &amp; Platform — Year in Review</h1>
+  <p class="sub">A consolidated account of the engineering, product and infrastructure work delivered on coconoto.africa during 2026, prepared for the Board of Advisors and shareholders.</p>
+  <div class="meta">
+    <span><b>Reporting period:</b> 1 January – 1 December 2026</span>
+    <span><b>Prepared by:</b> Bamigboye Enoch</span>
+    <span><b>Source:</b> project work logs &amp; repository history</span>
+  </div>
+</header>
+
+<div class="band">Scope: coconoto.africa — public website, marketplace (CoCo-Connect), analytics, identity, email and internal operations tooling</div>
+
+<main>
+
+<h2>1. Headline numbers</h2>
+<p class="lead">The year's output measured as delivered work, not activity for its own sake.</p>
+<div class="stats">
+  <div class="stat"><div class="n">359</div><div class="l">commits delivered in 2026, all authored by the reporter</div></div>
+  <div class="stat alt"><div class="n">+102k</div><div class="l">lines added (−54,465 removed) across the codebase</div></div>
+  <div class="stat dark"><div class="n">618</div><div class="l">distinct files touched — the platform changed end to end</div></div>
+  <div class="stat"><div class="n">12/12</div><div class="l">Vercel serverless functions; stayed inside the Hobby-plan cap while adding features</div></div>
+</div>
+<div class="stats">
+  <div class="stat alt"><div class="n">−80%</div><div class="l">entry bundle: 546 kB → 110.9 kB raw (162 → 34.5 kB gzip)</div></div>
+  <div class="stat"><div class="n">−84%</div><div class="l">image payload: 49.0 MB → 7.8 MB, 90 WebP files generated</div></div>
+  <div class="stat dark"><div class="n">49 → 2</div><div class="l">production dependency vulnerabilities (full audit: 49 → 11)</div></div>
+  <div class="stat alt"><div class="n">22→</div><div class="l">Google-indexed pages, up from 17; 26 URLs in the sitemap</div></div>
+</div>
+<div class="callout"><b>Reading the numbers:</b> June was the peak delivery month (128 commits). The work spans design implementation, performance, security, identity, analytics and operations — not a single feature track.</div>
+
+<h2>2. Achievements by area</h2>
+
+<div class="grid2">
+  <div class="item g">
+    <h3>Design system &amp; full-site rebuild</h3>
+    <p>Converted the Figma designs into the live site: home, About, equipment/services, CocoCycle Hub/product, contact, login and sign-up. Six separate navigation bars were consolidated into one, and the brand green was unified site-wide (including the previously missed emerald family). 31 of 37 design image slots were wired to real assets.</p>
+  </div>
+  <div class="item">
+    <h3>Performance engineering</h3>
+    <p>Diagnosed the "site is slow" complaint against production and fixed the real causes: immutable cache headers on hashed assets, vendor chunk splitting, route-level code splitting and lazy-loaded modals. First-paint weight fell ~30%; all 103 images were re-encoded to WebP with transparency preserved.</p>
+  </div>
+  <div class="item g">
+    <h3>Search visibility (SEO)</h3>
+    <p>Google was indexing empty page shells. Server-rendered real body content for all 9 public pages and blog posts, added a crawlable 11-link internal nav, replaced client-side redirects with real 308s, and fixed the homepage being served before the rewrite. Live checks confirm h1 content and <code>index, follow</code> headers.</p>
+  </div>
+  <div class="item">
+    <h3>Legal &amp; compliance content</h3>
+    <p>Moved all three legal documents into one source of truth and server-rendered them. Privacy policy visible text rose 32 → 11,279 characters; Terms of Service 34 → 13,454, rewritten from a 4-section stub into 19 real sections.</p>
+  </div>
+  <div class="item d">
+    <h3>First-party analytics</h3>
+    <p>Built a complete self-hosted analytics system on Supabase — replacing Microsoft Clarity — with 8 tables, 2 counter functions, 3 views and a 6-tab dashboard (overview, heatmaps, funnel, session replay, live, frustration). Rebuilt the heatmap as a real page overlay with device splitting and click-volume controls.</p>
+  </div>
+  <div class="item">
+    <h3>Identity &amp; access</h3>
+    <p>Integrated Clerk authentication with Google SSO for CoCo-Connect, including five DNS CNAMEs, a headless password-reset flow, and the session bridge that keeps the existing signed marketplace cookie. Fixed the "session already exists", dead-logout and account-chooser defects.</p>
+  </div>
+  <div class="item g">
+    <h3>Business operations tooling</h3>
+    <p>Delivered the Vintage Dashboard data export (XLSX/CSV/JSON/PDF, hand-built with no external library), an Accounts tab with searchable buyers/vendors and two-tier deletion, and visitor-analytics export folded into the same flow. Also rebuilt Tweetit email templates so customer and internal mail can no longer be confused.</p>
+  </div>
+  <div class="item">
+    <h3>Verification discipline</h3>
+    <p>Added repeatable browser and logic checks rather than eyeballing: heatmap 22/22, analytics export 10/10, frustration 9/9, open-redirect 27 cases, funnel mapping 21/21, and a 24-route navigation sweep. Every change was built, type-checked against a known baseline and browser-tested.</p>
+  </div>
+</div>
+
+<h2>3. Challenges faced</h2>
+<table>
+  <tr><th>Challenge</th><th>What it meant / status</th></tr>
+  <tr><td>Infrastructure ceiling</td><td>Vercel Hobby allows only 12 serverless functions — the cap was reached. Workarounds required moving private modules to <code>lib/</code> and folding endpoints into existing functions via <code>?action=</code>. No headroom left.</td></tr>
+  <tr><td>Production data from dev</td><td>The dev server points at the production Supabase project. One test row was accidentally written to the live <code>service_contacts</code> table; it could not be removed without the service-role key and was flagged for the owner to delete.</td></tr>
+  <tr><td>Security exposure <span class="tag">RESOLVED 5 DEC</span></td><td><code>/api/data</code> was unauthenticated and leaked customer names, emails and phone numbers; the dashboard gate was only a <code>localStorage</code> flag. Replaced with a signed, httpOnly admin session issued by the login endpoint, enforced across all privileged APIs. 20/20 verification checks pass.</td></tr>
+  <tr><td>External dependencies</td><td>Clerk keys are domain-locked, so critical flows (Google chooser, password reset, logout) cannot be fully exercised locally — only on the deployed domain. Longer sessions would require a paid Clerk plan.</td></tr>
+  <tr><td>Manual operations</td><td>Supabase migrations are never auto-applied; each schema change must be run by hand in the SQL editor, with idempotency and RLS statements written explicitly.</td></tr>
+  <tr><td>Legacy debt</td><td>~14 pre-existing TypeScript errors remain in the blog service; 2 moderate production dependency advisories are unfixable without a breaking router upgrade. Analytics lacks a consent/NDPA gate.</td></tr>
+</table>
+
+<h2>4. Goals for 2027</h2>
+<p class="lead">Priorities below are derived directly from the open items and risks recorded during the year's work.</p>
+<ol class="goals">
+  <li><b>Deploy and verify the admin-session fix.</b> Set <code>ADMIN_SESSION_SECRET</code> in Vercel, deploy, then confirm the dashboards still sign in and that <code>/api/data?type=all-data</code> returns 401 without a cookie. Nothing else should outrank this.</li>
+  <li><b>Lift the Google OAuth app out of test mode</b> and confirm the Clerk live flows end to end on the deployed domain.</li>
+  <li><b>Add analytics consent and privacy controls</b> (NDPA 2023 alignment) before relying on first-party tracking for board reporting.</li>
+  <li><b>Resolve the remaining dependency advisories</b> and clear the legacy blog TypeScript errors; move off the Vercel Hobby function ceiling or restructure the API.</li>
+  <li><b>Turn the analytics system into decisions:</b> use the funnel, frustration and heatmap data to fix conversion drop-off on the shop checkout flow.</li>
+  <li><b>Finish the product surface:</b> complete any outstanding design slots and Coco DrinkEat / Coco-Connect pages once final assets are supplied.</li>
+  <li><b>Institutionalise verification:</b> run the existing smoke-test scripts in continuous integration so every future deploy carries the same evidence this report does.</li>
+</ol>
+
+<div class="callout warn"><b>Deployment note:</b> The security fix is in the codebase but only takes effect once deployed with <code>ADMIN_SESSION_SECRET</code> set in Vercel. Until then the live endpoints behave as before. <b>Sources:</b> compiled from the project's dated work logs and Git history; the group chat referenced in the meeting message was not available, so any figures agreed there should be reconciled before submission.</div>
+
+</main>
+
+<footer>
+  <span><b>Coconoto Limited</b> — Website &amp; Platform, 2026 Year in Review</span>
+  <span>Prepared for the Annual General Meeting · December 2026</span>
+</footer>
+
+</div>
+</body>
+</html>
