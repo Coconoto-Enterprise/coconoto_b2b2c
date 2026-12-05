@@ -20,18 +20,18 @@ const inline = (text: string): React.ReactNode =>
   );
 
 const renderBlock = (block: LegalBlock, key: string): React.ReactNode => {
-  if (block.p) return <p key={key} className="text-gray-700 mb-4">{inline(block.p)}</p>;
+  if (block.p) return <p key={key} className="text-[15px] leading-7 text-[#4b4038] mb-4">{inline(block.p)}</p>;
 
   if (block.h3)
     return (
-      <h3 key={key} className="text-lg font-semibold text-gray-800 mt-6 mb-3">
+      <h3 key={key} className="text-base font-bold text-[#6F4A32] mt-6 mb-3">
         {block.h3}
       </h3>
     );
 
   if (block.ul)
     return (
-      <ul key={key} className="list-disc pl-6 space-y-2 text-gray-700 mb-4">
+      <ul key={key} className="list-disc pl-6 space-y-2 text-[15px] leading-7 text-[#4b4038] mb-4">
         {block.ul.map((item, i) => (
           <li key={i}>{inline(item)}</li>
         ))}
@@ -40,17 +40,17 @@ const renderBlock = (block: LegalBlock, key: string): React.ReactNode => {
 
   if (block.note)
     return (
-      <div key={key} className="bg-blue-50 border-l-4 border-blue-500 p-5 rounded mb-4">
-        <p className="text-gray-700 m-0">{inline(block.note)}</p>
+      <div key={key} className="bg-[#f4f8ef] border-l-4 border-[#17AD10] p-5 rounded-r-lg mb-4">
+        <p className="text-[15px] leading-7 text-[#3f362e] m-0">{inline(block.note)}</p>
       </div>
     );
 
   if (block.dl)
     return (
-      <div key={key} className="bg-gray-100 p-6 rounded-lg space-y-2 text-gray-700 mb-4">
+      <div key={key} className="bg-[#faf7f3] border border-[#e9ded1] p-6 rounded-xl space-y-3 text-[15px] leading-7 text-[#4b4038] mb-4">
         {block.dl.map(([term, value], i) => (
           <p key={i} className="m-0">
-            <strong>{term}:</strong> {inline(value)}
+            <strong className="text-[#6F4A32]">{term}:</strong> {inline(value)}
           </p>
         ))}
       </div>
@@ -59,37 +59,53 @@ const renderBlock = (block: LegalBlock, key: string): React.ReactNode => {
   return null;
 };
 
-export default function LegalDocument({ page }: { page: LegalPage }) {
+export default function LegalDocument({ page, children }: { page: LegalPage; children?: React.ReactNode }) {
   return (
     <div className="flex flex-col min-h-screen">
       <FigmaNav />
 
-      <div className="flex-grow bg-gray-50 py-12">
+      <div className="flex-grow bg-[#faf7f3] py-12">
         <div className="container mx-auto px-6">
-          <div className="max-w-3xl mx-auto bg-white rounded-lg shadow-md p-8">
-            <h1 className="text-3xl font-bold mb-2 text-center">{page.heading}</h1>
-            <p className="text-gray-600 mb-8 text-center text-sm">
-              Last updated: {LEGAL_UPDATED}
-            </p>
+          <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-[0_8px_40px_rgba(31,22,17,0.08)] border border-[#ece3d8] p-6 sm:p-10">
+            <div className="mb-10 border-b border-[#ece3d8] pb-8 text-center">
+              <span className="inline-block h-1 w-12 rounded-full bg-[#17AD10] mb-5" />
+              <h1 className="text-3xl sm:text-4xl font-bold mb-3 text-[#6F4A32]">
+                {page.heading}
+              </h1>
+              <p className="text-[#8a7a6b] text-xs uppercase tracking-[0.12em]">
+                Last updated: {LEGAL_UPDATED}
+              </p>
+            </div>
 
             {page.intro && (
-              <p className="text-gray-700 mb-8 leading-relaxed">{inline(page.intro)}</p>
+              <p className="text-[15px] leading-8 text-[#4b4038] mb-10 bg-[#faf7f3] border border-[#ece3d8] rounded-xl p-6">
+                {inline(page.intro)}
+              </p>
             )}
 
-            <div className="space-y-8">
+            <div className="space-y-10">
               {page.sections.map((section, si) => (
-                <section key={si}>
-                  <h2 className="text-2xl font-semibold text-gray-900 mb-4">
-                    {section.heading}
-                  </h2>
-                  {section.blocks.map((block, bi) => renderBlock(block, `${si}-${bi}`))}
+                <section key={si} className="scroll-mt-24">
+                  <div className="flex items-start gap-4 mb-4">
+                    <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f0f7ec] text-xs font-bold text-[#17AD10]">
+                      {String(si + 1).padStart(2, '0')}
+                    </span>
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#6F4A32] leading-tight">
+                      {section.heading}
+                    </h2>
+                  </div>
+                  <div className="pl-0 sm:pl-12">
+                    {section.blocks.map((block, bi) => renderBlock(block, `${si}-${bi}`))}
+                  </div>
                 </section>
               ))}
             </div>
 
-            <div className="mt-12 pt-8 border-t text-center">
-              <Link to="/" className="text-green-600 hover:text-green-700 font-medium">
-                ← Back to Home
+            {children && <div className="mt-10">{children}</div>}
+
+            <div className="mt-10 pt-8 border-t border-gray-200 text-center">
+              <Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#17AD10] hover:text-[#15950e]">
+                <span aria-hidden="true">←</span> Back to Home
               </Link>
             </div>
           </div>

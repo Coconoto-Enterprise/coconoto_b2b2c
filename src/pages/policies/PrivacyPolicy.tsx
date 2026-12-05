@@ -9,9 +9,8 @@ import type { LegalPage } from '@/types/legal';
  */
 export default function PrivacyPolicy() {
   return (
-    <>
-      <LegalDocument page={LEGAL_PAGES['/privacy-policy'] as unknown as LegalPage} />
+    <LegalDocument page={LEGAL_PAGES['/privacy-policy'] as unknown as LegalPage}>
       <AnalyticsChoiceControl />
-    </>
+    </LegalDocument>
   );
 }
