@@ -15,6 +15,7 @@ import {
   clerkSessionToken,
   describeClerkError,
   exchangeClerkSession,
+  MIN_PASSWORD_LENGTH,
 } from '../lib/clerk';
 import { safeReturnTo } from '../lib/safeReturnTo';
 
@@ -86,10 +87,9 @@ type SignupScreenProps = {
   setConfirmPassword: (value: string) => void;
   code: string;
   setCode: (value: string) => void;
+  /** One toggle drives both password fields, so they always agree. */
   showPassword: boolean;
   toggleShowPassword: () => void;
-  showConfirm: boolean;
-  toggleShowConfirm: () => void;
   isLoading: boolean;
   googleLoading: boolean;
   error: string;
@@ -115,8 +115,6 @@ function SignupScreen({
   setCode,
   showPassword,
   toggleShowPassword,
-  showConfirm,
-  toggleShowConfirm,
   isLoading,
   googleLoading,
   error,
@@ -130,8 +128,8 @@ function SignupScreen({
   const nameValid = fullName.trim().length >= 2;
   const emailValid = EMAIL_RE.test(email.trim());
   // Keep in step with Clerk's own minimum, otherwise the field looks valid
-  // while the submit handler rejects it with "at least 8 characters".
-  const passwordValid = password.length >= 8;
+  // while the API rejects it with a 422.
+  const passwordValid = password.length >= MIN_PASSWORD_LENGTH;
   const confirmValid = confirmPassword.length > 0 && confirmPassword === password;
   const codeValid = code.trim().length >= 4;
 
@@ -354,7 +352,7 @@ function SignupScreen({
                 <div className="relative">
                   <Lock className={FIELD_ICON} strokeWidth={1.6} aria-hidden="true" />
                   <input
-                    type={showConfirm ? 'text' : 'password'}
+                    type={showPassword ? 'text' : 'password'}
                     name="confirmPassword"
                     value={confirmPassword}
                     onChange={(e) => {
@@ -369,11 +367,11 @@ function SignupScreen({
                   />
                   <button
                     type="button"
-                    onClick={toggleShowConfirm}
-                    aria-label={showConfirm ? 'Hide password' : 'Show password'}
+                    onClick={toggleShowPassword}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                     className={EYE}
                   >
-                    {showConfirm ? (
+                    {showPassword ? (
                       <EyeOff className="h-[24px] w-[24px]" strokeWidth={1.5} />
                     ) : (
                       <Eye className="h-[24px] w-[24px]" strokeWidth={1.5} />
@@ -456,7 +454,6 @@ function ClerkSignup() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [code, setCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState('');
@@ -502,7 +499,9 @@ function ClerkSignup() {
     const { firstName } = splitName();
     if (firstName.length < 2) return 'Please enter your full name.';
     if (!EMAIL_RE.test(email.trim())) return 'Please enter a valid email address.';
-    if (password.length < 8) return 'Password must be at least 8 characters.';
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      return `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
+    }
     if (confirmPassword !== password) return 'Passwords do not match.';
     return '';
   };
@@ -632,8 +631,6 @@ function ClerkSignup() {
       setCode={setCode}
       showPassword={showPassword}
       toggleShowPassword={() => setShowPassword((v) => !v)}
-      showConfirm={showConfirm}
-      toggleShowConfirm={() => setShowConfirm((v) => !v)}
       isLoading={isLoading}
       googleLoading={googleLoading}
       error={error}
@@ -662,7 +659,6 @@ function PasswordSignup() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [submitAttempted, setSubmitAttempted] = useState(false);
@@ -684,8 +680,8 @@ function PasswordSignup() {
       setError('Please enter a valid email address.');
       return;
     }
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters.');
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
       return;
     }
     if (confirmPassword !== password) {
@@ -738,8 +734,6 @@ function PasswordSignup() {
       setCode={() => undefined}
       showPassword={showPassword}
       toggleShowPassword={() => setShowPassword((v) => !v)}
-      showConfirm={showConfirm}
-      toggleShowConfirm={() => setShowConfirm((v) => !v)}
       isLoading={isLoading}
       googleLoading={false}
       error={error}

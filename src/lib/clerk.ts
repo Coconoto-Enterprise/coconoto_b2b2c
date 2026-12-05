@@ -14,6 +14,22 @@ export const CLERK_PUBLISHABLE_KEY = (import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
 
 export const clerkEnabled = CLERK_PUBLISHABLE_KEY.startsWith('pk_');
 
+/**
+ * Clerk's password policy for this instance, mirrored so the form can reject a
+ * short password before it reaches the API.
+ *
+ * The live instance is configured with `min_length: 15` (verified against
+ * `GET https://clerk.coconoto.africa/v1/environment`). Clerk answers a short
+ * password with HTTP 422 / `form_password_length_too_short`; without this
+ * constant the UI said "8 characters" and the user had no way to know why a
+ * 9-character password was refused.
+ *
+ * If the policy is changed in the Clerk Dashboard (User & Authentication →
+ * Password), update this number to match. Keep the legacy email+password
+ * signup at the same minimum so both paths behave identically.
+ */
+export const MIN_PASSWORD_LENGTH = 15;
+
 export type ClerkExchangeResult = {
   success: boolean;
   error?: string;
@@ -116,7 +132,7 @@ export function describeClerkError(error: unknown): string {
     case 'form_identifier_exists':
       return 'An account with this email already exists. Try logging in instead.';
     case 'form_password_length_too_short':
-      return 'Password must be at least 8 characters.';
+      return `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
     case 'form_password_pwned':
       return 'That password has appeared in a data breach. Please choose another.';
     case 'form_code_incorrect':

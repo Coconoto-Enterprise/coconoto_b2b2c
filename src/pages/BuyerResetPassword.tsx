@@ -22,6 +22,7 @@ import {
   clerkSessionToken,
   describeClerkError,
   exchangeClerkSession,
+  MIN_PASSWORD_LENGTH,
 } from '../lib/clerk';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -150,7 +151,6 @@ function ResetInner() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [submitAttempted, setSubmitAttempted] = useState(false);
@@ -160,7 +160,7 @@ function ResetInner() {
 
   const emailValid = EMAIL_RE.test(email.trim());
   const codeValid = code.trim().length >= 4;
-  const passwordValid = password.length >= 8;
+  const passwordValid = password.length >= MIN_PASSWORD_LENGTH;
   const confirmValid = confirmPassword === password;
 
   /**
@@ -248,7 +248,7 @@ function ResetInner() {
       return;
     }
     if (!passwordValid) {
-      setError('Password must be at least 8 characters.');
+      setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
       return;
     }
     if (!confirmValid) {
@@ -412,7 +412,7 @@ function ResetInner() {
           <div className="relative mt-6 lg:mt-[clamp(10px,2.6vh,24px)]">
             <Lock className={iconClass} strokeWidth={1.6} aria-hidden="true" />
             <input
-              type={showConfirm ? 'text' : 'password'}
+              type={showPassword ? 'text' : 'password'}
               name="confirm-password"
               id="reset-confirm"
               value={confirmPassword}
@@ -425,11 +425,11 @@ function ResetInner() {
             />
             <button
               type="button"
-              onClick={() => setShowConfirm((v) => !v)}
-              aria-label={showConfirm ? 'Hide password' : 'Show password'}
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
               className="absolute right-4 top-1/2 -translate-y-1/2 text-[#505050] hover:text-black"
             >
-              {showConfirm ? (
+              {showPassword ? (
                 <EyeOff className="h-[19px] w-[19px]" strokeWidth={1.6} />
               ) : (
                 <Eye className="h-[19px] w-[19px]" strokeWidth={1.6} />
