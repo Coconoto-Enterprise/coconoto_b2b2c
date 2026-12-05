@@ -671,25 +671,32 @@ export const BlogDetail: React.FC = () => {
                 <button
                   key={post.blog_id}
                   onClick={() => navigate(`/blog/${buildBlogUrlSlug(post)}`)}
-                  className="w-full text-left bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+                  className="w-full text-left bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition"
                 >
                   {post.banner && (
-                    <img src={post.banner} alt={post.title} className="w-full h-32 object-cover" loading="lazy" />
-                  )}
-                  <div className="p-4">
-                    <p className="font-semibold text-gray-900 text-sm line-clamp-2 leading-snug">{post.title}</p>
-                    {post.des && <p className="text-xs text-gray-500 mt-1 line-clamp-2">{post.des}</p>}
-                    <div className="flex items-center gap-3 mt-2 text-xs text-gray-400">
-                      {post.published_at && <span>{new Date(post.published_at).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' })}</span>}
-                      <span>📖 {post.total_reads}</span>
+                    <div className="aspect-video w-full overflow-hidden bg-white">
+                      <img src={post.banner} alt={post.title} className="w-full h-full object-contain" loading="lazy" />
                     </div>
+                  )}
+                  <div className="p-5">
+                    <p className="text-lg font-bold text-gray-900 mb-2 line-clamp-2 leading-snug">{post.title}</p>
+                    {post.des && <p className="text-sm text-gray-600 mb-4 line-clamp-2">{post.des}</p>}
                     {post.tags?.length > 0 && (
-                      <div className="flex flex-wrap gap-1 mt-2">
+                      <div className="flex flex-wrap gap-2 mb-4">
                         {post.tags.slice(0, 2).map((tag: string) => (
-                          <span key={tag} className="bg-amber-50 text-amber-700 text-[10px] px-2 py-0.5 rounded-full font-medium">#{tag}</span>
+                          <span key={tag} className="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded">#{tag}</span>
                         ))}
+                        {post.tags.length > 2 && (
+                          <span className="text-xs text-gray-500">+{post.tags.length - 2}</span>
+                        )}
                       </div>
                     )}
+                    <div className="flex items-center gap-4 text-xs text-gray-500 pt-3 border-t">
+                      {post.published_at && (
+                        <span>{new Date(post.published_at).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' })}</span>
+                      )}
+                      <span>📖 {post.total_reads}</span>
+                    </div>
                   </div>
                 </button>
               ))}
