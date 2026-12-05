@@ -3,12 +3,21 @@ import { ArrowRight } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import Nav from '../components/Nav';
 import AboutFooter from '../components/about/AboutFooter';
+import FadingSlideshow from '../components/figma/FadingSlideshow';
 import { profiles } from '../data/profiles';
 import heroBg from '../assets/aboutbackground1.webp';
 import cocodot from '../assets/cocodot.webp';
 import missonDot from '../assets/misson.webp';
 import missionImage from '../assets/plant.webp';
 import visionImage from '../assets/visionimage.webp';
+import story1 from '../assets/about-story-1.webp';
+import story2 from '../assets/about-story-2.webp';
+import story3 from '../assets/about-story-3.webp';
+
+// The "Our Story" panel used to be a video placeholder with a play button that
+// did nothing. It is now the same 4s cross-fade slideshow the home page pillars
+// use, cycling three photos from Coconoto's own events.
+const storyImages = [story1, story2, story3];
 
 const missionPoints = [
   'Empower farmers with technology, markets, fair pricing, and new income opportunities from coconuts and their by-products.',
@@ -265,10 +274,12 @@ function About({ contentOnly = false }: { contentOnly?: boolean }) {
               once the 1340px container is reached, but scale down instead of overflowing
               between the lg breakpoint (1024px) and that width. */}
           <div className="mx-auto grid max-w-[1340px] items-center gap-8 lg:grid-cols-[minmax(0,768fr)_minmax(0,540fr)] lg:gap-8">
-            <div className="relative flex w-full max-w-[700px] self-center justify-self-center aspect-[4/3] items-center justify-center overflow-hidden rounded-[10px] border border-[#d7ccc5] bg-[#eee6e1] shadow-sm sm:aspect-video lg:aspect-auto lg:h-[500px]">
-              <button type="button" aria-label="Play Coconoto story video" className="relative flex h-[88px] w-[88px] items-center justify-center rounded-full bg-white text-[#8b5e3c] shadow-lg transition hover:scale-105">
-                <span className="ml-1 text-3xl" aria-hidden="true">▶</span>
-              </button>
+            <div className="relative w-full max-w-[700px] self-center justify-self-center aspect-[4/3] overflow-hidden rounded-[10px] border border-[#d7ccc5] bg-[#eee6e1] shadow-sm sm:aspect-video lg:aspect-auto lg:h-[500px]">
+              <FadingSlideshow
+                images={storyImages}
+                alt="The Coconoto team at a coconut processing event"
+                className="h-full w-full"
+              />
             </div>
             <div className="space-y-6">
               <h2 className="font-sans text-4xl font-bold">Our STORY</h2>

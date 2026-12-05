@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Recycle,
@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import ImageSlot from './figma/ImageSlot';
+import FadingSlideshow from './figma/FadingSlideshow';
 import { LongArrow } from './figma/NumberedRow';
 /**
  * Lazy + mount-on-demand, for the same reason as HuskSaleModal in
@@ -269,50 +270,6 @@ function FeatureGlyph({
   }
   const Icon = feature.icon;
   return Icon ? <Icon className={className} strokeWidth={strokeWidth} aria-hidden="true" /> : null;
-}
-
-/**
- * Cross-fading image slideshow — the same behaviour the home page's original
- * Coco-Tech / Cococycle Hub / Coco DrinkEat sections used: every image is
- * stacked `absolute inset-0` and the current one fades in over 800ms on a 4s
- * interval.
- */
-function FadingSlideshow({
-  images,
-  className = '',
-  alt = '',
-}: {
-  images: string[];
-  className?: string;
-  alt?: string;
-}) {
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      setIndex((prev) => (prev + 1) % images.length);
-    }, 4000);
-    return () => clearInterval(id);
-  }, [images.length]);
-
-  return (
-    <div className={`relative overflow-hidden ${className}`}>
-      {/* Every frame must be loaded up-front, so no `loading="lazy"` here. With
-          lazy frames the fade advances onto an image the browser has not fetched
-          yet and the box goes blank for a beat. The old home page sections did
-          the same thing (plain <img>, eager by default). */}
-      {images.map((src, i) => (
-        <img
-          key={`${src}-${i}`}
-          src={src}
-          alt={alt}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[800ms] ${
-            i === index ? 'opacity-100' : 'opacity-0'
-          }`}
-        />
-      ))}
-    </div>
-  );
 }
 
 export default function HomeSections({ withImages = false }: { withImages?: boolean }) {
