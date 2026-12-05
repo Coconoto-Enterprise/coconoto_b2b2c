@@ -9,9 +9,9 @@ import {
 /**
  * Analytics consent banner (NDPA 2023).
  *
- * Shows until the visitor chooses. Renders nothing once a choice exists.
- * The "Analytics preferences" link in the footer reopens it via the
- * `analyticsconsent` custom event with choice === null.
+ * Shows whenever analytics is not accepted, including after a rejection.
+ * Opting out on the Privacy Policy page dispatches `analyticsconsent`, so the
+ * banner reappears immediately without a reload.
  */
 export default function AnalyticsConsentBanner() {
   const [choice, setChoice] = useState<ConsentChoice>(() => getAnalyticsConsent());
@@ -25,7 +25,9 @@ export default function AnalyticsConsentBanner() {
     return () => window.removeEventListener(CONSENT_EVENT, onChange);
   }, []);
 
-  if (choice !== null) return null;
+  // Only acceptance removes the banner. Rejection keeps it visible so the
+  // visitor always has the choice in front of them until they opt in.
+  if (choice === 'accepted') return null;
 
   const decide = (value: 'accepted' | 'rejected') => {
     setAnalyticsConsent(value);

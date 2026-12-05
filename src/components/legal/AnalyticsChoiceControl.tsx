@@ -1,11 +1,29 @@
-import { hasAnalyticsConsent, setAnalyticsConsent } from '@/lib/analyticsConsent';
+import { useEffect, useState } from 'react';
+import {
+  CONSENT_EVENT,
+  getAnalyticsConsent,
+  setAnalyticsConsent,
+  type ConsentChoice,
+} from '@/lib/analyticsConsent';
 
 /**
  * Opt-in / opt-out control for first-party analytics. Lives on the Privacy
  * Policy page so visitors can change their choice at any time.
  */
 export default function AnalyticsChoiceControl() {
-  const optedIn = hasAnalyticsConsent();
+  const [choice, setChoice] = useState<ConsentChoice>(() => getAnalyticsConsent());
+  const optedIn = choice === 'accepted';
+
+  // setAnalyticsConsent dispatches this event, so the label updates instantly
+  // on click instead of only after a page reload.
+  useEffect(() => {
+    const onChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ choice: ConsentChoice }>).detail;
+      setChoice(detail?.choice ?? null);
+    };
+    window.addEventListener(CONSENT_EVENT, onChange);
+    return () => window.removeEventListener(CONSENT_EVENT, onChange);
+  }, []);
 
   return (
     <aside className="rounded-xl border border-[#d8e8cf] bg-[#f4f8ef] p-6 sm:p-7">
