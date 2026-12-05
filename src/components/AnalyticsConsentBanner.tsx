@@ -40,7 +40,7 @@ export default function AnalyticsConsentBanner() {
     >
       <div className="mx-auto flex max-w-6xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="max-w-3xl">
-          <p className="text-sm font-semibold text-[#8CC63F]">Your privacy, your choice</p>
+          <p className="text-sm font-semibold text-[#8CC63F]">Privacy policy</p>
           <p className="mt-1 text-xs leading-relaxed text-[#d9c9bb]">
             We use first-party analytics to understand how the site is used and improve it.
             This collects page views, clicks and scroll depth. No personal details and no
@@ -60,7 +60,7 @@ export default function AnalyticsConsentBanner() {
             onClick={() => decide('accepted')}
             className="rounded-md bg-[#17AD10] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#15950e] focus:outline-none focus:ring-2 focus:ring-[#8CC63F]"
           >
-            Accept analytics
+            Accept
           </button>
         </div>
       </div>
