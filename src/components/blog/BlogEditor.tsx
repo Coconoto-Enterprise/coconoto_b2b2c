@@ -14,6 +14,9 @@ import {
   Keyboard,
   FileText,
   Tag as TagIcon,
+  UserRound,
+  ChevronDown,
+  Check,
 } from 'lucide-react';
 import EditorJS, { OutputData } from '@editorjs/editorjs';
 import Header from '@editorjs/header';
@@ -27,6 +30,10 @@ import ImageTool from '@editorjs/image';
 import Embed from '@editorjs/embed';
 import { supabase } from '../../lib/supabase';
 import blogService from '../../services/mernBlogService';
+import {
+  teamAuthorOptions,
+  DEFAULT_BLOG_AUTHOR_ID,
+} from '../../data/profiles';
 import './EditorComponent.css';
 
 interface Blog {
@@ -64,6 +71,13 @@ export const BlogEditor: React.FC = () => {
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
   const [toast, setToast] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [tagChips, setTagChips] = useState<string[]>([]);
+  const [authorId, setAuthorId] = useState<string>(DEFAULT_BLOG_AUTHOR_ID);
+  const [authorMenuOpen, setAuthorMenuOpen] = useState(false);
+  const [authorMenuUp, setAuthorMenuUp] = useState(false);
+  const authorMenuRef = useRef<HTMLDivElement>(null);
+
+  const selectedAuthor =
+    teamAuthorOptions.find((option) => option.id === authorId) || teamAuthorOptions[0];
 
   const [formData, setFormData] = useState({
     title: '',
@@ -228,6 +242,7 @@ export const BlogEditor: React.FC = () => {
           tags: initialTags.join(', ')
         });
         setTagChips(initialTags);
+        setAuthorId(data.content_blocks?.authorProfileId || DEFAULT_BLOG_AUTHOR_ID);
       } catch (err) {
         setError('Failed to load blog');
         console.error(err);
@@ -271,6 +286,18 @@ export const BlogEditor: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  // Close the author dropdown when clicking outside of it
+  useEffect(() => {
+    if (!authorMenuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (authorMenuRef.current && !authorMenuRef.current.contains(e.target as Node)) {
+        setAuthorMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    return () => document.removeEventListener('mousedown', onPointerDown);
+  }, [authorMenuOpen]);
+
   const handleUploadBanner = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !blog) return;
@@ -310,7 +337,7 @@ export const BlogEditor: React.FC = () => {
         banner: formData.banner,
         tags,
         content: editorContent.blocks,
-        content_blocks: editorContent
+        content_blocks: { ...editorContent, authorProfileId: authorId }
       }, userId);
 
       setError(null);
@@ -347,7 +374,7 @@ export const BlogEditor: React.FC = () => {
         banner: formData.banner,
         tags,
         content: editorContent.blocks,
-        content_blocks: editorContent,
+        content_blocks: { ...editorContent, authorProfileId: authorId },
         published: true,
         is_draft: false
       }, userId);
@@ -648,6 +675,104 @@ export const BlogEditor: React.FC = () => {
               style={{ outline: 'none' }}
             />
           </div>
+        </div>
+
+        {/* Author */}
+        <div className="mb-12">
+          <div className="flex items-center justify-between mb-3">
+            <label className="flex items-center gap-2 text-sm font-semibold text-gray-700">
+              <UserRound className="h-4 w-4" />
+              Author
+            </label>
+            <span className="text-[11px] text-gray-500">Who wrote this post?</span>
+          </div>
+
+          <div className="relative" ref={authorMenuRef}>
+            <button
+              type="button"
+              onClick={() => {
+                const rect = authorMenuRef.current?.getBoundingClientRect();
+                const spaceBelow = rect ? window.innerHeight - rect.bottom : 600;
+                setAuthorMenuUp(spaceBelow < 340);
+                setAuthorMenuOpen((open) => !open);
+              }}
+              aria-haspopup="listbox"
+              aria-expanded={authorMenuOpen}
+              className={`w-full flex items-center gap-3 rounded-2xl border bg-white px-4 py-3 text-left transition ${
+                authorMenuOpen
+                  ? 'border-emerald-400 ring-2 ring-emerald-100 shadow-sm'
+                  : 'border-gray-200 hover:border-emerald-300 hover:shadow-sm'
+              }`}
+            >
+              <img
+                src={selectedAuthor.image}
+                alt={selectedAuthor.name}
+                className="h-11 w-11 shrink-0 rounded-full object-cover border border-gray-200 bg-gray-100"
+              />
+              <span className="flex-1 min-w-0">
+                <span className="block font-semibold text-gray-900 truncate">
+                  {selectedAuthor.name}
+                </span>
+                <span className="block text-xs text-gray-500 truncate">{selectedAuthor.role}</span>
+              </span>
+              <ChevronDown
+                className={`h-4 w-4 shrink-0 text-gray-400 transition-transform ${
+                  authorMenuOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            {authorMenuOpen && (
+              <div
+                role="listbox"
+                aria-label="Select author"
+                className={`absolute left-0 right-0 z-40 max-h-80 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-1.5 shadow-xl ${
+                  authorMenuUp ? 'bottom-full mb-2' : 'top-full mt-2'
+                }`}
+              >
+                {teamAuthorOptions.map((option) => {
+                  const isSelected = option.id === authorId;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      onClick={() => {
+                        setAuthorId(option.id);
+                        setIsDirty(true);
+                        setAuthorMenuOpen(false);
+                      }}
+                      className={`w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${
+                        isSelected ? 'bg-emerald-50' : 'hover:bg-gray-50'
+                      }`}
+                    >
+                      <img
+                        src={option.image}
+                        alt={option.name}
+                        className="h-9 w-9 shrink-0 rounded-full object-cover border border-gray-200 bg-gray-100"
+                      />
+                      <span className="flex-1 min-w-0">
+                        <span
+                          className={`block text-sm truncate ${
+                            isSelected ? 'font-semibold text-emerald-900' : 'font-medium text-gray-900'
+                          }`}
+                        >
+                          {option.name}
+                        </span>
+                        <span className="block text-xs text-gray-500 truncate">{option.role}</span>
+                      </span>
+                      {isSelected && <Check className="h-4 w-4 shrink-0 text-emerald-600" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <p className="text-xs text-gray-500 mt-2">
+            The selected name, role, and photo appear on the published post.
+          </p>
         </div>
 
         {/* Footer Actions */}

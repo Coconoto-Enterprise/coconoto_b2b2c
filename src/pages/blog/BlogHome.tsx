@@ -23,6 +23,7 @@ interface Blog {
     fullname: string;
     profile_img: string;
   };
+  content_blocks?: { authorProfileId?: string } & Record<string, any>;
 }
 
 export const BlogHome: React.FC = () => {
@@ -197,7 +198,10 @@ export const BlogHome: React.FC = () => {
 
                   {/* Author */}
                   {blog.blog_authors && (() => {
-                    const author = getBlogAuthorProfile(blog.blog_authors);
+                    const author = getBlogAuthorProfile(
+                      blog.blog_authors,
+                      blog.content_blocks?.authorProfileId
+                    );
                     return (
                       <div className="flex items-center gap-2 mb-4 py-2 border-t">
                         <img

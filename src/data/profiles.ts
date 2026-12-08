@@ -258,14 +258,50 @@ const teamDisplayName = (profile: Profile) =>
 const teamFullName = (profile: Profile) =>
   `${profile.firstName}${profile.middleName ? ` ${profile.middleName}` : ''} ${profile.lastName}`;
 
-export const getBlogAuthorProfile = (author?: {
-  id?: string;
-  username?: string;
-  fullname?: string;
-  profile_img?: string;
-  bio?: string;
-}): BlogAuthorProfile => {
-  const jola = profiles.find((profile) => profile.id === 'mojolaoluwa-abiodun');
+/** Team members who can be picked as the author of a blog post. */
+export interface TeamAuthorOption {
+  id: string;
+  name: string;
+  role: string;
+  image: string;
+}
+
+export const teamAuthorOptions: TeamAuthorOption[] = profiles.map((profile) => ({
+  id: profile.id,
+  name: teamDisplayName(profile),
+  role: profile.role,
+  image: profile.profileImage,
+}));
+
+export const DEFAULT_BLOG_AUTHOR_ID = 'mojolaoluwa-abiodun';
+
+/** Resolve a team profile id (stored on the post) to a public author block. */
+export const getBlogAuthorById = (id?: string | null): BlogAuthorProfile | null => {
+  if (!id) return null;
+  const profile = profiles.find((p) => p.id === id);
+  if (!profile) return null;
+  return {
+    fullName: teamDisplayName(profile),
+    role: profile.role,
+    profileImage: profile.profileImage,
+  };
+};
+
+export const getBlogAuthorProfile = (
+  author?: {
+    id?: string;
+    username?: string;
+    fullname?: string;
+    profile_img?: string;
+    bio?: string;
+  },
+  authorProfileId?: string | null
+): BlogAuthorProfile => {
+  // A team member explicitly picked in the editor always wins.
+  const picked = getBlogAuthorById(authorProfileId);
+  if (picked) return picked;
+
+  const jola = profiles.find((profile) => profile.id === DEFAULT_BLOG_AUTHOR_ID);
 
   // Every published post was authored through the shared admin account, but
   // the person who actually wrote them is Jola. Attribute those posts to her

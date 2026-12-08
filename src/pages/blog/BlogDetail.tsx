@@ -452,7 +452,10 @@ export const BlogDetail: React.FC = () => {
 
             {/* Author */}
             {blog.blog_authors && (() => {
-              const author = getBlogAuthorProfile(blog.blog_authors);
+              const author = getBlogAuthorProfile(
+                blog.blog_authors,
+                blog.content_blocks?.authorProfileId
+              );
               return (
                 <div className="py-5 border-y border-gray-100 mb-8 flex items-center gap-4">
                   <img
