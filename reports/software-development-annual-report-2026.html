@@ -307,7 +307,7 @@
 <h3>The year in five sentences</h3>
 <ul>
   <li><b>Design became product.</b> The Figma designs were implemented as the live site — home, About, CocoTech, CocoCycle Hub, contact, authentication and the full shop flow — replacing a patchwork of templates with one coherent brand and one navigation system.</li>
-  <li><b>The marketplace was built, but deliberately not launched.</b> CocoConnect's vendor registration, product listing with image upload, buyer accounts and order lifecycle were implemented in code. It is not ready for customers, so in December its links were removed from every navigation bar and menu on the live site.</li>
+  <li><b>The marketplace was built, but deliberately not launched.</b> CocoConnect is currently undergoing a redesign, with regulatory compliance, user flow and security being verified before it is opened to customers. In December its links were removed from every navigation bar and menu on the live site so no visitor is sent to an unfinished product.</li>
   <li><b>The platform became measurable.</b> A self-hosted analytics system replaced Microsoft Clarity: 8 tables, 3 views, 2 counter functions and a 6-tab dashboard covering funnels, heatmaps, rage clicks, dead clicks and session events — with a consent gate that actually stops tracking.</li>
   <li><b>Security was treated as a deliverable, not an afterthought.</b> A full external-style audit in October found 10 issues including 4 critical; the criticals were closed, an unauthenticated customer-data endpoint was locked behind a signed session, and every PII table had row-level security enforced.</li>
   <li><b>Quality became automated.</b> Continuous integration now runs dependency audit, type-checking, three smoke suites and a production build on every push. 199 TypeScript errors and 49 vulnerabilities were cleared in the process.</li>
@@ -322,7 +322,7 @@
 <table>
   <thead><tr><th class="w25">Project</th><th class="w30">Purpose</th><th>Status at year end</th></tr></thead>
   <tbody>
-    <tr><td>CocoConnect Marketplace</td><td>Multi-vendor marketplace connecting coconut farmers and processors to buyers</td><td><span class="tag amber">Built, not launched</span> Code in place; links removed from site navigation</td></tr>
+    <tr><td>CocoConnect Marketplace</td><td>Multi-vendor marketplace connecting coconut farmers and processors to buyers</td><td><span class="tag amber">Redesign in progress</span> Held for regulation, user-flow and security review; links removed from navigation</td></tr>
     <tr><td>Public website rebuild</td><td>Full re-implementation of the brand designs across 9 public pages</td><td><span class="tag">Live</span> Rebuilt and server-rendered</td></tr>
     <tr><td>Shop &amp; checkout flow</td><td>Direct-to-consumer product purchase: catalogue → product → checkout → confirmation</td><td><span class="tag">Live</span> 5 routes, order capture working</td></tr>
     <tr><td>First-party analytics platform</td><td>Replace third-party session recording with owned data</td><td><span class="tag">Live</span> 8 tables, 6-tab dashboard</td></tr>
@@ -356,7 +356,7 @@
 <table class="compact">
   <thead><tr><th class="w25">Item</th><th>Remaining work</th><th class="w25">Blocker</th></tr></thead>
   <tbody>
-    <tr><td>CocoConnect launch readiness</td><td>Code exists but the product is not built out for customers. Navigation links were removed in December; photography, copy and launch sign-off are still outstanding.</td><td>Assets and launch sign-off</td></tr>
+    <tr><td>CocoConnect redesign and launch gate</td><td>Redesign is under way. Regulatory compliance, user flow and security must all be signed off before launch. Navigation links were removed in December; product photography and copy are also outstanding.</td><td>Compliance, security and design sign-off</td></tr>
     <tr><td>CocoCycle Hub content</td><td>Section structure complete; long-form product content still being written.</td><td>Content, not engineering</td></tr>
     <tr><td>Checkout payment integration</td><td>Orders are captured; no payment gateway is wired into the flow.</td><td>Commercial decision</td></tr>
     <tr><td>Funnel-based conversion fixes</td><td>Analytics now records drop-off; the fixes it implies have not been prioritised yet.</td><td>Capacity</td></tr>
@@ -395,8 +395,9 @@
 <!-- ============ 3 ============ -->
 <h2 id="s3"><span class="num">03</span> Coconoto Digital Platforms</h2>
 
-<h3>3.1 CocoConnect marketplace — built, not launched</h3>
-<p>CocoConnect was the year's largest single build and is intended to be the platform's commercial centre of gravity: vendors and buyers are separate account types with separate dashboards, and the order record is the shared object between them. <b>It is not a launched product.</b> The implementation exists in the codebase, but in December its links were removed from the public navbar, the Services dropdown, the buyer and vendor navigation, both footer menus and the server-rendered crawler navigation, because it is not ready for customers. The route itself is retained for continued work.</p>
+<h3>3.1 CocoConnect marketplace — redesign in progress, not launched</h3>
+<p>CocoConnect was the year's largest single build and is intended to be the platform's commercial centre of gravity: vendors and buyers are separate account types with separate dashboards, and the order record is the shared object between them. <b>It is not a launched product.</b> The marketplace is currently undergoing a redesign, and management is verifying that everything is in order in three areas before opening it to customers: <b>regulatory compliance, user flow, and security</b>. In December its links were removed from the public navbar, the Services dropdown, the buyer and vendor navigation, both footer menus and the server-rendered crawler navigation, so no visitor is directed to an unfinished product. The route itself is retained for continued work.</p>
+<div class="callout"><b>Why this is a deliberate hold, not a delay in delivery.</b> A marketplace handles seller identities, buyer contact details, product listings and order records. Releasing it before the regulatory position, the end-to-end user journey and the security posture are signed off would create obligations the company could not yet meet and would damage trust on the first transaction. Withholding navigation is the cheapest reversible decision; launching early is not.</div>
 <table class="compact">
   <thead><tr><th class="w25">Capability</th><th>What has been built (not yet launched)</th></tr></thead>
   <tbody>
@@ -408,7 +409,7 @@
     <tr><td>Data protection</td><td>Vendor, buyer and order tables revoked from the public anon key; storage bucket policies locked down</td></tr>
   </tbody>
 </table>
-<p><b>Remaining to launch:</b> product photography, final catalogue copy and a readiness sign-off before any navigation link is restored. Until then the marketplace stays deliberately undiscoverable on the live site.</p>
+<p><b>Launch gate:</b> regulatory review completed, user flow validated end to end for both buyers and vendors, security reviewed and signed off, then product photography and final catalogue copy. Navigation links are restored only after those checks pass. Until then the marketplace stays deliberately undiscoverable on the live site.</p>
 
 <h3>3.2 Website development and maintenance</h3>
 <ul>
@@ -765,9 +766,9 @@
       <td>Shared inbox or lightweight ticketing, with categories that map to the defect themes in Section 7.</td>
     </tr>
     <tr>
-      <td>External hand-off dependencies</td>
-      <td>CocoConnect is not launched, so its navigation links were removed in December; identity flows cannot be fully tested locally because keys are domain-locked.</td>
-      <td>Agree asset deadlines with marketing up front; treat assets as a project dependency with an owner.</td>
+      <td>Marketplace redesign and launch gate</td>
+      <td>CocoConnect is in redesign and deliberately withheld from navigation while regulatory compliance, user flow and security are verified. Identity flows additionally cannot be fully tested locally because keys are domain-locked.</td>
+      <td>Give each gate an owner and a dated sign-off; restore navigation only after all three are cleared.</td>
     </tr>
     <tr>
       <td>Open security backlog</td>
@@ -794,7 +795,7 @@
 
 <h4>Commercial delivery (Q1–Q2)</h4>
 <ol class="goals" style="counter-reset:g 5">
-  <li><b>Complete and launch CocoConnect <span class="tag">Revenue</span></b> Finish product photography and copy, obtain a readiness sign-off, then restore navigation links and launch with vendor onboarding support.</li>
+  <li><b>Complete the redesign and launch CocoConnect <span class="tag">Revenue</span></b> Clear the three gates first — regulatory compliance, end-to-end user flow for buyers and vendors, and security sign-off — then finish photography and copy, restore navigation links and launch with vendor onboarding support.</li>
   <li><b>Payment integration in checkout <span class="tag">Revenue</span></b> Close the loop from order capture to settled payment, with reconciliation visible in the operations dashboard.</li>
   <li><b>Conversion work driven by the funnel <span class="tag">Revenue</span></b> Use the analytics now being collected to fix the largest drop-off in the shop journey, and measure the result against the baseline.</li>
   <li><b>Hosting plan uplift <span class="tag blue">Platform</span></b> Remove the function ceiling ahead of the next feature cycle rather than working around it again.</li>
