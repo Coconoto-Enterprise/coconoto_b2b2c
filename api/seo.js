@@ -60,12 +60,13 @@ const matchBlogUrlParam = (blog = {}, param = '') => {
 // deliberately excluded — they are disallowed in public/robots.txt and carry no
 // SEO value.
 //
-// The three business-unit pages are listed under the name of the unit, not the
-// generic noun they used to sit under: /cocotech, /cococycle-hub and
-// /cococonnect. The old /services, /product and /marketplace URLs still resolve
-// (they 301 forward in the SPA), but they are deliberately NOT listed here — a
-// sitemap should advertise one canonical URL per page, and listing a redirect
-// makes Google crawl the same content twice.
+// The business-unit pages are listed under the name of the unit, not the generic
+// noun they used to sit under: /cocotech and /cococycle-hub. /cococonnect is
+// deliberately absent because the marketplace is in redesign and not launched.
+// The old /services, /product and /marketplace URLs still resolve (they 301
+// forward in the SPA), but are deliberately NOT listed here — a sitemap should
+// advertise one canonical URL per page, and listing a redirect makes Google
+// crawl the same content twice.
 //
 // `title` and `description` are what Google shows in results. Edit them here and
 // both the sitemap and the rendered <head> follow.
@@ -98,23 +99,10 @@ const PUBLIC_PAGES = {
     changefreq: 'monthly',
     priority: '0.8',
   },
-  '/cococonnect': {
-    title: 'Coconut Marketplace | Buy and Sell | Coconoto Africa',
-    description:
-      'Buy and sell coconuts, coconut products and processing equipment across Africa on the Coconoto marketplace.',
-    changefreq: 'daily',
-    priority: '0.8',
-  },
-  // Coco-connect shop — the Figma Desktop 41 build. `/shop/product/:slug` is
-  // deliberately absent: its canonical has to be per-product, and the catalogue
-  // is still placeholder data, so those pages should not be advertised yet.
-  '/shop': {
-    title: 'Shop Fresh Farm Produce & Coconut Products | Coco-connect',
-    description:
-      'Browse fresh produce, coconut products and farm inputs on Coco-connect — the Coconoto marketplace that connects you directly to what you need.',
-    changefreq: 'daily',
-    priority: '0.8',
-  },
+  // `/cococonnect` and `/shop` are deliberately NOT listed here. They are the
+  // same old marketplace system, which is in redesign and not launched. The
+  // replacement is being built in the local-only /figma workspace. Keep both
+  // out of the sitemap, the crawlable nav and the public metadata until launch.
   '/blog': {
     title: 'Coconut Industry Insights & News | Coconoto Africa Blog',
     description:
@@ -271,7 +259,6 @@ const SEO_NAV_HTML = `
       <a href="/about">About</a>
       <a href="/cocotech">CocoTech — Processing Equipment</a>
       <a href="/cococycle-hub">CocoCycle Hub — Eco-Friendly Products</a>
-      <a href="/shop">Shop</a>
       <a href="/blog">Blog</a>
       <a href="/contact">Contact</a>
       <a href="/help-center">Help Center</a>

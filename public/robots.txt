@@ -10,4 +10,8 @@ Disallow: /vendor-dashboard
 Disallow: /buyer-login
 Disallow: /vendor-login
 
+# Old marketplace system (/cococonnect + /shop) — redesign in progress, not launched
+Disallow: /cococonnect
+Disallow: /shop
+
 Sitemap: https://www.coconoto.africa/sitemap.xml
