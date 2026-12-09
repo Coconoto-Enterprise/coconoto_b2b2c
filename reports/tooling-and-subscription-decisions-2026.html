@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tooling and Subscription Decisions 2026</title>
+<style>
+  :root{
+    --green:#17AD10;
+    --lime:#8CC63F;
+    --brown:#8b5e47;
+    --darkbrown:#6F4A32;
+    --ink:#2b201a;
+    --muted:#6d5f55;
+    --line:#e6ddd4;
+    --soft:#f7f2ed;
+    --footer:#1f1611;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:#eee7df;color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:8.3pt;line-height:1.25;}
+  .sheet{max-width:210mm;margin:0 auto;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.14);}
+  .page{width:210mm;min-height:297mm;padding:10mm 14mm 8mm;page-break-after:always;break-after:page;position:relative;}
+  .page:last-child{page-break-after:auto;break-after:auto;}
+  header{border-bottom:2px solid var(--line);padding-bottom:6px;margin-bottom:8px;}
+  .kicker{display:inline-block;background:var(--soft);color:var(--brown);font-size:7.2pt;font-weight:bold;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-left:3px solid var(--green);margin-bottom:5px;}
+  h1{font-size:18pt;line-height:1.1;margin:0 0 4px;color:var(--darkbrown);}
+  h1 span{color:var(--green);}
+  .sub{margin:0;color:var(--muted);font-size:8pt;}
+  .meta{display:flex;gap:5px 14px;flex-wrap:wrap;margin-top:6px;font-size:7.4pt;color:var(--muted);}
+  .meta b{color:var(--ink);}
+  h2{font-size:10.5pt;color:var(--darkbrown);margin:9px 0 4px;padding-bottom:3px;border-bottom:1px solid var(--line);page-break-after:avoid;break-after:avoid;}
+  h3{font-size:8.8pt;margin:7px 0 3px;color:var(--brown);page-break-after:avoid;break-after:avoid;}
+  p{margin:0 0 4px;}
+  ul,ol{margin:0 0 5px;padding-left:14px;}
+  li{margin-bottom:1px;}
+  table{width:100%;border-collapse:collapse;margin:3px 0 5px;font-size:7.4pt;}
+  th{background:var(--soft);color:var(--darkbrown);text-align:left;text-transform:uppercase;font-size:6.6pt;letter-spacing:.3px;}
+  th,td{padding:2.5px 5px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tr{page-break-inside:avoid;break-inside:avoid;}
+  .w14{width:14%;}.w18{width:18%;}.w20{width:20%;}.w24{width:24%;}.w28{width:28%;}.w32{width:32%;}
+  .callout{border-left:4px solid var(--green);background:#f3f9f0;padding:5px 8px;margin:5px 0;font-size:7.9pt;line-height:1.3;page-break-inside:avoid;break-inside:avoid;}
+  .note{font-size:6.9pt;color:var(--muted);line-height:1.25;}
+  .lede{font-size:8.5pt;line-height:1.32;}
+  .mini-head{font-size:7pt;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:3px;margin-bottom:7px;display:flex;justify-content:space-between;}
+  footer{position:absolute;left:14mm;right:14mm;bottom:4mm;border-top:1px solid var(--line);padding-top:4px;font-size:6.9pt;color:var(--muted);display:flex;justify-content:space-between;}
+  footer b{color:var(--darkbrown);}
+  @media print{
+    @page{size:A4;margin:0;}
+    body{background:#fff;font-size:8.3pt;}
+    .sheet{box-shadow:none;max-width:none;}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<section class="page">
+  <header>
+    <span class="kicker">Decision report · 9 December 2026</span>
+    <h1>Tooling and <span>Subscription</span> Decisions</h1>
+    <p class="sub">A two-page cost and fit assessment for the Claude assistant plan and for Zoho versus a self-hosted open-source stack on a VPS.</p>
+    <div class="meta">
+      <span><b>Prepared for:</b> Bamigboye Enoch</span>
+      <span><b>Scope:</b> Claude plans, Zoho offers, open-source replacements, VPS sizing</span>
+      <span><b>Basis:</b> local usage snapshots and official provider list prices</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="callout"><b>Bottom line:</b> choose <b>Claude Max at $100 per month</b>. For business software, pay for <b>Zoho Workplace Standard plus Zoho Books</b> for the current small team. A VPS can replace Zoho, but it becomes the better value only with full ERP needs, data-control requirements or roughly 20 or more active users.</div>
+
+    <h2>1. Claude plan fit and cost</h2>
+    <p class="lede">The local usage record contains 54 context snapshots from 7 September to 9 December 2026. In December, the active-day total averaged about 490,000 context tokens, with a peak near 1.18 million on 9 December across 11 sessions. Several sessions used the full 300,000-token context window.</p>
+
+    <table>
+      <thead><tr><th class="w14">Plan</th><th class="w20">Official price</th><th>Usage allowance</th><th class="w28">Fit for this workload</th></tr></thead>
+      <tbody>
+        <tr><td>Free</td><td>$0</td><td>Limited usage every 5 hours and weekly</td><td>Not suitable. Too restrictive for long report and code sessions.</td></tr>
+        <tr><td>Pro</td><td>$17 per month annual, $20 monthly</td><td>1x Pro usage every 5 hours and weekly</td><td>Only if usage falls to occasional short sessions.</td></tr>
+        <tr><td>Max</td><td>$100 per month</td><td>5x Pro every 5 hours and weekly, $100 API credits</td><td>Best fit. Handles multiple long sessions and heavy days.</td></tr>
+        <tr><td>Ultra</td><td>$200 per month</td><td>No 5-hour limit for verified accounts, 10x Pro weekly, $200 API credits</td><td>Only if Max weekly caps are hit often or resets interrupt work.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Recent daily usage evidence</h3>
+    <table>
+      <thead><tr><th class="w14">Date</th><th class="w14">Sessions</th><th class="w20">Context total</th><th>Work pattern</th></tr></thead>
+      <tbody>
+        <tr><td>1 Dec</td><td>2</td><td>169,462</td><td>Light review and short tasks.</td></tr>
+        <tr><td>2 Dec</td><td>5</td><td>501,851</td><td>Report edits and verification.</td></tr>
+        <tr><td>3 Dec</td><td>1</td><td>141,316</td><td>Single focused review.</td></tr>
+        <tr><td>5 Dec</td><td>8</td><td>866,226</td><td>Image, scope and documentation work.</td></tr>
+        <tr><td>6 Dec</td><td>5</td><td>513,751</td><td>Framework audit and fixes.</td></tr>
+        <tr><td>7 Dec</td><td>1</td><td>64,922</td><td>Short follow-up.</td></tr>
+        <tr><td>9 Dec</td><td>11</td><td>about 1,176,000</td><td>Report audit, usage analysis and market research.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Decision rule</h3>
+    <ul>
+      <li><b>Why not Pro:</b> several sessions per day, frequent 300,000-token windows and peak daily context near 1.18 million would turn every limit reset into a workflow cost.</li>
+      <li><b>Why not Ultra yet:</b> the data shows bursts, not persistent weekly exhaustion. Ultra's main extra value is the removed 5-hour limit.</li>
+      <li><b>Measurement caveat:</b> these are context-window snapshots, not Claude billing tokens. Claude limits depend on model, effort, file size and conversation length, not a fixed token count.</li>
+      <li><b>Budget impact:</b> Max costs $1,200 per year. Ultra costs $2,400 per year. API credits on Max and Ultra are separate from the chat plan.</li>
+    </ul>
+
+    <h3>Review trigger</h3>
+    <table>
+      <thead><tr><th class="w32">Signal</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td>Weekly limit reached twice in a rolling month</td><td>Move from Max to Ultra.</td></tr>
+        <tr><td>No 5-hour warning for two full months</td><td>Test Pro for one billing cycle.</td></tr>
+        <tr><td>Daily context falls below 200,000 on most active days</td><td>Pro becomes sufficient.</td></tr>
+        <tr><td>API usage becomes a separate budget line</td><td>Track credits separately from the chat plan.</td></tr>
+      </tbody>
+    </table>
+    <p class="note">The 9 December total is a live snapshot and can still rise before the day closes. Review this decision at the start of each quarter, or sooner if the project mix changes materially.</p>
+
+    <h3>How to read the numbers</h3>
+    <p>These figures are not a forecast of Claude billing. They show how much context was active at snapshot time. Claude charges against usage limits that depend on model, effort, file size and conversation length. The recommendation is therefore based on workflow intensity rather than a claimed token quota.</p>
+  </main>
+
+  <footer>
+    <span><b>Tooling and Subscription Decisions</b> · 2026</span>
+    <span>Page 1 of 2 · Prepared 9 December 2026</span>
+  </footer>
+</section>
+
+<section class="page">
+  <div class="mini-head"><span>Tooling and Subscription Decisions 2026</span><span>Page 2 · Zoho and VPS</span></div>
+
+  <main>
+    <h2>2. Zoho offers checked</h2>
+    <table>
+      <thead><tr><th class="w24">Offer</th><th class="w28">List price</th><th>What it covers</th></tr></thead>
+      <tbody>
+        <tr><td>Zoho One All-Employee</td><td>€37 per employee per month annual</td><td>40+ apps. Every employee on payroll must be licensed. First-year promotions may apply.</td></tr>
+        <tr><td>Zoho One Flexible User</td><td>€90 per user per month annual on the EU page</td><td>Same app set for named users only. USD listings ranged from $67 to $90.</td></tr>
+        <tr><td>Workplace Standard</td><td>$3 per user per month annual</td><td>Mail, 30 GB mailbox, WorkDrive, Writer, Sheet, Show, Cliq and Meeting.</td></tr>
+        <tr><td>Workplace Professional</td><td>$6 per user per month annual</td><td>100 GB mailbox, 1 TB team files, eDiscovery and S/MIME.</td></tr>
+        <tr><td>Mail Lite and Premium</td><td>$1 and $4 per user per month annual</td><td>Mail-only plans with 5 GB and 50 GB mailboxes.</td></tr>
+        <tr><td>Zoho CRM</td><td>$14, $23, $40 and $52 per user monthly annual</td><td>Standard, Professional, Enterprise and Ultimate editions.</td></tr>
+        <tr><td>Zoho Books</td><td>$15, $40, $60, $120 and $240 per organisation monthly</td><td>Standard to Ultimate, with included user seats.</td></tr>
+        <tr><td>Zoho Projects</td><td>$4 and $9 per user monthly annual</td><td>Premium and Enterprise project management.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Zoho One pricing test</h3>
+    <p>All-Employee at €37 per employee per month costs ten employees €4,440 per year from year two, or €3,600 in the first year if the promotional rate applies. Flexible User at €90 costs €10,800 for ten named users. For a small team where only some staff need the full suite, the mixed Workplace and Books route is cheaper. The break-even point is roughly 40 percent of payroll actually using the platform.</p>
+
+    <h2>3. Open-source replacement stack and VPS size</h2>
+    <table>
+      <thead><tr><th class="w24">Zoho function</th><th class="w28">Open-source replacement</th><th>VPS tier needed</th></tr></thead>
+      <tbody>
+        <tr><td>Mail, docs, drive, meetings</td><td>Nextcloud Hub, Collabora, Mail and Jitsi</td><td>2 vCPU, 4 GB, 40 GB for light use. 4 vCPU, 8 GB for shared editing.</td></tr>
+        <tr><td>CRM</td><td>EspoCRM, SuiteCRM or Twenty</td><td>2 vCPU, 4 GB for 10 light users. 4 vCPU, 8 GB for 15 or more.</td></tr>
+        <tr><td>Books, inventory, HR, projects</td><td>ERPNext or Odoo Community</td><td>4 vCPU, 8 GB, 100 GB for small production. Below 4 GB risks OOM kills.</td></tr>
+        <tr><td>Desk and support</td><td>osTicket or Request Tracker</td><td>Fits the 4 vCPU, 8 GB tier with the main stack.</td></tr>
+        <tr><td>Cliq, forms, analytics, Creator</td><td>Mattermost, LimeSurvey, Metabase and n8n</td><td>Adds memory pressure. Use 8 vCPU, 16 GB if all run actively.</td></tr>
+      </tbody>
+    </table>
+
+    <table>
+      <thead><tr><th class="w18">Tier</th><th class="w28">Hetzner plan</th><th class="w24">Estimated monthly cost</th><th>Use case</th></tr></thead>
+      <tbody>
+        <tr><td>Light</td><td>CX23: 2 vCPU, 4 GB, 40 GB</td><td>€5.99 + €0.50 IPv4 + €1.20 backup = €7.69</td><td>Nextcloud plus EspoCRM plus invoicing, up to 5 to 10 light users.</td></tr>
+        <tr><td>Recommended</td><td>CX33: 4 vCPU, 8 GB, 80 GB</td><td>€8.99 + €0.50 IPv4 + €1.80 backup = €11.29</td><td>ERPNext plus Nextcloud plus CRM for 10 to 15 users.</td></tr>
+        <tr><td>Growth</td><td>CX43: 8 vCPU, 16 GB, 160 GB</td><td>€16.49 + €0.50 IPv4 + €3.30 backup = €20.29</td><td>25 to 50 active users or several heavy modules.</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Hetzner cost-optimized plans showed as temporarily unavailable at the time of checking. Prices are list prices, exclude VAT and include 20 TB traffic in EU locations. Backups are 20 percent of server price.</p>
+
+    <h3>What self-hosting adds</h3>
+    <ul>
+      <li><b>Operations:</b> OS patches, package or container upgrades, TLS renewal, database tuning, backup verification and restore drills.</li>
+      <li><b>Email deliverability:</b> SPF, DKIM, DMARC, reverse DNS and IP reputation need monitoring when mail is hosted in house.</li>
+      <li><b>Security:</b> You own firewall rules, least-privilege access, log review and patch windows. SuiteCRM had two CVSS 8.8 vulnerabilities recorded in 2025.</li>
+      <li><b>Storage:</b> Reserve at least twice the current data volume. Move large attachments to object storage before disk becomes the bottleneck.</li>
+    </ul>
+
+    <h3>Migration path if self-hosting is chosen</h3>
+    <ol>
+      <li>Run ERPNext and Nextcloud on CX33 for 30 days with non-critical data.</li>
+      <li>Complete one full backup restore and record the recovery time.</li>
+      <li>Move one workflow, for example quotes to invoices, then compare error rates and staff time.</li>
+      <li>Only migrate mail after SPF, DKIM, DMARC and a tested inbox warm-up are in place.</li>
+    </ol>
+
+    <div class="callout"><b>Pick:</b> for the current small team, pay for <b>Zoho Workplace Standard plus Zoho Books</b> rather than a VPS. Ten Workplace users, three CRM Standard users and Books Standard cost about <b>$1,044 per year</b>. The equivalent self-hosted server is about <b>€135 per year</b>, but two hours of administration per month adds about <b>€838 per year</b>, bringing it to roughly <b>€973 per year</b> before migration work. Do not buy Zoho One All-Employee unless more than about 40 percent of payroll will use it. Choose a <b>CX33 VPS with ERPNext</b> only if full ERP integration, data control or 20 or more active users become real requirements.</div>
+    <p class="note">Sources checked 9 December 2026: Claude official pricing and usage-limit pages; Zoho One and Workplace pricing pages; Hetzner Cloud pricing pages; current open-source project documentation and deployment guidance.</p>
+  </main>
+
+  <footer>
+    <span><b>Tooling and Subscription Decisions</b> · 2026</span>
+    <span>Page 2 of 2 · Prepared 9 December 2026</span>
+  </footer>
+</section>
+
+</div>
+</body>
+</html>
