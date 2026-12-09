@@ -46,7 +46,6 @@ export default function AboutFooter() {
             <ul className="space-y-2 text-white text-sm">
               <li><Link to="/cococycle-hub" onClick={() => window.scrollTo(0, 0)} className="hover:opacity-70">Cocycle Hub</Link></li>
               <li><Link to="/cocotech" onClick={() => window.scrollTo(0, 0)} className="hover:opacity-70">Coco-Tech</Link></li>
-              <li><Link to="/cococonnect" onClick={() => window.scrollTo(0, 0)} className="hover:opacity-70">Coco-Connect</Link></li>
               <li><Link to="/contact" onClick={() => window.scrollTo(0, 0)} className="hover:opacity-70">Coco Eat &amp; Drink</Link></li>
             </ul>
           </div>

@@ -1,18 +1,120 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, Menu, ShoppingCart, Trash2, X } from 'lucide-react';
-import { NAV_ITEMS, under, type NavKey } from '../Nav';
+import {
+  ChevronDown,
+  ChevronRight,
+  FileText,
+  Mail,
+  MapPin,
+  Menu,
+  ShoppingBag,
+  ShoppingCart,
+  Trash2,
+  UserRound,
+  X,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { NAV_ITEMS, under, type NavItem, type NavKey } from '../Nav';
+import { useMarketplaceAuth } from '../../context/MarketplaceAuthContext';
 import ImageSlot from './ImageSlot';
 import { useShopCart } from '../../pages/figma/shop/ShopCartContext';
 import { naira } from '../../pages/figma/shop/shopData';
+import { img } from '../../pages/figma/images';
 import whiteLogo from '../../assets/CoconotoWhitePalmLogo.png';
+
+/**
+ * The shop keeps its own "Marketplace" entry pointing at `/shop`. The shared
+ * public nav no longer carries a marketplace item (CocoConnect is not launched),
+ * so this is the one place that link still exists.
+ */
+const SHOP_LINKS: NavItem[] = [
+  { label: 'Marketplace', to: '/shop', match: ['/shop'] },
+  ...NAV_ITEMS,
+];
+
+/** The small grey circle behind every account-menu icon. */
+function AccountMenuIcon({
+  src,
+  fallback: Icon,
+  danger = false,
+}: {
+  src?: string;
+  fallback: LucideIcon;
+  danger?: boolean;
+}) {
+  return (
+    <span
+      className={`grid h-8 w-8 shrink-0 place-items-center rounded-full ${
+        danger ? 'bg-[#FDECEC]' : 'bg-[#F1F1F1]'
+      }`}
+    >
+      {src ? (
+        <img src={src} alt="" className="h-4 w-4 object-contain" aria-hidden="true" />
+      ) : (
+        <Icon className={`h-4 w-4 ${danger ? 'text-[#E53935]' : 'text-[#4F4F4F]'}`} aria-hidden="true" />
+      )}
+    </span>
+  );
+}
+
+/** One row in the signed-in account dropdown. */
+function AccountMenuItem({
+  icon,
+  label,
+  onSelect,
+  danger = false,
+  highlighted = false,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  onSelect: () => void;
+  danger?: boolean;
+  highlighted?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      onClick={onSelect}
+      className={`group relative flex w-full items-center gap-3 px-3 py-[9px] text-left transition-colors ${
+        highlighted
+          ? 'bg-[#F1F8E9]'
+          : danger
+            ? 'bg-white hover:bg-[#FDECEC]'
+            : 'bg-white hover:bg-[#F7F7F7]'
+      }`}
+    >
+      <span
+        aria-hidden="true"
+        className={`absolute left-0 top-0 h-full w-[3px] bg-[#17AD10] transition-opacity ${
+          highlighted ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+        }`}
+      />
+      {icon}
+      <span
+        className={`flex-1 font-montserrat text-[14px] font-normal leading-[20px] ${
+          danger ? 'text-[#E53935]' : highlighted ? 'text-[#238849]' : 'text-[#1C1C1C]'
+        }`}
+      >
+        {label}
+      </span>
+      <ChevronRight
+        className={`h-4 w-4 shrink-0 ${
+          danger ? 'text-[#E53935]' : highlighted ? 'text-[#238849]' : 'text-[#8A8A8A]'
+        }`}
+        aria-hidden="true"
+      />
+    </button>
+  );
+}
 
 /**
  * The **black** navbar used by the Coco-connect shop (`/shop`).
  *
  * Same links as `Nav` — it imports `NAV_ITEMS` from there rather than
- * keeping its own copy — but on `#0B0B0B` with a cart, a green Buy pill and the
- * round account avatar at the right end, as drawn in Desktop 41 / 49.
+ * keeping its own copy of the shared items — but on `#0B0B0B`. The right-hand cluster follows the
+ * Figma auth states: signed in → mail, cart, SELL and the round avatar;
+ * signed out → Log in and a green Sign Up pill.
  *
  * Kept as its own component instead of a `variant` prop on `Nav`: the dark
  * treatment changes the logo asset, every text colour, the dropdown panel and
@@ -21,14 +123,19 @@ import whiteLogo from '../../assets/CoconotoWhitePalmLogo.png';
 export default function ShopNav({ active }: { active?: NavKey }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const { session, loading } = useMarketplaceAuth();
+  // Avoid flashing the signed-out cluster while the cookie session is loading.
+  const signedIn = Boolean(session) && !loading;
   const { lines, count, subtotal, setQuantity, remove } = useShopCart();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const servicesRef = useRef<HTMLDivElement>(null);
   const cartRef = useRef<HTMLDivElement>(null);
+  const accountRef = useRef<HTMLDivElement>(null);
 
-  const derived = NAV_ITEMS.find((item) => item.match.some((p) => under(pathname, p)))?.label;
+  const derived = SHOP_LINKS.find((item) => item.match.some((p) => under(pathname, p)))?.label;
   const activeKey = active ?? derived;
 
   useEffect(() => {
@@ -39,19 +146,37 @@ export default function ShopNav({ active }: { active?: NavKey }) {
       if (cartRef.current && !cartRef.current.contains(e.target as Node)) {
         setCartOpen(false);
       }
+      if (accountRef.current && !accountRef.current.contains(e.target as Node)) {
+        setAccountOpen(false);
+      }
+    }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setAccountOpen(false);
     }
     document.addEventListener('mousedown', onDocClick);
-    return () => document.removeEventListener('mousedown', onDocClick);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }, []);
 
   useEffect(() => {
     setMobileOpen(false);
     setServicesOpen(false);
     setCartOpen(false);
+    setAccountOpen(false);
   }, [pathname]);
 
+  /** Every account row goes through here so the panel closes before routing. */
+  const goToAccountPage = (to: string, tab?: 'orders' | 'profile') => {
+    setAccountOpen(false);
+    if (tab) navigate(to, { state: { tab } });
+    else navigate(to);
+  };
+
   const linkBase =
-    'flex shrink-0 items-center gap-1 whitespace-nowrap border-b-2 pb-[3px] font-lora text-[15px] leading-none transition-colors xl:text-[16px]';
+    'flex shrink-0 items-center gap-1 whitespace-nowrap border-b-2 pb-[3px] font-montserrat text-[16px] leading-none transition-colors';
   const linkState = (isActive: boolean) =>
     isActive
       ? 'border-[#8CC63F] text-[#8CC63F]'
@@ -67,7 +192,7 @@ export default function ShopNav({ active }: { active?: NavKey }) {
         </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-4 lg:flex xl:gap-[34px]">
-          {NAV_ITEMS.map((item) =>
+          {SHOP_LINKS.map((item) =>
             item.dropdown ? (
               <div key={item.label} ref={servicesRef} className="relative">
                 <button
@@ -89,7 +214,7 @@ export default function ShopNav({ active }: { active?: NavKey }) {
                         key={sub.label}
                         to={sub.to}
                         onClick={() => setServicesOpen(false)}
-                        className="block px-4 py-2.5 font-lora text-[15px] text-white/80 transition-colors hover:bg-white/5 hover:text-[#8CC63F]"
+                        className="block px-4 py-2.5 font-montserrat text-[15px] text-white/80 transition-colors hover:bg-white/5 hover:text-[#8CC63F]"
                       >
                         {sub.label}
                       </Link>
@@ -100,7 +225,7 @@ export default function ShopNav({ active }: { active?: NavKey }) {
             ) : (
               <NavLink
                 key={item.label}
-                to={item.label === 'Marketplace' ? '/shop' : item.to}
+                to={item.to}
                 className={() => `${linkBase} ${linkState(activeKey === item.label)}`}
               >
                 {item.label}
@@ -109,9 +234,19 @@ export default function ShopNav({ active }: { active?: NavKey }) {
           )}
         </nav>
 
-        {/* Cart · Buy · avatar */}
-        <div className="flex shrink-0 items-center gap-3">
-          <div ref={cartRef} className="relative">
+        {/* Right-hand cluster — the two states drawn in the Figma frames. */}
+        {signedIn ? (
+          <div className="flex shrink-0 items-center gap-3">
+            {/* Envelope — the icon that was missing from our signed-in nav. */}
+            <Link
+              to="/buyer-dashboard"
+              aria-label="Messages"
+              className="grid h-9 w-9 place-items-center text-white transition-opacity hover:opacity-80"
+            >
+              <Mail className="h-5 w-5" aria-hidden="true" />
+            </Link>
+
+            <div ref={cartRef} className="relative">
             <button
               type="button"
               onClick={() => setCartOpen((v) => !v)}
@@ -130,7 +265,7 @@ export default function ShopNav({ active }: { active?: NavKey }) {
             {cartOpen && (
               <div className="absolute right-0 top-[calc(100%+10px)] w-[330px] overflow-hidden rounded-xl border border-neutral-200 bg-white text-[#1C1C1C] shadow-2xl">
                 <div className="flex items-center justify-between border-b border-neutral-100 px-4 py-3">
-                  <p className="font-lora text-[15px] font-semibold">Your cart</p>
+                  <p className="font-montserrat text-[15px] font-semibold">Your cart</p>
                   <button
                     type="button"
                     onClick={() => setCartOpen(false)}
@@ -159,7 +294,7 @@ export default function ShopNav({ active }: { active?: NavKey }) {
                             />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="truncate font-lora text-[13px] font-semibold">{product.name}</p>
+                            <p className="truncate font-montserrat text-[13px] font-semibold">{product.name}</p>
                             <p className="mt-0.5 text-[12px] text-neutral-500">{naira(product.price)}</p>
                             <div className="mt-1 flex items-center gap-2">
                               <div className="flex items-center rounded border border-neutral-200">
@@ -205,59 +340,138 @@ export default function ShopNav({ active }: { active?: NavKey }) {
                           setCartOpen(false);
                           navigate('/shop/checkout');
                         }}
-                        className="w-full rounded-[10px] bg-[#1AC212] py-2.5 font-lora text-[14px] font-semibold text-white transition-colors hover:bg-[#17ad10]"
+                        className="w-full rounded-[10px] bg-[#1AC212] py-2.5 font-montserrat text-[14px] font-semibold text-white transition-colors hover:bg-[#17ad10]"
                       >
                         Checkout
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCartOpen(false);
+                          navigate('/shop/cart');
+                        }}
+                        className="mt-2 w-full rounded-[10px] border border-neutral-300 py-2.5 font-montserrat text-[14px] font-semibold text-[#1C1C1C] transition-colors hover:border-[#1AC212] hover:text-[#17AD10]"
+                      >
+                        View cart
                       </button>
                     </div>
                   </>
                 )}
               </div>
             )}
+            </div>
+
+            <Link
+              to="/seller-dashboard"
+              className="hidden rounded-[100px] bg-[#1AC212] px-[22px] py-[10px] font-montserrat text-[18px] font-semibold leading-none text-white transition-colors hover:bg-[#17ad10] sm:block"
+            >
+              SELL
+            </Link>
+
+            {/* Round account avatar. Clicking it opens the Figma account menu;
+                it used to be a bare link straight to the dashboard. */}
+            <div ref={accountRef} className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setAccountOpen((open) => !open)}
+                aria-label="Account menu"
+                aria-haspopup="menu"
+                aria-expanded={accountOpen}
+                className="block h-8 w-8 overflow-hidden rounded-full ring-2 ring-white/25 transition-opacity hover:opacity-85"
+              >
+                {img('shop-nav-avatar') ? (
+                  <img
+                    src={img('shop-nav-avatar')}
+                    alt="Account avatar"
+                    className="h-full w-full rounded-full object-cover"
+                  />
+                ) : (
+                  <span className="grid h-full w-full place-items-center rounded-full bg-[#D9D9D9] font-montserrat text-[12px] font-semibold text-white">
+                    {signedIn && session?.name
+                      ? session.name
+                          .split(' ')
+                          .filter(Boolean)
+                          .slice(0, 2)
+                          .map((p) => p[0]?.toUpperCase())
+                          .join('')
+                      : 'JD'}
+                  </span>
+                )}
+              </button>
+
+              {accountOpen && (
+                <div
+                  role="menu"
+                  aria-label="Account menu"
+                  className="absolute right-0 top-[calc(100%+14px)] z-50 w-[286px] overflow-hidden rounded-[16px] bg-white p-2 shadow-[0_12px_40px_rgba(0,0,0,0.18)] ring-1 ring-black/5"
+                >
+                  <AccountMenuItem
+                    icon={<AccountMenuIcon src={img('account-orders')} fallback={ShoppingBag} />}
+                    label="Orders"
+                    highlighted
+                    onSelect={() => goToAccountPage('/buyer-dashboard', 'orders')}
+                  />
+                  <AccountMenuItem
+                    icon={<AccountMenuIcon src={img('account-listings')} fallback={FileText} />}
+                    label="My Listings"
+                    onSelect={() => goToAccountPage('/seller-dashboard')}
+                  />
+                  <AccountMenuItem
+                    icon={<AccountMenuIcon src={undefined} fallback={MapPin} />}
+                    label="Addresses"
+                    onSelect={() => goToAccountPage('/buyer-dashboard', 'profile')}
+                  />
+                  <AccountMenuItem
+                    icon={<AccountMenuIcon src={undefined} fallback={Mail} />}
+                    label="Inbox"
+                    onSelect={() => goToAccountPage('/buyer-dashboard')}
+                  />
+                  <AccountMenuItem
+                    icon={<AccountMenuIcon src={undefined} fallback={UserRound} />}
+                    label="My Profile"
+                    onSelect={() => goToAccountPage('/buyer-dashboard', 'profile')}
+                  />
+                </div>
+              )}
+            </div>
           </div>
+        ) : (
+          <div className="hidden shrink-0 items-center gap-4 sm:flex">
+            <Link
+              to="/buyer-login"
+              className="whitespace-nowrap font-montserrat text-[15px] text-white/85 transition-colors hover:text-white"
+            >
+              Log in
+            </Link>
+            <Link
+              to="/buyer-signup"
+              className="whitespace-nowrap rounded-[8px] bg-[#1AC212] px-[18px] py-[11px] font-montserrat text-[16px] font-semibold leading-none text-white transition-colors hover:bg-[#17ad10]"
+            >
+              Sign Up
+            </Link>
+          </div>
+        )}
 
-          <Link
-            to="/shop/checkout"
-            className="hidden rounded-[8px] bg-[#1AC212] px-[16px] py-[8px] font-lora text-[14px] font-semibold leading-none text-white transition-colors hover:bg-[#17ad10] sm:block"
-          >
-            Buy
-          </Link>
-
-          {/* Round account avatar — the "image logo" at the right end. */}
-          <Link
-            to="/buyer-login"
-            aria-label="Account"
-            className="h-8 w-8 shrink-0 overflow-hidden rounded-full ring-2 ring-white/25"
-          >
-            <ImageSlot
-              slot="shop-nav-avatar"
-              label="Account avatar"
-              hint="64 × 64"
-              className="h-full w-full rounded-full"
-            />
-          </Link>
-
-          <button
-            type="button"
-            className="p-1.5 lg:hidden"
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-expanded={mobileOpen}
-            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-          >
-            {mobileOpen ? <X className="h-6 w-6 text-[#8CC63F]" /> : <Menu className="h-6 w-6 text-[#8CC63F]" />}
-          </button>
-        </div>
+        <button
+          type="button"
+          className="p-1.5 lg:hidden"
+          onClick={() => setMobileOpen((v) => !v)}
+          aria-expanded={mobileOpen}
+          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+        >
+          {mobileOpen ? <X className="h-6 w-6 text-[#8CC63F]" /> : <Menu className="h-6 w-6 text-[#8CC63F]" />}
+        </button>
       </div>
 
       {mobileOpen && (
         <div className="border-t border-white/10 bg-[#0B0B0B] px-6 pb-6 lg:hidden">
-          {NAV_ITEMS.map((item) => (
+          {SHOP_LINKS.map((item) => (
             <div key={item.label}>
               <NavLink
-                to={item.label === 'Marketplace' ? '/shop' : item.to}
+                to={item.to}
                 onClick={() => setMobileOpen(false)}
                 className={() =>
-                  `block py-3 font-lora text-[16px] ${
+                  `block py-3 font-montserrat text-[16px] ${
                     activeKey === item.label ? 'text-[#8CC63F]' : 'text-white'
                   } ${item.dropdown ? '' : 'border-b border-white/10'}`
                 }
@@ -271,7 +485,7 @@ export default function ShopNav({ active }: { active?: NavKey }) {
                       <Link
                         to={sub.to}
                         onClick={() => setMobileOpen(false)}
-                        className="block py-2 pl-5 font-lora text-[15px] text-white/60 transition-colors hover:text-[#8CC63F]"
+                        className="block py-2 pl-5 font-montserrat text-[15px] text-white/60 transition-colors hover:text-[#8CC63F]"
                       >
                         {sub.label}
                       </Link>
@@ -281,6 +495,44 @@ export default function ShopNav({ active }: { active?: NavKey }) {
               )}
             </div>
           ))}
+
+          <div className="mt-3 flex items-center gap-3 border-t border-white/10 pt-5">
+            {signedIn ? (
+              <>
+                <Link
+                  to="/buyer-dashboard"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex-1 rounded-[8px] border border-white/25 px-4 py-2.5 text-center font-montserrat text-[14px] text-white"
+                >
+                  My account
+                </Link>
+                <Link
+                  to="/seller-dashboard"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex-1 rounded-[8px] bg-[#1AC212] px-4 py-2.5 text-center font-montserrat text-[14px] font-semibold text-white"
+                >
+                  SELL
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/buyer-login"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex-1 rounded-[8px] border border-white/25 px-4 py-2.5 text-center font-montserrat text-[14px] text-white"
+                >
+                  Log in
+                </Link>
+                <Link
+                  to="/buyer-signup"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex-1 rounded-[8px] bg-[#1AC212] px-4 py-2.5 text-center font-montserrat text-[14px] font-semibold text-white"
+                >
+                  Sign Up
+                </Link>
+              </>
+            )}
+          </div>
         </div>
       )}
     </header>

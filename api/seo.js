@@ -271,7 +271,6 @@ const SEO_NAV_HTML = `
       <a href="/about">About</a>
       <a href="/cocotech">CocoTech — Processing Equipment</a>
       <a href="/cococycle-hub">CocoCycle Hub — Eco-Friendly Products</a>
-      <a href="/cococonnect">CocoConnect — Marketplace</a>
       <a href="/shop">Shop</a>
       <a href="/blog">Blog</a>
       <a href="/contact">Contact</a>

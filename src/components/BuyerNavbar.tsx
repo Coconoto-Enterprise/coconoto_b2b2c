@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  X, Menu, Store, Package, User, LogOut, ChevronDown,
+  X, Menu, Package, User, LogOut, ChevronDown,
   LayoutDashboard
 } from 'lucide-react';
 import Logo from '../assets/Logo_1.png';
@@ -52,11 +52,6 @@ export default function BuyerNavbar() {
     navigate('/buyer-login');
   };
 
-  const linkClass = (to: string) =>
-    location.pathname === to
-      ? 'text-emerald-700 font-semibold'
-      : 'text-gray-700 hover:text-emerald-700 font-medium';
-
   return (
     <nav className="sticky top-0 z-50 border-b border-gray-200/70 bg-white/85 backdrop-blur-xl shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -81,14 +76,6 @@ export default function BuyerNavbar() {
 
           {/* Desktop Navigation */}
           <div className="hidden lg:flex items-center gap-2">
-            <Link
-              to="/cococonnect"
-              className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${linkClass('/cococonnect')}`}
-            >
-              <Store className="h-4 w-4" />
-              Marketplace
-            </Link>
-
             {/* User dropdown */}
             <div className="relative ml-2" ref={userMenuRef}>
               <button
@@ -181,13 +168,6 @@ export default function BuyerNavbar() {
           </div>
 
           <nav className="mt-3 space-y-1">
-            <MobileLink
-              to="/cococonnect"
-              icon={Store}
-              label="Marketplace"
-              active={location.pathname === '/cococonnect'}
-              onClick={() => setIsMobileMenuOpen(false)}
-            />
             <MobileLink
               to="/buyer-dashboard"
               icon={Package}

@@ -10,9 +10,14 @@ const WaitlistModal = lazy(() =>
   import('./WaitlistModal').then((m) => ({ default: m.WaitlistModal })),
 );
 
+/**
+ * `Marketplace` is retained for the shop's own navbar (`ShopNav`), which still
+ * passes it as its active state. It is deliberately not in `NAV_ITEMS`: the
+ * CocoConnect marketplace is not launched, so the public nav must not link to it.
+ */
 export type NavKey = 'Home' | 'Services' | 'Marketplace' | 'Blog' | 'About Us' | 'Contact us';
 
-interface NavItem {
+export interface NavItem {
   label: NavKey;
   to: string;
   /**
@@ -33,6 +38,10 @@ interface NavItem {
  * Exported so the black shop navbar (`ShopNav`) renders the *same* links. Two
  * hand-maintained copies of this list is how "About Us" ends up pointing at a
  * dead route on one page and not the other.
+ *
+ * CocoConnect is not launched yet, so neither the "Coco-Connect" sub-item nor
+ * the "Marketplace" top-level entry belong here. `ShopNav` adds its own shop
+ * entry locally; this list is the public site nav only.
  */
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Home', to: '/', match: ['/'] },
@@ -43,11 +52,9 @@ export const NAV_ITEMS: NavItem[] = [
     dropdown: [
       { label: 'Coco-Tech', to: '/cocotech' },
       { label: 'CocoCycle Hub', to: '/cococycle-hub' },
-      { label: 'Coco-Connect', to: '/cococonnect' },
       { label: 'Coco Drink & Eat', to: '/cococycle-hub#drink-eat', scrollTo: 'drink-eat' },
     ],
   },
-  { label: 'Marketplace', to: '/cococonnect', match: ['/cococonnect'] },
   { label: 'Blog', to: '/blog', match: ['/blog'] },
   { label: 'About Us', to: '/about', match: ['/about'] },
   { label: 'Contact us', to: '/contact', match: ['/contact', '/help-center'] },
@@ -284,8 +291,8 @@ export default function Nav({
 
                 {/* The desktop nav hides these behind a hover dropdown, which a
                     phone cannot open — without them there is no way to reach
-                    Coco-Tech, CocoCycle Hub, Coco-Connect or Coco Drink & Eat on
-                    mobile at all. */}
+                    Coco-Tech, CocoCycle Hub or Coco Drink & Eat on mobile at
+                    all. */}
                 {item.dropdown && (
                   <ul className="border-b border-neutral-100 pb-2">
                     {item.dropdown.map((sub) => (

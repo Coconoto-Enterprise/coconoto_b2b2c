@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { X, Menu, LogOut, Store } from 'lucide-react';
+import { X, Menu, LogOut } from 'lucide-react';
 import Logo from '../assets/Logo_1.png';
 
 interface VendorNavbarProps {
@@ -45,14 +45,6 @@ export default function VendorNavbar({ vendorBusinessName, onLogout }: VendorNav
             <Link to="/" onClick={() => window.scrollTo(0, 0)} className="text-gray-600 hover:text-green-700">
               Home
             </Link>
-            <Link 
-              to="/cococonnect" 
-              onClick={() => window.scrollTo(0, 0)} 
-              className="flex items-center text-gray-600 hover:text-green-700"
-            >
-              <Store className="h-5 w-5 mr-1" />
-              Marketplace
-            </Link>
             <Link to="/cocotech" onClick={() => window.scrollTo(0, 0)} className="text-gray-600 hover:text-green-700">
               Coco-Tech
             </Link>
@@ -92,14 +84,6 @@ export default function VendorNavbar({ vendorBusinessName, onLogout }: VendorNav
             onClick={() => { window.scrollTo(0, 0); setIsMobileMenuOpen(false); }}
           >
             Home
-          </Link>
-          <Link 
-            to="/cococonnect" 
-            className="flex items-center py-2 text-gray-600 hover:text-green-700"
-            onClick={() => { window.scrollTo(0, 0); setIsMobileMenuOpen(false); }}
-          >
-            <Store className="h-5 w-5 mr-1" />
-            Marketplace
           </Link>
           <Link 
             to="/cocotech" 
