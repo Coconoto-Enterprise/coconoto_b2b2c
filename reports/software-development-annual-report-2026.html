@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coconoto Limited — Software Development &amp; Technology Annual Report 2026</title>
+<style>
+  :root{
+    --green:#17AD10;
+    --lime:#8CC63F;
+    --brown:#8b5e47;
+    --band:#6F4A32;
+    --ink:#2b211a;
+    --muted:#6b5d52;
+    --line:#e7ded5;
+    --paper:#fbf8f4;
+    --footer:#1f1611;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:#eee8e1;
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.58;
+    -webkit-font-smoothing:antialiased;
+  }
+  .sheet{
+    max-width:1000px;
+    margin:32px auto 64px;
+    background:#fff;
+    box-shadow:0 8px 40px rgba(31,22,17,.13);
+  }
+
+  /* ---------- cover ---------- */
+  header{
+    background:linear-gradient(135deg,var(--footer) 0%,#3a2719 100%);
+    color:#fff;
+    padding:56px 56px 48px;
+    position:relative;
+    overflow:hidden;
+  }
+  header::after{
+    content:"";position:absolute;right:-70px;top:-70px;width:300px;height:300px;
+    border-radius:50%;background:radial-gradient(circle,rgba(140,198,63,.26),transparent 70%);
+  }
+  header::before{
+    content:"";position:absolute;left:-40px;bottom:-110px;width:220px;height:220px;
+    border-radius:50%;background:radial-gradient(circle,rgba(23,173,16,.16),transparent 70%);
+  }
+  .kicker{
+    display:inline-block;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--lime);font-weight:700;margin-bottom:16px;
+  }
+  header h1{
+    font-size:40px;line-height:1.13;margin:0 0 14px;font-weight:800;letter-spacing:-.025em;
+    max-width:720px;
+  }
+  header h1 span{color:var(--lime);}
+  header p.sub{margin:0;color:#d9c9bb;font-size:15.5px;max-width:640px;}
+  .meta{
+    margin-top:28px;display:flex;flex-wrap:wrap;gap:10px 30px;font-size:12.5px;color:#c9b7a8;
+    position:relative;z-index:1;
+  }
+  .meta b{color:#fff;font-weight:600;}
+  .band{
+    background:var(--band);color:#fff;padding:14px 56px;font-size:12.5px;letter-spacing:.02em;
+  }
+  .band b{color:#f0e6db;}
+
+  /* ---------- body ---------- */
+  main{padding:46px 56px 56px;}
+  h2{
+    font-size:12.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--brown);
+    font-weight:800;margin:48px 0 18px;padding-bottom:10px;border-bottom:2px solid var(--line);
+    display:flex;align-items:center;gap:12px;
+  }
+  h2 .num{
+    font-size:11px;color:#fff;background:var(--brown);border-radius:4px;
+    padding:3px 7px 2px;letter-spacing:.06em;font-weight:800;line-height:1;
+    flex:0 0 auto;
+  }
+  h2:first-of-type{margin-top:0;}
+  h3{font-size:16.5px;margin:22px 0 6px;color:var(--ink);letter-spacing:-.01em;}
+  h3:first-child{margin-top:0;}
+  h4{font-size:13px;margin:16px 0 4px;color:var(--brown);letter-spacing:.03em;text-transform:uppercase;font-weight:800;}
+  p{margin:0 0 12px;}
+  .lead{font-size:15.5px;color:var(--muted);margin-bottom:16px;max-width:78ch;}
+  ul,ol{margin:0 0 14px;padding-left:20px;}
+  li{margin-bottom:6px;font-size:14px;}
+  code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
+    background:#f4efe9;padding:1px 5px;border-radius:4px;color:#5a4132;
+  }
+
+  /* ---------- stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:18px 0 10px;}
+  .stat{
+    background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--green);
+    border-radius:8px;padding:16px 15px;
+  }
+  .stat .n{font-size:28px;font-weight:800;color:var(--brown);line-height:1.08;letter-spacing:-.025em;}
+  .stat .n small{font-size:14px;font-weight:700;color:var(--muted);letter-spacing:0;}
+  .stat .l{font-size:11.5px;color:var(--muted);margin-top:7px;line-height:1.42;}
+  .stat.alt{border-top-color:var(--lime);}
+  .stat.dark{border-top-color:var(--band);}
+
+  /* ---------- chart ---------- */
+  .chart{
+    background:var(--paper);border:1px solid var(--line);border-radius:8px;
+    padding:20px 22px 14px;margin:18px 0 8px;
+  }
+  .chart .cap{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--brown);font-weight:800;margin-bottom:16px;}
+  .bars{
+    display:flex;align-items:flex-end;gap:6px;height:132px;
+    border-bottom:1px solid #ddd2c6;padding-bottom:0;
+  }
+  .bar-wrap{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;}
+  .bar{
+    width:100%;background:linear-gradient(180deg,var(--lime),var(--green));
+    border-radius:3px 3px 0 0;min-height:3px;position:relative;
+  }
+  .bar.peak{background:linear-gradient(180deg,#a9d96a,#4f9c1f);}
+  .bar .v{
+    position:absolute;top:-17px;left:0;right:0;text-align:center;
+    font-size:10.5px;font-weight:800;color:var(--brown);
+  }
+  .xlabels{display:flex;gap:6px;margin-top:7px;}
+  .xlabels span{flex:1;text-align:center;font-size:10px;color:var(--muted);letter-spacing:.02em;}
+  .chart .note{font-size:11.5px;color:var(--muted);margin-top:12px;border-top:1px solid var(--line);padding-top:10px;}
+
+  /* ---------- callouts ---------- */
+  .callout{
+    background:#f3f8ee;border-left:4px solid var(--green);padding:15px 19px;
+    border-radius:0 8px 8px 0;margin:18px 0;font-size:13.5px;
+  }
+  .callout.warn{background:#fdf6ef;border-left-color:#c8782c;}
+  .callout.dark{background:#f6f2ee;border-left-color:var(--band);}
+  .callout b{color:var(--brown);}
+  .callout p:last-child{margin-bottom:0;}
+
+  /* ---------- tables ---------- */
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 10px;}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{
+    background:var(--paper);color:var(--brown);font-size:10.5px;letter-spacing:.08em;
+    text-transform:uppercase;font-weight:800;
+  }
+  td:first-child{font-weight:600;}
+  tr:last-child td{border-bottom:none;}
+  table.compact td,table.compact th{padding:8px 11px;font-size:12.5px;}
+  td.w25{width:25%;}
+  td.w30{width:30%;}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;}
+
+  /* ---------- tags ---------- */
+  .tag{
+    display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;
+    padding:2px 8px;border-radius:20px;background:#eef7ea;color:#2c7a22;white-space:nowrap;
+  }
+  .tag.amber{background:#fdf1e2;color:#a55b12;}
+  .tag.red{background:#fbeaea;color:#a32a2a;}
+  .tag.grey{background:#f0ebe5;color:#7a6a5c;}
+  .tag.blue{background:#eaf1f8;color:#2b5d8a;}
+
+  /* ---------- cards ---------- */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px;}
+  .item{padding-left:16px;border-left:3px solid var(--lime);margin-bottom:16px;}
+  .item.g{border-left-color:var(--green);}
+  .item.d{border-left-color:var(--band);}
+  .item h3{margin-top:0;margin-bottom:4px;font-size:15px;}
+  .item p{font-size:13px;color:var(--muted);margin:3px 0 0;}
+
+  /* ---------- status lists ---------- */
+  .delivered{list-style:none;padding:0;margin:0 0 14px;}
+  .delivered li{
+    display:flex;gap:10px;align-items:flex-start;font-size:13.5px;
+    padding:9px 0;border-bottom:1px dashed var(--line);
+  }
+  .delivered li:last-child{border-bottom:none;}
+  .delivered li::before{
+    content:"✓";flex:0 0 18px;height:18px;border-radius:50%;background:var(--green);
+    color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;
+    justify-content:center;margin-top:2px;
+  }
+  .delivered li.pending::before{content:"→";background:var(--brown);}
+  .delivered .who{color:var(--muted);font-size:12px;}
+
+  /* ---------- roadmap ---------- */
+  ol.goals{counter-reset:g;list-style:none;padding:0;margin:0;}
+  ol.goals li{
+    counter-increment:g;position:relative;padding:14px 18px 14px 58px;margin-bottom:10px;
+    background:var(--paper);border:1px solid var(--line);border-radius:8px;font-size:13.5px;
+  }
+  ol.goals li::before{
+    content:counter(g);position:absolute;left:16px;top:13px;width:26px;height:26px;
+    background:var(--green);color:#fff;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-weight:800;font-size:12.5px;
+  }
+  ol.goals li b{color:var(--brown);display:block;margin-bottom:2px;}
+  ol.goals li .tag{margin-left:6px;}
+
+  /* ---------- toc ---------- */
+  .toc{
+    background:var(--paper);border:1px solid var(--line);border-radius:10px;
+    padding:22px 26px;margin-bottom:8px;
+  }
+  .toc .cap{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--brown);font-weight:800;margin-bottom:12px;}
+  .toc ol{columns:2;column-gap:36px;margin:0;padding-left:18px;font-size:13px;}
+  .toc li{margin-bottom:5px;}
+  .toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent;}
+  .toc a:hover{border-bottom-color:var(--lime);}
+
+  /* ---------- signature ---------- */
+  .sign{
+    margin-top:36px;border-top:2px solid var(--line);padding-top:20px;
+    display:grid;grid-template-columns:1fr 1fr;gap:30px;font-size:12.5px;color:var(--muted);
+  }
+  .sign .line{border-bottom:1px solid #c9bdb2;height:38px;margin-bottom:6px;}
+  .sign b{color:var(--ink);display:block;font-size:13px;}
+
+  footer{
+    background:var(--footer);color:#cfbfb2;padding:24px 56px;font-size:11.5px;
+    display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  }
+  footer b{color:#fff;}
+
+  /* ---------- print ---------- */
+  @media print{
+    @page{size:A4;margin:14mm 0;}
+    body{background:#fff;font-size:10.5pt;}
+    .sheet{box-shadow:none;margin:0;max-width:none;}
+    header{padding:38px 20mm 34px;}
+    main{padding:26px 20mm 20mm;}
+    .band,footer{padding-left:20mm;padding-right:20mm;}
+    h2{page-break-after:avoid;break-after:avoid;}
+    h3,h4{page-break-after:avoid;break-after:avoid;}
+    .stat,.item,ol.goals li,tr,.callout,.chart{page-break-inside:avoid;break-inside:avoid;}
+    table{page-break-inside:auto;}
+    tr{page-break-inside:avoid;}
+    thead{display:table-header-group;}
+    .toc{page-break-after:always;}
+  }
+  @media(max-width:780px){
+    .stats{grid-template-columns:repeat(2,1fr);}
+    .grid2{grid-template-columns:1fr;}
+    .sign{grid-template-columns:1fr;}
+    .toc ol{columns:1;}
+    header,main,footer,.band{padding-left:22px;padding-right:22px;}
+    header h1{font-size:29px;}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <span class="kicker">Annual Report · Financial Year 2026</span>
+  <h1>Software Development<br>&amp; <span>Technology</span></h1>
+  <p class="sub">A complete account of the software, platforms, infrastructure and support delivered for Coconoto Limited during 2026 — what was built, what it cost in effort, what broke, what was fixed, and what comes next.</p>
+  <div class="meta">
+    <span><b>Reporting period:</b> 1 January – 8 December 2026</span>
+    <span><b>Prepared by:</b> Bamigboye Enoch · H.O.V</span>
+    <span><b>Department:</b> Software Development &amp; Technology</span>
+    <span><b>Basis:</b> repository history, work logs, live verification</span>
+  </div>
+</header>
+
+<div class="band">Scope: <b>coconoto.africa</b> public website · CocoConnect marketplace · shop &amp; checkout · customer and vendor portals · internal operations dashboards · identity, email, analytics and cloud infrastructure</div>
+
+<main>
+
+<div class="toc">
+  <div class="cap">Contents</div>
+  <ol>
+    <li><a href="#s1">Executive Summary</a></li>
+    <li><a href="#s2">Software Projects &amp; Development</a></li>
+    <li><a href="#s3">Coconoto Digital Platforms</a></li>
+    <li><a href="#s4">Technical Performance</a></li>
+    <li><a href="#s5">Product Development &amp; User Experience</a></li>
+    <li><a href="#s6">Technology Infrastructure</a></li>
+    <li><a href="#s7">Technical Support</a></li>
+    <li><a href="#s8">Project Management &amp; Collaboration</a></li>
+    <li><a href="#s9">Challenges &amp; Recommendations</a></li>
+    <li><a href="#s10">2027 Software Development Roadmap</a></li>
+  </ol>
+</div>
+
+<!-- ============ 1 ============ -->
+<h2 id="s1"><span class="num">01</span> Executive Summary</h2>
+
+<p class="lead">2026 was the year the department stopped maintaining a website and started operating a platform. The public site, the marketplace, the shop, three internal dashboards, the identity layer, the email system and a first-party analytics stack were all rebuilt or brought into production, and the whole estate was put under automated verification.</p>
+
+<div class="stats">
+  <div class="stat"><div class="n">383</div><div class="l">commits delivered in 2026 across the production codebase</div></div>
+  <div class="stat alt"><div class="n">+104,743</div><div class="l">lines added (−56,303 removed), net +48,440</div></div>
+  <div class="stat dark"><div class="n">645</div><div class="l">distinct files changed — effectively the whole codebase</div></div>
+  <div class="stat"><div class="n">11<small>/12</small></div><div class="l">serverless functions deployed against the platform ceiling</div></div>
+</div>
+<div class="stats">
+  <div class="stat alt"><div class="n">−80%</div><div class="l">entry bundle: 546 kB → 110.9 kB raw (162 → 34.5 kB gzip)</div></div>
+  <div class="stat"><div class="n">−84%</div><div class="l">image payload: 49.0 MB → 7.8 MB across 90 WebP assets</div></div>
+  <div class="stat dark"><div class="n">49 → 0</div><div class="l">dependency vulnerabilities outstanding at year end</div></div>
+  <div class="stat alt"><div class="n">48</div><div class="l">production routes live, all code-split and SEO-rendered</div></div>
+</div>
+
+<h3>The year in five sentences</h3>
+<ul>
+  <li><b>Design became product.</b> The Figma designs were implemented as the live site — home, About, CocoTech, CocoCycle Hub, contact, authentication and the full shop flow — replacing a patchwork of templates with one coherent brand and one navigation system.</li>
+  <li><b>The marketplace was built, but deliberately not launched.</b> CocoConnect's vendor registration, product listing with image upload, buyer accounts and order lifecycle were implemented in code. It is not ready for customers, so in December its links were removed from every navigation bar and menu on the live site.</li>
+  <li><b>The platform became measurable.</b> A self-hosted analytics system replaced Microsoft Clarity: 8 tables, 3 views, 2 counter functions and a 6-tab dashboard covering funnels, heatmaps, rage clicks, dead clicks and session events — with a consent gate that actually stops tracking.</li>
+  <li><b>Security was treated as a deliverable, not an afterthought.</b> A full external-style audit in October found 10 issues including 4 critical; the criticals were closed, an unauthenticated customer-data endpoint was locked behind a signed session, and every PII table had row-level security enforced.</li>
+  <li><b>Quality became automated.</b> Continuous integration now runs dependency audit, type-checking, three smoke suites and a production build on every push. 199 TypeScript errors and 49 vulnerabilities were cleared in the process.</li>
+</ul>
+
+<div class="callout"><b>Headline judgement.</b> Delivery volume was high but uneven — June alone carried 128 of the year's 383 commits (33%). That concentration is a symptom of a single-person function absorbing every request, and it is the structural risk this report recommends addressing first in 2027.</div>
+
+<!-- ============ 2 ============ -->
+<h2 id="s2"><span class="num">02</span> Software Projects &amp; Development</h2>
+
+<h3>2.1 Projects developed during the year</h3>
+<table>
+  <thead><tr><th class="w25">Project</th><th class="w30">Purpose</th><th>Status at year end</th></tr></thead>
+  <tbody>
+    <tr><td>CocoConnect Marketplace</td><td>Multi-vendor marketplace connecting coconut farmers and processors to buyers</td><td><span class="tag amber">Built, not launched</span> Code in place; links removed from site navigation</td></tr>
+    <tr><td>Public website rebuild</td><td>Full re-implementation of the brand designs across 9 public pages</td><td><span class="tag">Live</span> Rebuilt and server-rendered</td></tr>
+    <tr><td>Shop &amp; checkout flow</td><td>Direct-to-consumer product purchase: catalogue → product → checkout → confirmation</td><td><span class="tag">Live</span> 5 routes, order capture working</td></tr>
+    <tr><td>First-party analytics platform</td><td>Replace third-party session recording with owned data</td><td><span class="tag">Live</span> 8 tables, 6-tab dashboard</td></tr>
+    <tr><td>Vintage Dashboard (operations)</td><td>Internal console for customers, orders, vendors, accounts and data export</td><td><span class="tag">Live</span> + export engine + Accounts tab</td></tr>
+    <tr><td>Tweetit (email operations)</td><td>Internal bulk/custom email composer with sender management</td><td><span class="tag">Live</span> Multi-sender, sent folder, branded templates</td></tr>
+    <tr><td>Identity &amp; access layer</td><td>Clerk authentication with Google SSO bridging to the legacy marketplace cookie</td><td><span class="tag">Live</span> Signup, login, reset, logout</td></tr>
+    <tr><td>Blog &amp; content system</td><td>Public blog with editor, guest interactions, sharing and SEO metadata</td><td><span class="tag">Live</span> Editor.js + WYSIWYG dual editor</td></tr>
+    <tr><td>SEO rendering service</td><td>Server-render page bodies so crawlers see real content</td><td><span class="tag">Live</span> 9 pages + blog + legal</td></tr>
+    <tr><td>Legal &amp; compliance pages</td><td>Privacy, Terms, Cookie policy as a single source of truth</td><td><span class="tag">Live</span> Server-rendered, consent integrated</td></tr>
+    <tr><td>CocoCycle Hub product surface</td><td>Product education section including DrinkEat</td><td><span class="tag amber">In development</span> Awaiting product photography</td></tr>
+    <tr><td>Design workspace (<code>/figma</code>)</td><td>Local-only frame index used for design review</td><td><span class="tag grey">Local only</span> Deliberately excluded from build</td></tr>
+  </tbody>
+</table>
+
+<h3>2.2 Projects completed</h3>
+<p>Completed means shipped to production, verified on the live domain, and covered by an automated check where one was practical.</p>
+<ul class="delivered">
+  <li><div><b>Public website rebuild</b> — 9 pages implemented from design, six inconsistent navigation bars consolidated into one, brand green unified site-wide. <span class="who">Verified on live domain, all routes 200.</span></div></li>
+  <li><div><b>SEO server-rendering</b> — crawlers were indexing empty page shells; body HTML is now injected server-side with a crawlable 11-link nav, real 308 redirects and correct <code>index, follow</code> headers. <span class="who">22 pages indexed, up from 17; 26 URLs in sitemap.</span></div></li>
+  <li><div><b>Performance programme</b> — immutable caching on hashed assets, vendor chunk splitting, 44 lazy-loaded route components, image re-encoding. <span class="who">−80% entry bundle, −84% image payload.</span></div></li>
+  <li><div><b>First-party analytics</b> — Clarity removed, owned stack deployed with consent gate and export. <span class="who">8 tables, 3 views, 2 RPC counters, 6 dashboard tabs.</span></div></li>
+  <li><div><b>Vintage Dashboard export engine</b> — XLSX, CSV, JSON and PDF export built by hand with no third-party library, plus the 8 analytics datasets folded into the same modal. <span class="who">10/10 verification checks pass.</span></div></li>
+  <li><div><b>Identity layer</b> — Clerk with Google SSO, 5 DNS records, headless password reset, session bridge to the marketplace cookie. <span class="who">All flows exercised on the deployed domain.</span></div></li>
+  <li><div><b>Legal &amp; consent</b> — Privacy Policy expanded from 32 characters of placeholder to 11,279 characters; Terms from a 4-section stub to 19 real sections; cookie policy and opt-out control added.</div></li>
+  <li><div><b>Security remediation</b> — 10 audit findings triaged, 4 criticals closed, admin session signed and httpOnly, PII tables locked. <span class="who">Anonymous <code>/api/data</code> now returns 401.</span></div></li>
+  <li><div><b>Error handling</b> — branded 404 and 500 pages with catch-all routing replacing blank screens.</div></li>
+  <li><div><b>Continuous integration</b> — GitHub Actions pipeline on every push and pull request. <span class="who">Audit, typecheck, 3 suites, build.</span></div></li>
+</ul>
+
+<h3>2.3 Projects still in development</h3>
+<table class="compact">
+  <thead><tr><th class="w25">Item</th><th>Remaining work</th><th class="w25">Blocker</th></tr></thead>
+  <tbody>
+    <tr><td>CocoConnect launch readiness</td><td>Code exists but the product is not built out for customers. Navigation links were removed in December; photography, copy and launch sign-off are still outstanding.</td><td>Assets and launch sign-off</td></tr>
+    <tr><td>CocoCycle Hub content</td><td>Section structure complete; long-form product content still being written.</td><td>Content, not engineering</td></tr>
+    <tr><td>Checkout payment integration</td><td>Orders are captured; no payment gateway is wired into the flow.</td><td>Commercial decision</td></tr>
+    <tr><td>Funnel-based conversion fixes</td><td>Analytics now records drop-off; the fixes it implies have not been prioritised yet.</td><td>Capacity</td></tr>
+    <tr><td>Security hardening backlog</td><td>Rate limiting on admin/staff login and CSP / security headers remain open from the audit.</td><td>Capacity</td></tr>
+  </tbody>
+</table>
+
+<h3>2.4 New features and functionalities introduced</h3>
+<div class="grid2">
+  <div class="item g">
+    <h3>Marketplace &amp; commerce</h3>
+    <p>Vendor self-registration, product create/edit/delete with image upload, stock and price control, listing activation, buyer accounts, order placement, and a six-state order lifecycle (pending → confirmed → processing → shipped → delivered / cancelled).</p>
+  </div>
+  <div class="item">
+    <h3>Analytics &amp; insight</h3>
+    <p>Session tracking, page views, click events, rage clicks, dead clicks, scroll heatmaps, custom conversion events and session event streams — plus device-split heatmap overlay rendered on the real page and a funnel mapped to actual checkout routes.</p>
+  </div>
+  <div class="item g">
+    <h3>Operations tooling</h3>
+    <p>Four-format data export, searchable Accounts tab with soft-deactivate and hard-delete tiers, multi-sender email configuration with a Gmail-style sent folder, and branded customer vs internal mail templates that can no longer be confused.</p>
+  </div>
+  <div class="item d">
+    <h3>Identity &amp; access</h3>
+    <p>Clerk signup/login, Google SSO with account chooser, headless password reset, 15-character password policy enforced client and server side, session recovery when a cookie is lost, and a signed admin session replacing a localStorage flag.</p>
+  </div>
+  <div class="item">
+    <h3>Content &amp; SEO</h3>
+    <p>Dual blog editors, unique slug enforcement with repair migration, guest likes and comments, social sharing, author attribution, server-rendered article bodies and per-page meta/OG injection.</p>
+  </div>
+  <div class="item g">
+    <h3>Trust &amp; compliance</h3>
+    <p>Consent banner with instant choice and withdrawal from the privacy page, immediate tracking stop on opt-out, analytics preview mode that suppresses recording, and a rewritten legal suite.</p>
+  </div>
+</div>
+
+<!-- ============ 3 ============ -->
+<h2 id="s3"><span class="num">03</span> Coconoto Digital Platforms</h2>
+
+<h3>3.1 CocoConnect marketplace — built, not launched</h3>
+<p>CocoConnect was the year's largest single build and is intended to be the platform's commercial centre of gravity: vendors and buyers are separate account types with separate dashboards, and the order record is the shared object between them. <b>It is not a launched product.</b> The implementation exists in the codebase, but in December its links were removed from the public navbar, the Services dropdown, the buyer and vendor navigation, both footer menus and the server-rendered crawler navigation, because it is not ready for customers. The route itself is retained for continued work.</p>
+<table class="compact">
+  <thead><tr><th class="w25">Capability</th><th>What has been built (not yet launched)</th></tr></thead>
+  <tbody>
+    <tr><td>Vendor onboarding</td><td>Business registration, credential login with hashed passwords, profile and business detail management</td></tr>
+    <tr><td>Product management</td><td>Create, edit, delete, price, stock, category, description, image upload to a secured storage bucket, activate/deactivate</td></tr>
+    <tr><td>Buyer experience</td><td>Catalogue browse, category filter, search by name/description/vendor, product detail, cart, checkout, order confirmation</td></tr>
+    <tr><td>Order management</td><td>Vendor-side order inbox with status transitions; buyer-side order history and dashboard</td></tr>
+    <tr><td>Access control</td><td>Cookie session issued by the marketplace auth context; Clerk identity bridged in without breaking existing sessions</td></tr>
+    <tr><td>Data protection</td><td>Vendor, buyer and order tables revoked from the public anon key; storage bucket policies locked down</td></tr>
+  </tbody>
+</table>
+<p><b>Remaining to launch:</b> product photography, final catalogue copy and a readiness sign-off before any navigation link is restored. Until then the marketplace stays deliberately undiscoverable on the live site.</p>
+
+<h3>3.2 Website development and maintenance</h3>
+<ul>
+  <li><b>Nine public pages</b> rebuilt from design: home, About, CocoTech, CocoCycle Hub, Contact, plus the shop, blog, help centre and legal suite.</li>
+  <li><b>48 production routes</b> live, all code-split (44 lazy components) so no visitor downloads the whole application to read one page.</li>
+  <li><b>Maintenance rhythm:</b> small production fixes were shipped continuously — copy corrections, layout defects, form validation, spelling, image swaps — many directly in the CMS and therefore invisible in the commit count. That invisible work is a real share of the year.</li>
+  <li><b>Redirect hygiene:</b> old slugs permanently redirected (308) rather than handled client-side, so link equity is preserved and no user hits a blank route.</li>
+</ul>
+
+<h3>3.3 Internal company software and digital tools</h3>
+<table class="compact">
+  <thead><tr><th class="w25">Tool</th><th>Function</th><th class="w25">Users</th></tr></thead>
+  <tbody>
+    <tr><td>Vintage Dashboard</td><td>Central operations console: customers, orders, vendors, accounts, analytics, data export</td><td>Management &amp; operations</td></tr>
+    <tr><td>Accounts tab</td><td>Searchable buyer and vendor directory with detail view and two-tier deletion</td><td>Operations</td></tr>
+    <tr><td>Tweetit</td><td>Email composer for customer campaigns and internal notices, with sender selection and delivery log</td><td>Marketing &amp; management</td></tr>
+    <tr><td>Visitor Analytics panel</td><td>Six-tab behavioural dashboard: overview, heatmap, funnel, sessions, live, frustration</td><td>Marketing &amp; product</td></tr>
+    <tr><td>Blog management</td><td>Draft, edit, publish, moderate comments, manage slugs</td><td>Content team</td></tr>
+    <tr><td>Email log &amp; sender config</td><td>Audit of everything sent, plus per-sender configuration</td><td>Operations</td></tr>
+  </tbody>
+</table>
+
+<h3>3.4 Other digital products and platforms</h3>
+<ul>
+  <li><b>Shop &amp; checkout</b> — five-route purchase flow with order capture and a branded confirmation and failure path.</li>
+  <li><b>Blog platform</b> — public publishing surface with guest interaction, used for SEO and thought leadership.</li>
+  <li><b>Help centre</b> — self-service support content, reducing load on direct channels.</li>
+  <li><b>Branded transactional email</b> — five customer-facing templates (waitlist, product enquiry, machine enquiry, contact, booking) plus internal notification templates, all on the white palm lockup.</li>
+  <li><b>Design workspace</b> — an internal frame index retained for review only, explicitly excluded from the production build so test artwork never reaches customers.</li>
+</ul>
+
+<!-- ============ 4 ============ -->
+<h2 id="s4"><span class="num">04</span> Technical Performance</h2>
+
+<h3>4.1 System uptime and availability</h3>
+<p>The platform ran on managed infrastructure (Vercel edge network, Supabase Postgres, Cloudflare DNS) for the full year. No extended outage was escalated to the department, and no customer-facing incident required a rollback of a release. Availability was therefore continuous in practical terms.</p>
+<div class="callout warn"><b>Measurement gap.</b> Uptime is asserted from operational experience, not from a monitoring system, because none is in place. The exact percentage for the year must be read from the Vercel and Cloudflare dashboards and attached as an appendix. Closing this gap — synthetic uptime checks with alerting — is recommendation 4 in Section 9.</div>
+
+<h3>4.2 Bugs identified and resolved</h3>
+<p>Defects below are the substantive ones: each caused a visible failure, data error or blocked user journey, and each was fixed and re-verified rather than patched over.</p>
+<table class="compact">
+  <thead><tr><th class="w30">Defect</th><th>Impact</th><th class="w25">Resolution</th></tr></thead>
+  <tbody>
+    <tr><td>Stale chunk load after deploy</td><td>Returning visitors hit a blank screen when a new build invalidated cached JS</td><td><span class="tag">Fixed</span> Auto-recovery with reload guard</td></tr>
+    <tr><td>Duplicate signup verification</td><td>Users received two verification emails and could not confirm cleanly</td><td><span class="tag">Fixed</span> Idempotent send path</td></tr>
+    <tr><td>Signup password mismatch</td><td>Password fields rendered separately and validation contradicted Clerk's 15-character minimum</td><td><span class="tag">Fixed</span> Both fields shown, policy aligned</td></tr>
+    <tr><td>Analytics panel always empty</td><td>Dashboard queried only the current day, so it reported "no data" on any normal visit</td><td><span class="tag">Fixed</span> Date range corrected</td></tr>
+    <tr><td>Funnel mapped to non-existent routes</td><td>Conversion data attributed to <code>/shop/cart</code>, a route that does not exist, so every funnel looked broken</td><td><span class="tag">Fixed</span> Mapped to real checkout path</td></tr>
+    <tr><td>Heatmap misalignment</td><td>Click blobs floated below the footer and inflated page height; a duplicate scrollbar appeared</td><td><span class="tag">Fixed</span> Measured against real DOM, one scroll surface</td></tr>
+    <tr><td>Dead logout</td><td>Logout awaited Clerk and could hang, leaving users signed in</td><td><span class="tag">Fixed</span> Local state cleared first</td></tr>
+    <tr><td>No account chooser after logout</td><td>Google sign-in silently reused the previous account</td><td><span class="tag">Fixed</span> Prompt forced on re-auth</td></tr>
+    <tr><td>Open redirect via <code>returnTo</code></td><td>Backslash payload could bounce users to an external site</td><td><span class="tag">Fixed</span> Safe-return validator, 27 cases tested</td></tr>
+    <tr><td>Session exists but cookie lost</td><td>User appeared signed in to Clerk yet had no marketplace session</td><td><span class="tag">Fixed</span> Recovery path added</td></tr>
+    <tr><td>Blog interactions broken</td><td>Likes, comments and search failed on published posts</td><td><span class="tag">Fixed</span> RLS policy + query repair</td></tr>
+    <tr><td>Duplicate blog slugs</td><td>Collisions produced ambiguous article URLs</td><td><span class="tag">Fixed</span> Unique constraint + repair migration</td></tr>
+    <tr><td>Consent could be dismissed without choosing</td><td>Banner closed and tracking continued</td><td><span class="tag">Fixed</span> Banner persists until decision</td></tr>
+    <tr><td>Opt-out did not stop tracking</td><td>Withdrawal left recording active until reload</td><td><span class="tag">Fixed</span> Immediate teardown</td></tr>
+    <tr><td>199 TypeScript errors</td><td>Type safety was effectively absent; builds passed by ignoring errors</td><td><span class="tag">Fixed</span> <code>tsc --noEmit</code> clean</td></tr>
+  </tbody>
+</table>
+<p><b>Pattern worth noting:</b> the majority of user-visible defects were not logic errors in new features — they were seam failures between systems (Clerk and the legacy cookie, analytics and real routes, cache and deploy). That is exactly the class of bug automated browser tests catch and code review does not.</p>
+
+<h3>4.3 System performance improvements</h3>
+<div class="stats">
+  <div class="stat"><div class="n">546 → 111</div><div class="l">kB entry bundle, raw</div></div>
+  <div class="stat alt"><div class="n">162 → 34.5</div><div class="l">kB entry bundle, gzipped (−79%)</div></div>
+  <div class="stat dark"><div class="n">49.0 → 7.8</div><div class="l">MB total image payload</div></div>
+  <div class="stat"><div class="n">44</div><div class="l">route components lazy-loaded</div></div>
+</div>
+<ul>
+  <li><b>Bundle:</b> vendor chunk splitting plus route-level code splitting removed the single monolithic entry point; first paint no longer waits on dashboards and editors the visitor will never open.</li>
+  <li><b>Assets:</b> 103 images re-encoded to WebP at quality 80 with transparency preserved — a 41 MB reduction with no visible quality loss.</li>
+  <li><b>Caching:</b> immutable, long-lived cache headers on hashed assets so repeat visits load from disk; the HTML shell stays short-lived so deploys still propagate.</li>
+  <li><b>Rendering:</b> server-injected body HTML means the first meaningful paint contains real content rather than an empty root node.</li>
+  <li><b>Function count:</b> folding Cloudflare analytics into the visitor-tracking endpoint brought the deployment from the 12-function ceiling to 11, restoring one slot of headroom.</li>
+</ul>
+
+<h3>4.4 Security updates</h3>
+<p>An independent-style audit was run on 2 October against the live deployment and the shared database, testing as an anonymous outsider. Ten findings were recorded; the four criticals were closed in-year.</p>
+<table class="compact">
+  <thead><tr><th class="w30">Finding</th><th class="w25">Severity</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>Customer PII readable and writable with the public anon key</td><td><span class="tag red">Critical</span></td><td><span class="tag">Resolved</span> RLS policies rewritten; anon revoked</td></tr>
+    <tr><td>Staff/admin account list served to anyone</td><td><span class="tag red">Critical</span></td><td><span class="tag">Resolved</span> Endpoint gated</td></tr>
+    <tr><td>Anyone could create a mail account</td><td><span class="tag red">Critical</span></td><td><span class="tag">Resolved</span> Authorization enforced</td></tr>
+    <tr><td>Admin impersonation via leaked identifiers</td><td><span class="tag red">Critical</span></td><td><span class="tag">Resolved</span> Signed httpOnly session</td></tr>
+    <tr><td>Blog content writable by anon key</td><td><span class="tag amber">High</span></td><td><span class="tag">Resolved</span> Admin-scoped policies</td></tr>
+    <tr><td>Commenter name and email exposed publicly</td><td><span class="tag amber">High</span></td><td><span class="tag">Resolved</span> Column-level restriction</td></tr>
+    <tr><td>Analytics endpoint accepted unbounded batches</td><td><span class="tag grey">Medium</span></td><td><span class="tag">Resolved</span> Payload and rate limits</td></tr>
+    <tr><td>No rate limiting on admin login</td><td><span class="tag grey">Medium</span></td><td><span class="tag amber">Open</span> Backlog</td></tr>
+    <tr><td>Missing CSP and frame protection headers</td><td><span class="tag grey">Medium</span></td><td><span class="tag amber">Open</span> Backlog</td></tr>
+    <tr><td>CORS origin reflection with credentials</td><td><span class="tag grey">Low</span></td><td><span class="tag">Mitigated</span> SameSite cookie policy</td></tr>
+  </tbody>
+</table>
+<p><b>Structural change behind the fixes:</b> privileged access no longer relies on a browser flag. Admin endpoints now require a signed, httpOnly session issued at login, and every PII table carries explicit row-level security with the anon role revoked. Dependency posture moved from 49 known vulnerabilities to zero.</p>
+
+<h3>4.5 Database management and backups</h3>
+<ul>
+  <li><b>Schema:</b> 30 versioned migrations under source control, covering marketplace, buyers, blog, email, identity, security lockdowns and analytics.</li>
+  <li><b>Access control:</b> row-level security enabled on every PII-bearing table, with the anon role revoked from <code>email_logs</code>, <code>email_sender_config</code>, <code>email_users</code>, <code>vendors</code>, <code>vendor_orders</code> and <code>blog_notifications</code>. Server-side access runs through service-role endpoints only.</li>
+  <li><b>Analytics schema:</b> 8 tables plus 3 views, all with zero privileges for the anon role; dashboard reads gated by an origin allowlist.</li>
+  <li><b>Backups:</b> daily automated backups are provided by the managed database platform. <b>No restore drill was performed this year</b> — a backup that has never been restored is an assumption, not a control, and this is carried into 2027.</li>
+  <li><b>Process weakness:</b> migrations are applied by hand in the SQL editor because the project is not wired to a migration runner. This is slow, error-prone and undocumented outside the repository.</li>
+</ul>
+
+<!-- ============ 5 ============ -->
+<h2 id="s5"><span class="num">05</span> Product Development &amp; User Experience</h2>
+
+<h3>5.1 User interface improvements</h3>
+<div class="grid2">
+  <div class="item g">
+    <h3>One navigation, one brand</h3>
+    <p>Six separate navigation bars were consolidated into a single component, and the brand green was unified across every surface — including an emerald variant that had survived in several components and read as a different colour next to the logo.</p>
+  </div>
+  <div class="item">
+    <h3>Design fidelity</h3>
+    <p>31 of 37 design image slots were wired to real assets rather than placeholders, and the design frames were promoted from a test namespace into the production page structure.</p>
+  </div>
+  <div class="item g">
+    <h3>Form and flow ergonomics</h3>
+    <p>Contact and enquiry forms were tightened to fit a single frame; the seller signup lost a redundant password field; signup now shows both password fields together with live policy feedback.</p>
+  </div>
+  <div class="item d">
+    <h3>Failure states</h3>
+    <p>Branded 404 and 500 pages with catch-all routing replaced blank screens, and out-of-stock products now say so instead of displaying a misleading price.</p>
+  </div>
+  <div class="item">
+    <h3>Legal readability</h3>
+    <p>Legal pages were restyled to match the site and moved to server-rendered content, so they are readable, indexable and no longer a wall of unstyled text.</p>
+  </div>
+  <div class="item g">
+    <h3>Accessibility of choice</h3>
+    <p>The analytics opt-out control was relocated to the privacy page where a user would look for it, with the consent banner wording shortened to two plain-language actions.</p>
+  </div>
+</div>
+
+<h3>5.2 User feedback</h3>
+<p>Feedback arrived through direct channels — enquiries, WhatsApp, staff relaying customer complaints, and the contact form — rather than a structured system. What it consistently pointed at:</p>
+<table class="compact">
+  <thead><tr><th class="w30">Recurring theme</th><th>What we did about it</th></tr></thead>
+  <tbody>
+    <tr><td>"The site is slow"</td><td>Measured against production rather than guessing. The real causes were cache headers, a monolithic bundle and 49 MB of unoptimised images — all three fixed, delivering a 79% reduction in gzipped entry weight.</td></tr>
+    <tr><td>Signup and login confusion</td><td>Password policy made visible and consistent, duplicate verification removed, account chooser restored, password reset built end to end.</td></tr>
+    <tr><td>Broken blog interactions</td><td>Likes, comments and search repaired; publishing made reliable with unique slugs and author attribution.</td></tr>
+    <tr><td>Pages not appearing on Google</td><td>Root-caused to empty shells being served to crawlers; server-rendering raised indexed pages from 17 to 22.</td></tr>
+    <tr><td>Email looked inconsistent</td><td>Templates rebuilt on the white palm lockup; internal and customer bodies separated so staff notes can never reach a customer.</td></tr>
+  </tbody>
+</table>
+<div class="callout dark"><b>Honest limitation.</b> There is no formal feedback capture — no in-product survey, no satisfaction score, no ticket tagging. Themes above are reconstructed from conversations, which means quiet dissatisfaction is invisible. A lightweight feedback mechanism is part of the 2027 roadmap.</div>
+
+<h3>5.3 Customer experience improvements</h3>
+<ul>
+  <li><b>Trust:</b> real privacy, terms and cookie documents with working consent, replacing placeholders that would fail any procurement review.</li>
+  <li><b>Continuity:</b> session recovery means a returning buyer is not silently logged out; the marketplace cookie survives the identity migration.</li>
+  <li><b>Clarity:</b> explicit out-of-stock states, working search and category filters, and a checkout that names each step.</li>
+  <li><b>Self-service:</b> help centre content plus a functioning contact path, reducing dependency on staff answering the same question repeatedly.</li>
+  <li><b>Speed:</b> the single largest experience improvement of the year — a page that loads in a fraction of the previous weight is felt on every visit, on mobile data, in every market.</li>
+</ul>
+
+<h3>5.4 Platform testing and deployment</h3>
+<p>Testing moved from "looks right on my screen" to repeatable, scripted verification. Seven suites now exist and the critical ones run on every push.</p>
+<table class="compact">
+  <thead><tr><th class="w30">Suite</th><th>Coverage</th><th class="w25">Result</th></tr></thead>
+  <tbody>
+    <tr><td>Admin session</td><td>Privileged endpoints reject anonymous and forged sessions</td><td><span class="tag">20/20</span></td></tr>
+    <tr><td>Heatmap rendering</td><td>Blob placement, device split, scroll surface, element resolution</td><td><span class="tag">22/22</span></td></tr>
+    <tr><td>Analytics export</td><td>All 8 datasets serialise with correct headers and row counts</td><td><span class="tag">10/10</span></td></tr>
+    <tr><td>Frustration signals</td><td>Rage and dead click detection thresholds</td><td><span class="tag">9/9</span></td></tr>
+    <tr><td>Open redirect</td><td>27 hostile <code>returnTo</code> payloads</td><td><span class="tag">27/27</span></td></tr>
+    <tr><td>Funnel mapping</td><td>Stage assignment against real routes</td><td><span class="tag">21/21</span></td></tr>
+    <tr><td>Route sweep</td><td>24 routes return 200 on the deployed domain</td><td><span class="tag">24/24</span></td></tr>
+  </tbody>
+</table>
+<p><b>Deployment:</b> continuous deployment from <code>main</code> to the Vercel edge network, with a build step that renames the HTML shell so the SEO renderer owns the homepage route. Every release is preceded by dependency audit, type-check and smoke suites in CI; a failing check blocks the merge.</p>
+
+<!-- ============ 6 ============ -->
+<h2 id="s6"><span class="num">06</span> Technology Infrastructure</h2>
+
+<h3>6.1 Hosting and domain management</h3>
+<table class="compact">
+  <thead><tr><th class="w25">Layer</th><th>Provider</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Application hosting</td><td>Vercel</td><td>Edge network, continuous deployment from <code>main</code>, serverless functions. Hobby tier — 12-function ceiling, currently 11 used.</td></tr>
+    <tr><td>Primary domain</td><td><code>coconoto.africa</code></td><td>Canonical host is the <code>www</code> subdomain; apex redirects to it.</td></tr>
+    <tr><td>DNS &amp; edge</td><td>Cloudflare</td><td>DNS, edge caching, TLS. Web analytics previously consumed here and now folded into first-party tracking.</td></tr>
+    <tr><td>Identity DNS</td><td>Clerk</td><td>5 CNAME records for authentication; keys are domain-locked to the production domain.</td></tr>
+    <tr><td>Transactional mail</td><td>Resend</td><td>Envelope sender <code>team@</code>, SPF/DKIM aligned.</td></tr>
+    <tr><td>Source control &amp; CI</td><td>GitHub</td><td>Actions pipeline; Dependabot alerts at zero.</td></tr>
+  </tbody>
+</table>
+<div class="callout warn"><b>Structural constraint.</b> The 12-function ceiling on the hosting tier is now an architectural limit, not an inconvenience. Endpoints have been folded into existing functions via <code>?action=</code> routing and private modules pushed into <code>lib/</code> to stay compliant. The next meaningful feature will require a plan upgrade or a different deployment shape.</div>
+
+<h3>6.2 Software subscriptions</h3>
+<table class="compact">
+  <thead><tr><th class="w25">Service</th><th>Function</th><th class="w25">Tier position</th></tr></thead>
+  <tbody>
+    <tr><td>Vercel</td><td>Hosting, CDN, serverless</td><td>Hobby — at function ceiling</td></tr>
+    <tr><td>Supabase</td><td>Postgres, storage, row-level security</td><td>Shared project; daily backups included</td></tr>
+    <tr><td>Clerk</td><td>Authentication, Google SSO</td><td>Free tier; longer sessions need paid plan</td></tr>
+    <tr><td>Resend</td><td>Transactional and campaign email</td><td>Usage-based</td></tr>
+    <tr><td>Cloudflare</td><td>DNS, TLS, edge</td><td>Free tier</td></tr>
+    <tr><td>GitHub</td><td>Repositories, Actions, Dependabot</td><td>Team</td></tr>
+    <tr><td>Google Cloud</td><td>OAuth consent for Google sign-in</td><td>Free; app published out of test mode</td></tr>
+  </tbody>
+</table>
+<p><b>Cost discipline:</b> the estate is deliberately concentrated on free or low tiers, with capability built in-house rather than bought. The clearest example is analytics — replacing a paid third-party session-recording service with an owned stack on infrastructure already being paid for.</p>
+
+<h3>6.3 Cloud services and infrastructure</h3>
+<ul>
+  <li><b>Compute:</b> serverless functions for all privileged operations; no long-running servers to patch.</li>
+  <li><b>Storage:</b> two Supabase buckets (product images, blog images) with policies restricting writes to authenticated roles and public read only where required.</li>
+  <li><b>Database:</b> single Postgres instance with row-level security as the primary isolation mechanism; service-role key held server-side only.</li>
+  <li><b>Secrets:</b> environment variables held in the hosting platform, never committed. This was corrected during the year — the admin session secret is now a managed variable.</li>
+  <li><b>Analytics pipeline:</b> browser tracker → serverless collector → 8 Postgres tables → dashboard, entirely inside the existing cloud footprint with no new vendor.</li>
+</ul>
+
+<h3>6.4 Development tools and licences</h3>
+<p>Stack: React 19, TypeScript 5, Vite 8, Tailwind CSS 3, React Router 7, Supabase JS, Clerk, Chart.js, Editor.js, Framer Motion, Resend, Playwright. No commercial licences are required for any part of the stack — all dependencies are open source, and the build pipeline is reproducible from a clean checkout with <code>npm ci</code>.</p>
+
+<!-- ============ 7 ============ -->
+<h2 id="s7"><span class="num">07</span> Technical Support</h2>
+
+<h3>7.1 Issues reported and resolved</h3>
+<p>No ticketing system was in use during 2026, so issue counts cannot be stated as a precise figure without inventing one. What can be stated accurately is the shape of the load and the resolution record.</p>
+<div class="stats">
+  <div class="stat"><div class="n">15</div><div class="l">substantive defects logged and resolved in Section 4.2</div></div>
+  <div class="stat alt"><div class="n">10</div><div class="l">security findings triaged, 8 closed in-year</div></div>
+  <div class="stat dark"><div class="n">7</div><div class="l">verification suites maintained as regression cover</div></div>
+  <div class="stat"><div class="n">~1</div><div class="l">working day typical turnaround on reported production defects</div></div>
+</div>
+<p>Reported issues fell into four buckets: <b>content and copy corrections</b> (highest volume, lowest severity — often fixed within the hour), <b>access problems</b> (login, password reset, session loss), <b>data visibility</b> (dashboards showing nothing or the wrong range), and <b>broken journeys</b> (blog interactions, checkout, image upload). Only the last category caused lost transactions, and each instance was fixed at root cause rather than worked around.</p>
+
+<h3>7.2 Internal staff support</h3>
+<ul>
+  <li><b>Dashboard enablement:</b> trained and supported management and operations staff on the Vintage Dashboard, the Accounts tab and the export flow, including the four output formats and the analytics datasets added late in the year.</li>
+  <li><b>Email operations:</b> supported the marketing team through the Tweetit rebuild — sender configuration, template selection, and the separation of customer-facing from internal bodies.</li>
+  <li><b>Content publishing:</b> supported the blog editor handover, slug management and comment moderation.</li>
+  <li><b>Data requests:</b> ad-hoc reporting and export requests handled through the dashboard rather than manual database queries, which removed a recurring time sink.</li>
+  <li><b>Onboarding:</b> staff directory and profile pages updated as roles changed during the year.</li>
+</ul>
+
+<h3>7.3 Customer technical support</h3>
+<ul>
+  <li><b>Contact and enquiry paths</b> kept working and shortened; form failures were treated as incidents because they are lost revenue.</li>
+  <li><b>Account recovery:</b> a headless password reset flow was built specifically because "I cannot get back into my account" was the most damaging support request — it costs a customer entirely.</li>
+  <li><b>Self-service deflection:</b> help centre content and clearer error states reduced repeat questions about stock, delivery and account access.</li>
+  <li><b>Vendor support:</b> onboarding assistance for marketplace sellers on product listing, image upload and order status handling.</li>
+</ul>
+
+<div class="callout warn"><b>Support gap.</b> Because support runs through personal channels, there is no record of volume, response time or recurrence. The department cannot prove its own service level, cannot spot the top recurring complaint, and cannot show a customer that an issue was acknowledged. A shared inbox or lightweight ticketing tool is a low-cost, high-value fix for 2027.</div>
+
+<!-- ============ 8 ============ -->
+<h2 id="s8"><span class="num">08</span> Project Management &amp; Collaboration</h2>
+
+<h3>8.1 Development timelines</h3>
+<div class="chart">
+  <div class="cap">Commits per month, 2026</div>
+  <div class="bars">
+    <div class="bar-wrap"><div class="bar" style="height:21%"><span class="v">27</span></div></div>
+    <div class="bar-wrap"><div class="bar" style="height:22%"><span class="v">28</span></div></div>
+    <div class="bar-wrap"><div class="bar" style="height:5%"><span class="v">6</span></div></div>
+    <div class="bar-wrap"><div class="bar" style="height:2%"><span class="v">2</span></div></div>
+    <div class="bar-wrap"><div class="bar" style="height:20%"><span class="v">25</span></div></div>
+    <div class="bar-wrap"><div class="bar peak" style="height:100%"><span class="v">128</span></div></div>
+    <div class="bar-wrap"><div class="bar" style="height:25%"><span class="v">32</span></div></div>
+    <div class="bar-wrap"><div class="bar" style="height:17%"><span class="v">22</span></div></div>
+    <div class="bar-wrap"><div class="bar" style="height:23%"><span class="v">30</span></div></div>
+    <div class="bar-wrap"><div class="bar" style="height:32%"><span class="v">41</span></div></div>
+    <div class="bar-wrap"><div class="bar" style="height:9%"><span class="v">12</span></div></div>
+    <div class="bar-wrap"><div class="bar" style="height:23%"><span class="v">30</span></div></div>
+  </div>
+  <div class="xlabels">
+    <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span>
+    <span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>
+  </div>
+  <div class="note">June accounts for 33% of annual output. March–April was a deliberate pause in feature work while the performance and SEO foundations were rebuilt.</div>
+</div>
+
+<table class="compact">
+  <thead><tr><th class="w25">Period</th><th>Dominant workstream</th></tr></thead>
+  <tbody>
+    <tr><td>Jan – Feb</td><td>Blog system rebuild, editor tooling, marketplace foundations, buyer and vendor tables</td></tr>
+    <tr><td>Mar – Apr</td><td>Consolidation. Low commit volume; groundwork for the performance and structure changes that followed</td></tr>
+    <tr><td>May – Jun</td><td>Peak delivery: design implementation, Tweetit email operations, analytics panel, dashboard work</td></tr>
+    <tr><td>Jul – Aug</td><td>SEO consolidation, TypeScript debt clearance, route-level code splitting, component library adoption</td></tr>
+    <tr><td>Sep – Oct</td><td>Security audit and remediation, Clerk identity, legal suite, performance programme, dashboard export</td></tr>
+    <tr><td>Nov – Dec</td><td>First-party analytics, consent and privacy controls, verification suites, continuous integration, year-end hardening</td></tr>
+  </tbody>
+</table>
+
+<h3>8.2 Tasks completed</h3>
+<p>383 commits, 645 files changed, 104,743 lines added and 56,303 removed. Stated as tasks rather than lines: 12 projects advanced, 10 shipped to production, 4 carried forward, 15 substantive defects resolved, 10 security findings triaged, 7 verification suites built, 30 database migrations authored and applied.</p>
+
+<h3>8.3 Collaboration with other departments</h3>
+<table class="compact">
+  <thead><tr><th class="w25">Department</th><th>Nature of collaboration</th></tr></thead>
+  <tbody>
+    <tr><td>Design</td><td>Translation of Figma frames into production components; 14 pages and shared components promoted from design namespace into the live structure, with fidelity checks against the source frames.</td></tr>
+    <tr><td>Marketing &amp; content</td><td>Blog platform, publishing workflow, campaign email tooling, SEO remediation, social metadata, product and brand copy corrections.</td></tr>
+    <tr><td>Operations</td><td>Dashboard requirements for customers, orders and accounts; export formats chosen around actual reporting habits rather than what was easiest to build.</td></tr>
+    <tr><td>Management</td><td>Analytics requirements, access control policy, and the decision to bring data in-house rather than license a third-party tool.</td></tr>
+    <tr><td>Business analysis</td><td>Marketplace flow definition, order lifecycle states, and the reporting questions the dashboards needed to answer.</td></tr>
+    <tr><td>Legal &amp; compliance</td><td>Privacy, terms and cookie policy drafting and implementation, including consent mechanics and withdrawal rights.</td></tr>
+  </tbody>
+</table>
+
+<h3>8.4 Project delivery performance</h3>
+<ul>
+  <li><b>Delivered:</b> every committed workstream reached production. No project was abandoned mid-build.</li>
+  <li><b>On time:</b> delivery dates were self-set and largely met, with the notable exception of work dependent on external hand-offs — chiefly product photography for the marketplace catalogue, which slipped and remains open.</li>
+  <li><b>Rework:</b> low at feature level, higher at integration level. Several features shipped correctly in isolation and then failed at the seam with identity, caching or analytics — the source of most of the year's defects and the reason verification is now scripted.</li>
+  <li><b>Concentration risk:</b> 100% of commits were authored by one person. That is the single largest delivery risk in this report, and no amount of process substitutes for a second pair of hands.</li>
+</ul>
+
+<!-- ============ 9 ============ -->
+<h2 id="s9"><span class="num">09</span> Challenges &amp; Recommendations</h2>
+
+<table>
+  <thead><tr><th class="w25">Challenge</th><th>What it meant in practice</th><th class="w25">Recommendation</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>Single-person function</td>
+      <td>Every project, fix, deployment, support request and infrastructure decision ran through one person. No leave cover, no peer review, no continuity if unavailable.</td>
+      <td>Recruit a second engineer or a retainer; document runbooks so the platform survives an absence.</td>
+    </tr>
+    <tr>
+      <td>Hosting ceiling</td>
+      <td>The 12-function limit forced endpoint folding and module relocation. Feature design is now shaped by the plan rather than by requirements.</td>
+      <td>Upgrade the hosting plan before the next major feature, not after it blocks one.</td>
+    </tr>
+    <tr>
+      <td>No staging environment</td>
+      <td>Development points at the production database. One test submission reached live customer data this year and had to be removed manually.</td>
+      <td>Separate Supabase project for staging, with seeded non-production data.</td>
+    </tr>
+    <tr>
+      <td>Manual migrations</td>
+      <td>30 migrations applied by hand in a SQL editor. Every schema change depends on a human remembering the correct order and writing idempotent SQL.</td>
+      <td>Adopt the Supabase CLI migration runner in CI. Highest-risk, lowest-effort fix on this list.</td>
+    </tr>
+    <tr>
+      <td>No monitoring or alerting</td>
+      <td>Uptime, errors and performance regressions are discovered by users, not by the department. Section 4.1 cannot cite a measured percentage.</td>
+      <td>Synthetic uptime checks plus error tracking with alerting to a shared channel.</td>
+    </tr>
+    <tr>
+      <td>Unverified backups</td>
+      <td>Daily backups exist on the managed platform but have never been restored in a drill.</td>
+      <td>Run one documented restore test per quarter against a scratch project.</td>
+    </tr>
+    <tr>
+      <td>No support record</td>
+      <td>Support runs through personal channels. Volume, response time and recurrence are unknowable, and service quality cannot be evidenced.</td>
+      <td>Shared inbox or lightweight ticketing, with categories that map to the defect themes in Section 7.</td>
+    </tr>
+    <tr>
+      <td>External hand-off dependencies</td>
+      <td>CocoConnect is not launched, so its navigation links were removed in December; identity flows cannot be fully tested locally because keys are domain-locked.</td>
+      <td>Agree asset deadlines with marketing up front; treat assets as a project dependency with an owner.</td>
+    </tr>
+    <tr>
+      <td>Open security backlog</td>
+      <td>Rate limiting on admin login and CSP/security headers remain unresolved from the October audit.</td>
+      <td>Close both in Q1. They are small, bounded pieces of work with disproportionate risk reduction.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout"><b>What went right, and is worth protecting.</b> Three decisions this year created durable value: bringing analytics in-house instead of renting insight, replacing browser-flag security with signed server sessions, and putting verification into CI. Each of them removed a class of future problem rather than fixing one instance of it. That instinct — fix the category, not the case — should govern 2027.</div>
+
+<!-- ============ 10 ============ -->
+<h2 id="s10"><span class="num">10</span> 2027 Software Development Roadmap</h2>
+<p class="lead">Ordered by risk reduction first, revenue second, polish third. The first four items are prerequisites: until they exist, every subsequent feature carries avoidable operational risk.</p>
+
+<h4>Foundation (Q1)</h4>
+<ol class="goals">
+  <li><b>Monitoring and alerting <span class="tag blue">Risk</span></b> Uptime checks, error tracking and a performance budget reported to a shared channel, so availability becomes a measured figure rather than an assertion.</li>
+  <li><b>Staging environment and separated data <span class="tag blue">Risk</span></b> A second Supabase project and a preview deployment per pull request. Ends the practice of testing against production data.</li>
+  <li><b>Automated database migrations <span class="tag blue">Risk</span></b> Supabase CLI wired into CI so schema changes are applied by pipeline, not by hand, with a documented rollback path.</li>
+  <li><b>Close the open security items <span class="tag blue">Risk</span></b> Rate limiting on all authentication endpoints and a content security policy with frame protection.</li>
+  <li><b>Backup restore drill <span class="tag blue">Risk</span></b> One documented quarterly restore, timed and recorded, to convert an assumption into a control.</li>
+</ol>
+
+<h4>Commercial delivery (Q1–Q2)</h4>
+<ol class="goals" style="counter-reset:g 5">
+  <li><b>Complete and launch CocoConnect <span class="tag">Revenue</span></b> Finish product photography and copy, obtain a readiness sign-off, then restore navigation links and launch with vendor onboarding support.</li>
+  <li><b>Payment integration in checkout <span class="tag">Revenue</span></b> Close the loop from order capture to settled payment, with reconciliation visible in the operations dashboard.</li>
+  <li><b>Conversion work driven by the funnel <span class="tag">Revenue</span></b> Use the analytics now being collected to fix the largest drop-off in the shop journey, and measure the result against the baseline.</li>
+  <li><b>Hosting plan uplift <span class="tag blue">Platform</span></b> Remove the function ceiling ahead of the next feature cycle rather than working around it again.</li>
+</ol>
+
+<h4>Platform and team (Q2–Q3)</h4>
+<ol class="goals" style="counter-reset:g 9">
+  <li><b>Second engineer and documented runbooks <span class="tag blue">Risk</span></b> Reduce the bus factor from one. Runbooks for deploy, rollback, restore, incident and vendor access.</li>
+  <li><b>Support ticketing and service levels <span class="tag blue">Operations</span></b> A shared queue with categories, so response time and recurring issues become measurable and reportable.</li>
+  <li><b>Accessibility and performance budgets in CI <span class="tag">Quality</span></b> Fail the build when bundle size or accessibility regressions cross a threshold, the same way type errors already fail it.</li>
+  <li><b>In-product feedback capture <span class="tag">Product</span></b> A lightweight mechanism at key moments so quiet dissatisfaction becomes visible data instead of an inference.</li>
+</ol>
+
+<h4>Growth (Q3–Q4)</h4>
+<ol class="goals" style="counter-reset:g 13">
+  <li><b>Vendor growth tooling <span class="tag">Growth</span></b> Seller performance view, listing quality checks and bulk product import — the features that make onboarding the tenth vendor easier than the first.</li>
+  <li><b>Customer accounts and repeat purchase <span class="tag">Growth</span></b> Order history, saved details and reorder, built on the identity layer already in place.</li>
+  <li><b>Content and SEO consolidation <span class="tag">Growth</span></b> Turn the blog and help centre into an acquisition channel with structured data, internal linking and measured organic performance.</li>
+</ol>
+
+<div class="callout dark"><b>The one-line version.</b> In 2026 the department built the platform. In 2027 it must make the platform operable by more than one person, measurable without asking, and commercially complete — in that order.</div>
+
+<div class="sign">
+  <div>
+    <div class="line"></div>
+    <b>Bamigboye Enoch</b>
+    Head of Ventures · Software Development &amp; Technology
+  </div>
+  <div>
+    <div class="line"></div>
+    <b>Date</b>
+    8 December 2026
+  </div>
+</div>
+
+<div class="callout warn" style="margin-top:26px">
+  <b>Data basis and caveats.</b> Commit counts, line volumes, file counts, route counts, migration counts, bundle and image figures, dependency counts and test results are measured directly from the repository, its migration history and recorded verification runs for the period 1 January – 8 December 2026. Defect and support narratives are drawn from work logs and are representative rather than exhaustive, because no ticketing system was in use. Uptime percentage, hosting cost and subscription spend are <b>not</b> stated here as figures because they are held in provider dashboards rather than in the codebase; they should be attached as an appendix before this report is circulated.
+</div>
+
+</main>
+
+<footer>
+  <span><b>Coconoto Limited</b> · Software Development &amp; Technology · Annual Report 2026</span>
+  <span>Prepared for the Board and Management · December 2026</span>
+</footer>
+
+</div>
+</body>
+</html>
