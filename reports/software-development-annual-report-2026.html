@@ -239,14 +239,63 @@
 
   /* ---------- print ---------- */
   @media print{
-    @page{size:A4;margin:14mm 0;}
-    body{background:#fff;font-size:10.5pt;}
+    @page{size:A4;margin:9mm 0;}
+    body{background:#fff;font-size:9pt;line-height:1.36;}
     .sheet{box-shadow:none;margin:0;max-width:none;}
-    header{padding:38px 20mm 34px;}
-    main{padding:26px 20mm 20mm;}
-    .band,footer{padding-left:20mm;padding-right:20mm;}
-    h2{page-break-after:avoid;break-after:avoid;}
-    h3,h4{page-break-after:avoid;break-after:avoid;}
+    header{padding:24px 16mm 22px;}
+    header h1{font-size:34px;margin-bottom:9px;}
+    header p.sub{font-size:12.5px;}
+    .meta{margin-top:16px;gap:6px 20px;font-size:10.5px;}
+    .band{padding:9px 16mm;font-size:10.5px;}
+    main{padding:18px 16mm 12px;}
+    footer{padding:14px 16mm;font-size:9.5px;}
+    h2{font-size:11px;margin:24px 0 10px;padding-bottom:6px;page-break-after:avoid;break-after:avoid;}
+    h3{font-size:13.5px;margin:13px 0 4px;}
+    h4{font-size:10.5px;margin:10px 0 3px;page-break-after:avoid;break-after:avoid;}
+    p{margin-bottom:7px;}
+    ul,ol{margin-bottom:8px;}
+    li{margin-bottom:3px;font-size:10.5px;line-height:1.32;}
+    .lead{font-size:11.5px;margin-bottom:10px;}
+    code{font-size:10px;}
+    .stats{gap:8px;margin:10px 0 6px;}
+    .stat{padding:9px 10px;border-top-width:3px;}
+    .stat .n{font-size:21px;}
+    .stat .n small{font-size:11px;}
+    .stat .l{font-size:9.5px;margin-top:4px;line-height:1.3;}
+    .chart{padding:12px 14px 9px;margin:10px 0 6px;}
+    .chart .cap{font-size:9px;margin-bottom:9px;}
+    .bars{height:86px;gap:4px;}
+    .bar .v{font-size:9px;top:-14px;}
+    .xlabels{margin-top:4px;}
+    .xlabels span{font-size:8.5px;}
+    .chart .note{font-size:9.5px;margin-top:7px;padding-top:6px;}
+    .callout{padding:9px 12px;margin:10px 0;font-size:10.5px;line-height:1.34;}
+    table{font-size:10px;margin:5px 0 7px;}
+    th,td{padding:5px 7px;}
+    th{font-size:8.5px;}
+    table.compact td,table.compact th{padding:4px 7px;font-size:9.5px;}
+    .tag{font-size:8.5px;padding:1px 6px;}
+    .grid2{gap:9px 18px;}
+    .item{padding-left:10px;margin-bottom:8px;}
+    .item h3{font-size:11.5px;}
+    .item p{font-size:9.5px;}
+    .delivered{margin-bottom:8px;}
+    .delivered li{font-size:10.5px;padding:5px 0;gap:7px;}
+    .delivered li::before{flex-basis:14px;height:14px;font-size:8px;}
+    .delivered .who{font-size:9.5px;}
+    ol.goals li{padding:6px 10px 6px 38px;margin-bottom:5px;font-size:10.5px;}
+    ol.goals li::before{left:9px;top:6px;width:20px;height:20px;font-size:9.5px;}
+    .toc{padding:12px 16px;margin-bottom:0;}
+    .toc .cap{font-size:9px;margin-bottom:6px;}
+    .toc ol{columns:2;column-gap:24px;font-size:10.5px;}
+    .toc li{margin-bottom:2px;}
+    .figures{gap:8px;margin:10px 0 6px;}
+    .figure img{height:88px;}
+    .figure figcaption{font-size:8.5px;padding:4px 7px;line-height:1.25;}
+    .figure.wide img{height:120px;}
+    .sign{margin-top:18px;padding-top:10px;font-size:10px;}
+    .sign .line{height:22px;margin-bottom:4px;}
+    .sign b{font-size:10.5px;}
     .stat,.item,ol.goals li,tr,.callout,.chart,.figure{page-break-inside:avoid;break-inside:avoid;}
     .figures{page-break-inside:avoid;break-inside:avoid;}
     table{page-break-inside:auto;}
@@ -272,10 +321,11 @@
   <h1>Web <span>Development</span></h1>
   <p class="sub">A complete account of the software, platforms, infrastructure and support delivered for Coconoto Limited during 2026: what was built, what it cost in effort, what broke, what was fixed, and what comes next.</p>
   <div class="meta">
-    <span><b>Reporting period:</b> 1 January – 8 December 2026</span>
-    <span><b>Prepared by:</b> Bamigboye Enoch</span>
+    <span><b>Reporting period:</b> January to December 2026</span>
+    <span><b>Prepared by:</b> Bamigboye Enoch, Departmental Lead</span>
     <span><b>Department:</b> Web Development</span>
-    <span><b>Basis:</b> repository history, work logs, live verification</span>
+    <span><b>Submitted to:</b> CEO and Management</span>
+    <span><b>Basis:</b> repository history, work logs, live verification through 8 December 2026</span>
   </div>
 </header>
 
@@ -647,8 +697,6 @@
     <tr><td>Google Cloud</td><td>OAuth consent for Google sign-in</td><td>Free; app published out of test mode</td></tr>
   </tbody>
 </table>
-<p><b>Cost discipline:</b> the estate is deliberately concentrated on free or low tiers, with capability built in-house rather than bought. The clearest example is analytics, replacing a paid third-party session-recording service with an owned stack on infrastructure already being paid for. Two further cost decisions are on record. Payment for the Google Business listing was stopped, removing that recurring charge. Inbound mail was moved to Cloudflare Email Routing as a cost-saving measure, with a worker delivering messages to the inbox and adding a reply action without a paid mail-routing service. Monetary amounts are not stated because no invoice or provider spend record was available for this report.</p>
-
 <h3>6.3 Cloud services and infrastructure</h3>
 <ul>
   <li><b>Compute:</b> serverless functions for all privileged operations; no long-running servers to patch.</li>
@@ -660,6 +708,18 @@
 
 <h3>6.4 Development tools and licences</h3>
 <p>Stack: React 19, TypeScript 5, Vite 8, Tailwind CSS 3, React Router 7, Supabase JS, Clerk, Chart.js, Editor.js, Framer Motion, Resend, Playwright. No commercial licences are required for any part of the stack, all dependencies are open source, and the build pipeline is reproducible from a clean checkout with <code>npm ci</code>.</p>
+
+<h3>6.5 Cost record and financial evidence</h3>
+<p><b>Cost discipline:</b> the estate is deliberately concentrated on free or low tiers, with capability built in-house rather than bought. The clearest example is analytics, replacing a paid third-party session-recording service with an owned stack on infrastructure already being paid for.</p>
+<table class="compact">
+  <thead><tr><th class="w30">Cost decision</th><th>What was done</th><th class="w25">Financial evidence</th></tr></thead>
+  <tbody>
+    <tr><td>Google Business listing</td><td>Payment was stopped, removing the recurring charge.</td><td>No invoice or spend figure was supplied.</td></tr>
+    <tr><td>Inbound email routing</td><td>Mail was moved to Cloudflare Email Routing with a worker that adds a reply action and falls back to plain forwarding.</td><td>No invoice or comparison figure was supplied.</td></tr>
+    <tr><td>Analytics</td><td>A paid third-party session-recording service was replaced with an owned stack on existing infrastructure.</td><td>No vendor quote or paid invoice was supplied.</td></tr>
+  </tbody>
+</table>
+<p>No audited financial statement, invoice register or provider spend export was made available for this report. Monetary values are therefore not asserted. The three decisions above are the available financial record: each reduced or avoided recurring spend, and none can be stated as an amount without inventing one.</p>
 
 <!-- ============ 7 ============ -->
 <h2 id="s7"><span class="num">07</span> Technical Support</h2>
@@ -865,7 +925,7 @@
 
 <footer>
   <span><b>Coconoto Limited</b> · Web Development · Annual Report 2026</span>
-  <span>Prepared for the Board and Management · December 2026</span>
+  <span>Submitted to the CEO and Management · December 2026</span>
 </footer>
 
 </div>
