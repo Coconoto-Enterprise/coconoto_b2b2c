@@ -333,7 +333,7 @@
     <tr><td>SEO rendering service</td><td>Server-render page bodies so crawlers see real content</td><td><span class="tag">Live</span> 9 pages + blog + legal</td></tr>
     <tr><td>Legal &amp; compliance pages</td><td>Privacy, Terms, Cookie policy as a single source of truth</td><td><span class="tag">Live</span> Server-rendered, consent integrated</td></tr>
     <tr><td>CocoCycle Hub product surface</td><td>Product education section including DrinkEat</td><td><span class="tag">Complete</span> Live and no outstanding work</td></tr>
-    <tr><td>Design workspace (<code>/figma</code>)</td><td>Local-only frame index used for design review</td><td><span class="tag grey">Local only</span> Deliberately excluded from build</td></tr>
+    <tr><td>Design preview workspace (<code>/figma</code>)</td><td>Local-only frame index for previewing design-built product and UI pages while they are in development. It is a preview tool, not the marketplace.</td><td><span class="tag grey">Local only</span> Deliberately excluded from build</td></tr>
   </tbody>
 </table>
 
@@ -356,7 +356,7 @@
 <table class="compact">
   <thead><tr><th class="w25">Item</th><th>Remaining work</th><th class="w25">Blocker</th></tr></thead>
   <tbody>
-    <tr><td>New marketplace redesign (<code>/figma</code>)</td><td>The new marketplace is being built in the design workspace at <code>/figma</code>, which is local-only and excluded from the deployed build. It will replace the old <code>/cococonnect</code> and <code>/shop</code> system.</td><td>Design and engineering</td></tr>
+    <tr><td>New marketplace redesign</td><td>A replacement for the old <code>/cococonnect</code> + <code>/shop</code> system is in redesign and must clear the regulatory, user-flow and security gates before launch. <code>/figma</code> is only a local preview area for product pages in development; it is not the marketplace.</td><td>Design and engineering</td></tr>
     <tr><td>CocoConnect redesign and launch gate</td><td>Redesign is under way. Regulatory compliance, user flow and security must all be signed off before launch. Navigation links were removed in December; product photography and copy are also outstanding.</td><td>Compliance, security and design sign-off</td></tr>
     <tr><td>Checkout payment integration</td><td>The old marketplace captures orders but no payment gateway is wired into the flow. Carries into the redesign.</td><td>Commercial decision</td></tr>
     <tr><td>Funnel-based conversion fixes</td><td>Analytics now records drop-off; the fixes it implies have not been prioritised yet.</td><td>Capacity</td></tr>
@@ -397,7 +397,7 @@
 
 <h3>3.1 CocoConnect marketplace — redesign in progress, not launched</h3>
 <p>CocoConnect was the year's largest single build and is intended to be the platform's commercial centre of gravity: vendors and buyers are separate account types with separate dashboards, and the order record is the shared object between them. <b>It is not a launched product.</b></p>
-<p><b>One system, two addresses.</b> <code>/cococonnect</code> and <code>/shop</code> are the same old marketplace, not two products. <code>/cococonnect</code> is the vendor-and-buyer marketplace; <code>/shop</code> is its storefront. Clerk identity was built for this system and its product catalogue already works, but neither address is a launched, public-facing product. The replacement is being built in the <code>/figma</code> design workspace, which is local-only and excluded from the deployed build.</p>
+<p><b>One system, two addresses.</b> <code>/cococonnect</code> and <code>/shop</code> are the same old marketplace, not two products. <code>/cococonnect</code> is the vendor-and-buyer marketplace; <code>/shop</code> is its storefront. Clerk identity was built for this system and its product catalogue already works, but neither address is a launched, public-facing product. A replacement is in redesign and is not yet built for customers. <code>/figma</code> is a separate local-only preview workspace for product and UI work in development — it is not the marketplace itself.</p>
 <p>The marketplace is currently undergoing a redesign, and management is verifying that everything is in order in three areas before opening it to customers: <b>regulatory compliance, user flow, and security</b>. In December its links were removed from the public navbar, the Services dropdown, the buyer and vendor navigation, both footer menus and the server-rendered crawler navigation, so no visitor is directed to an unfinished product. In December the production routes themselves were removed and now return a real 404; the components remain in the codebase only for the local design workspace.</p>
 <div class="callout"><b>Why this is a deliberate hold, not a delay in delivery.</b> A marketplace handles seller identities, buyer contact details, product listings and order records. Releasing it before the regulatory position, the end-to-end user journey and the security posture are signed off would create obligations the company could not yet meet and would damage trust on the first transaction. Withholding navigation is the cheapest reversible decision; launching early is not.</div>
 <table class="compact">
@@ -801,7 +801,7 @@
 
 <h4>Commercial delivery (Q1–Q2)</h4>
 <ol class="goals" style="counter-reset:g 5">
-  <li><b>Build the new marketplace from <code>/figma</code> and launch it <span class="tag">Revenue</span></b> The redesign replaces the old <code>/cococonnect</code> + <code>/shop</code> system. Clear the three gates first — regulatory compliance, end-to-end user flow for buyers and vendors, and security sign-off — then finish photography and copy and launch with vendor onboarding support. No marketplace route or navigation link is restored before then.</li>
+  <li><b>Build and launch the new marketplace <span class="tag">Revenue</span></b> The redesign replaces the old <code>/cococonnect</code> + <code>/shop</code> system. Clear the three gates first — regulatory compliance, end-to-end user flow for buyers and vendors, and security sign-off — then finish photography and copy and launch with vendor onboarding support. No marketplace route or navigation link is restored before then.</li>
   <li><b>Payment integration in checkout <span class="tag">Revenue</span></b> Close the loop from order capture to settled payment, with reconciliation visible in the operations dashboard.</li>
   <li><b>Conversion work driven by the funnel <span class="tag">Revenue</span></b> Use the analytics now being collected to fix the largest drop-off in the shop journey, and measure the result against the baseline.</li>
   <li><b>Hosting plan uplift <span class="tag blue">Platform</span></b> Remove the function ceiling ahead of the next feature cycle rather than working around it again.</li>
