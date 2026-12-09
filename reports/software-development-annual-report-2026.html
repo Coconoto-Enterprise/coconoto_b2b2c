@@ -247,8 +247,8 @@
     header p.sub{font-size:12.5px;}
     .meta{margin-top:16px;gap:6px 20px;font-size:10.5px;}
     .band{padding:9px 16mm;font-size:10.5px;}
-    main{padding:18px 16mm 12px;}
-    footer{padding:14px 16mm;font-size:9.5px;}
+    main{padding:18px 16mm 8px;}
+    footer{padding:8px 16mm;font-size:9px;}
     h2{font-size:11px;margin:24px 0 10px;padding-bottom:6px;page-break-after:avoid;break-after:avoid;}
     h3{font-size:13.5px;margin:13px 0 4px;}
     h4{font-size:10.5px;margin:10px 0 3px;page-break-after:avoid;break-after:avoid;}
@@ -920,6 +920,47 @@
 <div class="callout warn" style="margin-top:26px">
   <b>Data basis and caveats.</b> Commit counts, line volumes, file counts, route counts, migration counts, bundle and image figures, dependency counts and test results are measured directly from the repository, its migration history and recorded verification runs for the period 1 January – 8 December 2026. Defect and support narratives are drawn from work logs and are representative rather than exhaustive, because no ticketing system was in use. Uptime percentage is not stated as a figure because no monitoring system was in place. Monetary cost figures are <b>not</b> stated because no invoice or provider spend records were made available. The two documented cost decisions are the stopped payment for Google Business and the move to Cloudflare Email Routing for inbound mail.
 </div>
+
+<h3>Appendix: Evidence register</h3>
+<p>The tables and figures in this report were checked against sources that can be re-opened after delivery. Work logs were used for narrative reconstruction, not for calculated figures. Where a number could not be evidenced, the report says so rather than supplying an estimate.</p>
+<table class="compact">
+  <thead><tr><th class="w25">Evidence</th><th>Source</th><th class="w25">What it supports</th></tr></thead>
+  <tbody>
+    <tr><td>Commit history</td><td><code>git log</code> and <code>git diff --shortstat</code> for 2026</td><td>383 commits, line totals, file count and delivery months</td></tr>
+    <tr><td>Build output</td><td><code>npm run build</code> and the generated asset manifest</td><td>Entry bundle size, gzipped size, chunk split and 43 lazy route components</td></tr>
+    <tr><td>Image audit</td><td><code>scripts/optimize-images.mjs --json</code></td><td>117 image sources, 53.8 MB before, 8.4 MB optimised and 96 WebP assets</td></tr>
+    <tr><td>Verification suites</td><td>Scripts in <code>scripts/</code> and their recorded results</td><td>Heatmap, analytics export, funnel mapping and other regression checks</td></tr>
+    <tr><td>Migration history</td><td><code>supabase/migrations/*.sql</code></td><td>30 schema migrations and security lockdown changes</td></tr>
+    <tr><td>Live domain checks</td><td>HTTP header checks and Chromium renders against <code>coconoto.africa</code></td><td>Routes, security headers, 404 behaviour and figure captures</td></tr>
+    <tr><td>Security audit</td><td><code>SECURITY_AUDIT_2026-10-02.md</code></td><td>10 findings, severity classes and closure status</td></tr>
+    <tr><td>Development record</td><td><code>.workbuddy-ai/memory/WORK_LOG.md</code></td><td>Chronological task record and completion history</td></tr>
+  </tbody>
+</table>
+
+<h3>Appendix: How to read the status labels</h3>
+<div class="grid2">
+  <div class="item"><h3>Complete</h3><p>Shipped to production, verified on the live domain, and covered by an automated check where one was practical.</p></div>
+  <div class="item"><h3>Built, not launched</h3><p>Implemented and retained in the codebase, but deliberately withheld from customers and public navigation.</p></div>
+  <div class="item"><h3>Resolved</h3><p>An identified defect or audit finding that was fixed, re-verified and recorded as closed.</p></div>
+  <div class="item"><h3>Local only</h3><p>A development preview or workspace route that is excluded from the deployed build.</p></div>
+  <div class="item"><h3>Open</h3><p>Work still outstanding. It is listed with its blocker or the decision needed to close it.</p></div>
+  <div class="item"><h3>Held</h3><p>Work that is built but intentionally paused behind a launch gate, commercial decision or external dependency.</p></div>
+</div>
+<p>This appendix closes the report by making the evidence trail explicit. It also preserves the distinction that runs through the whole document: a system can be built and verified without being launched, and a decision can be recorded without a monetary figure being invented.</p>
+
+<h3>Appendix: Verification performed for this edition</h3>
+<p>Final checks were run against the source tree used to produce this PDF.</p>
+<table class="compact">
+  <thead><tr><th class="w25">Check</th><th>Method</th><th class="w25">Result</th></tr></thead>
+  <tbody>
+    <tr><td>Report structure</td><td>Count of top-level sections, tables and figures in the HTML source</td><td>10 sections, 14 tables, 6 figures</td></tr>
+    <tr><td>Figure assets</td><td>Chromium render of the local report</td><td>All 6 images loaded</td></tr>
+    <tr><td>Image format</td><td>Sharp metadata for every figure</td><td>All WebP, 1200px maximum width</td></tr>
+    <tr><td>Em dashes</td><td>Plain-text scan of the report source</td><td>0 found</td></tr>
+    <tr><td>Application build</td><td><code>npm run build</code></td><td>Completed</td></tr>
+    <tr><td>Live checks</td><td>HTTP route and header checks on the production domain</td><td>Old routes 404; CSP present</td></tr>
+  </tbody>
+</table>
 
 </main>
 
