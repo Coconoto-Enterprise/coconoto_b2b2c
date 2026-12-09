@@ -173,7 +173,7 @@ export const profiles: Profile[] = [
     firstName: 'Enoch',
     middleName: 'Ayomide',
     lastName: 'Bamigboye',
-    role: 'Software Engineer',
+    role: 'Lead Software Developer',
     email: 'enoch.bamigboye@coconoto.africa',
     personalEmail: 'bamigboyeayomide095@gmail.com',
     phone: '+2349131678833',
