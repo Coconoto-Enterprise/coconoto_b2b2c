@@ -179,7 +179,7 @@ function SignupScreen({
       <div className="relative flex flex-1 items-center justify-center px-6 py-14 sm:px-10 lg:px-[clamp(32px,7vw,100px)] lg:py-[clamp(12px,3.4vh,40px)]">
         <div className="relative w-full max-w-[618px]">
           <Link
-            to="/cococonnect"
+            to="/"
             aria-label="Close"
             className="absolute right-0 top-[7px] flex h-[35px] w-[35px] items-center justify-center text-[#101010] transition-opacity hover:opacity-60"
           >

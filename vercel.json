@@ -4,9 +4,6 @@
     { "source": "/services/:path*", "destination": "/cocotech/:path*", "permanent": true },
     { "source": "/product", "destination": "/cococycle-hub", "permanent": true },
     { "source": "/product/:path*", "destination": "/cococycle-hub/:path*", "permanent": true },
-    { "source": "/marketplace", "destination": "/cococonnect", "permanent": true },
-    { "source": "/marketplace/:path*", "destination": "/cococonnect/:path*", "permanent": true },
-
     { "source": "/figma", "destination": "/", "permanent": true },
     { "source": "/figma/banner", "destination": "/", "permanent": true },
     { "source": "/figma/home", "destination": "/", "permanent": true },
@@ -31,8 +28,6 @@
     { "source": "/about", "destination": "/api/seo?action=page-meta&path=/about" },
     { "source": "/cocotech", "destination": "/api/seo?action=page-meta&path=/cocotech" },
     { "source": "/cococycle-hub", "destination": "/api/seo?action=page-meta&path=/cococycle-hub" },
-    { "source": "/cococonnect", "destination": "/api/seo?action=page-meta&path=/cococonnect" },
-    { "source": "/shop", "destination": "/api/seo?action=page-meta&path=/shop" },
     { "source": "/blog", "destination": "/api/seo?action=page-meta&path=/blog" },
     { "source": "/contact", "destination": "/api/seo?action=page-meta&path=/contact" },
     { "source": "/help-center", "destination": "/api/seo?action=page-meta&path=/help-center" },

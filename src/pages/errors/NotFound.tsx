@@ -63,10 +63,10 @@ export const NotFound = () => {
               </button>
               <span className="text-gray-400">•</span>
               <button
-                onClick={() => navigate('/cococonnect')}
+                onClick={() => navigate('/cococycle-hub')}
                 className="text-[#8CC63F] hover:text-[#7ab32f] underline text-sm font-medium transition-colors"
               >
-                Marketplace
+                Products
               </button>
               <span className="text-gray-400">•</span>
               <button

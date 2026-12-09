@@ -266,8 +266,8 @@ export function VendorSignup() {
 
           {/* Back to Marketplace */}
           <div className="mt-4 text-center">
-            <Link to="/cococonnect" className="text-sm text-gray-500 hover:text-gray-700">
-              ← Back to Marketplace
+            <Link to="/" className="text-sm text-gray-500 hover:text-gray-700">
+              ← Back to Home
             </Link>
           </div>
         </div>

@@ -301,7 +301,7 @@
   <div class="stat alt"><div class="n">−80%</div><div class="l">entry bundle: 546 kB → 110.9 kB raw (162 → 34.5 kB gzip)</div></div>
   <div class="stat"><div class="n">−84%</div><div class="l">image payload: 49.0 MB → 7.8 MB across 90 WebP assets</div></div>
   <div class="stat dark"><div class="n">49 → 0</div><div class="l">dependency vulnerabilities outstanding at year end</div></div>
-  <div class="stat alt"><div class="n">48</div><div class="l">production routes live, all code-split and SEO-rendered</div></div>
+  <div class="stat alt"><div class="n">35</div><div class="l">public routes live after the unlaunched marketplace was removed</div></div>
 </div>
 
 <h3>The year in five sentences</h3>
@@ -324,7 +324,7 @@
   <tbody>
     <tr><td>CocoConnect Marketplace</td><td>Multi-vendor marketplace connecting coconut farmers and processors to buyers</td><td><span class="tag amber">Redesign in progress</span> Held for regulation, user-flow and security review; links removed from navigation</td></tr>
     <tr><td>Public website rebuild</td><td>Full re-implementation of the brand designs across 9 public pages</td><td><span class="tag">Live</span> Rebuilt and server-rendered</td></tr>
-    <tr><td>Shop &amp; checkout flow</td><td>The old marketplace storefront: catalogue → product → checkout → confirmation. Same system as <code>/cococonnect</code>, not a separate product.</td><td><span class="tag amber">Built, not launched</span> Removed from public navigation</td></tr>
+    <tr><td>Shop &amp; checkout flow</td><td>The old marketplace storefront: catalogue → product → checkout → confirmation. Same system as <code>/cococonnect</code>, not a separate product.</td><td><span class="tag amber">Built, not launched</span> Production routes now return 404</td></tr>
     <tr><td>First-party analytics platform</td><td>Replace third-party session recording with owned data</td><td><span class="tag">Live</span> 8 tables, 6-tab dashboard</td></tr>
     <tr><td>Vintage Dashboard (operations)</td><td>Internal console for customers, orders, vendors, accounts and data export</td><td><span class="tag">Live</span> + export engine + Accounts tab</td></tr>
     <tr><td>Tweetit (email operations)</td><td>Internal bulk/custom email composer with sender management</td><td><span class="tag">Live</span> Multi-sender, sent folder, branded templates</td></tr>
@@ -399,7 +399,7 @@
 <h3>3.1 CocoConnect marketplace — redesign in progress, not launched</h3>
 <p>CocoConnect was the year's largest single build and is intended to be the platform's commercial centre of gravity: vendors and buyers are separate account types with separate dashboards, and the order record is the shared object between them. <b>It is not a launched product.</b></p>
 <p><b>One system, two addresses.</b> <code>/cococonnect</code> and <code>/shop</code> are the same old marketplace, not two products. <code>/cococonnect</code> is the vendor-and-buyer marketplace; <code>/shop</code> is its storefront. Clerk identity was built for this system and its product catalogue already works, but neither address is a launched, public-facing product. The replacement is being built in the <code>/figma</code> design workspace, which is local-only and excluded from the deployed build.</p>
-<p>The marketplace is currently undergoing a redesign, and management is verifying that everything is in order in three areas before opening it to customers: <b>regulatory compliance, user flow, and security</b>. In December its links were removed from the public navbar, the Services dropdown, the buyer and vendor navigation, both footer menus and the server-rendered crawler navigation, so no visitor is directed to an unfinished product. The routes are retained for continued work, not advertised to customers.</p>
+<p>The marketplace is currently undergoing a redesign, and management is verifying that everything is in order in three areas before opening it to customers: <b>regulatory compliance, user flow, and security</b>. In December its links were removed from the public navbar, the Services dropdown, the buyer and vendor navigation, both footer menus and the server-rendered crawler navigation, so no visitor is directed to an unfinished product. In December the production routes themselves were removed and now return a real 404; the components remain in the codebase only for the local design workspace.</p>
 <div class="callout"><b>Why this is a deliberate hold, not a delay in delivery.</b> A marketplace handles seller identities, buyer contact details, product listings and order records. Releasing it before the regulatory position, the end-to-end user journey and the security posture are signed off would create obligations the company could not yet meet and would damage trust on the first transaction. Withholding navigation is the cheapest reversible decision; launching early is not.</div>
 <table class="compact">
   <thead><tr><th class="w25">Capability</th><th>What has been built (not yet launched)</th></tr></thead>
@@ -417,7 +417,7 @@
 <h3>3.2 Website development and maintenance</h3>
 <ul>
   <li><b>Nine public pages</b> rebuilt from design: home, About, CocoTech, CocoCycle Hub, Contact, plus the shop, blog, help centre and legal suite.</li>
-  <li><b>48 production routes</b> in the deployed bundle, all code-split (44 lazy components) so no visitor downloads the whole application to read one page. This is a count of routes in the build, not of products open to customers — the marketplace routes are present but unadvertised.</li>
+  <li><b>35 public routes</b> live, all code-split so no visitor downloads the whole application to read one page. The old marketplace routes were removed in December and now return 404; their components are kept only for the local design workspace.</li>
   <li><b>Maintenance rhythm:</b> small production fixes were shipped continuously — copy corrections, layout defects, form validation, spelling, image swaps — many directly in the CMS and therefore invisible in the commit count. That invisible work is a real share of the year.</li>
   <li><b>Redirect hygiene:</b> old slugs permanently redirected (308) rather than handled client-side, so link equity is preserved and no user hits a blank route.</li>
 </ul>
@@ -437,7 +437,7 @@
 
 <h3>3.4 Other digital products and platforms</h3>
 <ul>
-  <li><b>Shop &amp; checkout (old marketplace, not launched)</b> — five-route storefront with order capture and a branded confirmation and failure path. Part of the same system as <code>/cococonnect</code>; excluded from public navigation pending the redesign.</li>
+  <li><b>Shop &amp; checkout (old marketplace, not launched)</b> — five-route storefront with order capture and a branded confirmation and failure path. Part of the same system as <code>/cococonnect</code>; production routes return 404 pending the redesign.</li>
   <li><b>Blog platform</b> — public publishing surface with guest interaction, used for SEO and thought leadership.</li>
   <li><b>Help centre</b> — self-service support content, reducing load on direct channels.</li>
   <li><b>Branded transactional email</b> — five customer-facing templates (waitlist, product enquiry, machine enquiry, contact, booking) plus internal notification templates, all on the white palm lockup.</li>
@@ -507,6 +507,10 @@
     <tr><td>CORS origin reflection with credentials</td><td><span class="tag grey">Low</span></td><td><span class="tag">Mitigated</span> SameSite cookie policy</td></tr>
   </tbody>
 </table>
+<div class="callout warn">
+  <p><b>Rate limiting</b> caps how many login attempts an address can make in a window, so passwords can't be brute-forced at speed. Currently open.</p>
+  <p><b>CSP (Content Security Policy)</b> is a browser instruction saying which scripts, styles and frames a page may load. It limits damage if malicious code gets injected. Along with frame protection, also open.</p>
+</div>
 <p><b>Structural change behind the fixes:</b> privileged access no longer relies on a browser flag. Admin endpoints now require a signed, httpOnly session issued at login, and every PII table carries explicit row-level security with the anon role revoked. Dependency posture moved from 49 known vulnerabilities to zero.</p>
 
 <h3>4.5 Database management and backups</h3>
@@ -775,7 +779,7 @@
     </tr>
     <tr>
       <td>Open security backlog</td>
-      <td>Rate limiting on admin login and CSP/security headers remain unresolved from the October audit.</td>
+      <td>Rate limiting (capping login attempts per address) and CSP/frame protection (restricting what scripts and frames the browser may load) remain unresolved from the October audit.</td>
       <td>Close both in Q1. They are small, bounded pieces of work with disproportionate risk reduction.</td>
     </tr>
   </tbody>
@@ -798,7 +802,7 @@
 
 <h4>Commercial delivery (Q1–Q2)</h4>
 <ol class="goals" style="counter-reset:g 5">
-  <li><b>Build the new marketplace from <code>/figma</code> and launch it <span class="tag">Revenue</span></b> The redesign replaces the old <code>/cococonnect</code> + <code>/shop</code> system. Clear the three gates first — regulatory compliance, end-to-end user flow for buyers and vendors, and security sign-off — then finish photography and copy and launch with vendor onboarding support. No marketplace navigation link is restored before then.</li>
+  <li><b>Build the new marketplace from <code>/figma</code> and launch it <span class="tag">Revenue</span></b> The redesign replaces the old <code>/cococonnect</code> + <code>/shop</code> system. Clear the three gates first — regulatory compliance, end-to-end user flow for buyers and vendors, and security sign-off — then finish photography and copy and launch with vendor onboarding support. No marketplace route or navigation link is restored before then.</li>
   <li><b>Payment integration in checkout <span class="tag">Revenue</span></b> Close the loop from order capture to settled payment, with reconciliation visible in the operations dashboard.</li>
   <li><b>Conversion work driven by the funnel <span class="tag">Revenue</span></b> Use the analytics now being collected to fix the largest drop-off in the shop journey, and measure the result against the baseline.</li>
   <li><b>Hosting plan uplift <span class="tag blue">Platform</span></b> Remove the function ceiling ahead of the next feature cycle rather than working around it again.</li>

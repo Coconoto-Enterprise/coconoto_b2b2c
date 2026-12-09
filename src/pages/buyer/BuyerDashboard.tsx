@@ -231,7 +231,7 @@ export function BuyerDashboard() {
             Sign Out
           </Button>
           <Button asChild variant="ghost" size="sm" className="w-full justify-center text-emerald-700 hover:text-emerald-800">
-            <Link to="/cococonnect">Browse Marketplace</Link>
+            <Link to="/cococycle-hub">Browse Products</Link>
           </Button>
         </SidebarFooter>
       </Sidebar>
@@ -475,7 +475,7 @@ function EmptyOrders() {
           </p>
         </div>
         <Button asChild>
-          <Link to="/cococonnect">
+          <Link to="/cococycle-hub">
             Browse Products
             <ArrowRight className="h-4 w-4" />
           </Link>
@@ -807,8 +807,8 @@ function BecomeSellerTab({
               </Link>
             </Button>
             <Button asChild variant="outline">
-              <Link to="/cococonnect">
-                Browse Marketplace
+              <Link to="/cococycle-hub">
+                Browse Products
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>

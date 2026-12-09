@@ -787,7 +787,6 @@ const SPA_ROUTES = [
   '/tweetit', '/tweetit-dashboard',
   '/profile', '/profile/links',
   '/sso-callback', '/auth-complete',
-  '/shop/checkout', '/shop/order-confirmed',
 ];
 
 const isSpaRoute = (path) => {
@@ -797,7 +796,7 @@ const isSpaRoute = (path) => {
   // Pattern matches — routes with params
   if (p.startsWith('/blog-editor/')) return true;
   if (p.startsWith('/profile/')) return true;
-  if (p.startsWith('/shop/product/')) return true;
+  // /shop/* is the old unlaunched marketplace — every path under it 404s.
   return false;
 };
 

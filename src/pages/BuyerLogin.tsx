@@ -136,7 +136,7 @@ function LoginScreen({
       {/* ── Right form panel ───────────────────────────────────────────── */}
       <div className="relative flex flex-1 items-center justify-center px-6 py-16 sm:px-10 lg:py-[clamp(16px,5vh,64px)]">
         <Link
-          to="/cococonnect"
+          to="/"
           aria-label="Close"
           className="absolute right-8 top-6 text-[#101010] transition-opacity hover:opacity-60"
         >
@@ -321,7 +321,7 @@ function ClerkLogin() {
   const bridgeAttempted = useRef(false);
 
   const returnTo = searchParams.get('returnTo');
-  const exitTo = safeReturnTo(returnTo, '/cococonnect');
+  const exitTo = safeReturnTo(returnTo, '/');
 
   /**
    * Trades whatever Clerk session is live for the marketplace cookie. Returns
@@ -586,7 +586,7 @@ function PasswordLogin() {
   const [submitAttempted, setSubmitAttempted] = useState(false);
 
   const returnTo = searchParams.get('returnTo');
-  const exitTo = safeReturnTo(returnTo, '/cococonnect');
+  const exitTo = safeReturnTo(returnTo, '/');
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();

@@ -362,7 +362,7 @@ export default function HomeSections({ withImages = false }: { withImages?: bool
                 side by side and must match; on mobile the content decides. */}
             <div className="flex h-auto flex-col rounded-[10px] bg-[#F9F8F8] p-[20px] lg:h-[382px]">
               <p className="font-montserrat text-[16px] font-semibold text-[#17AD10]">
-                Coco-Connect Marketplace
+                Marketplace — coming soon
               </p>
               <h3 className="mt-[14px] font-montserrat text-[24px] font-semibold leading-[29px] text-[#4F2616]">
                 Buy. Sell. Connect. Grow.
@@ -388,10 +388,10 @@ export default function HomeSections({ withImages = false }: { withImages?: bool
                   where the card is a fixed 382px and the button belongs on the
                   bottom edge. */}
               <Link
-                to="/cococonnect"
+                to="/cococycle-hub"
                 className="group mt-8 inline-flex h-[44px] w-fit items-center gap-[10px] rounded-[15px] bg-[#17AD10] px-[30px] font-lora text-[16px] font-medium text-white transition-colors hover:bg-[#167911] lg:mt-auto"
               >
-                Explore Marketplace
+                Explore Products
                 <LongArrow className="w-[24px]" />
               </Link>
             </div>
@@ -400,7 +400,7 @@ export default function HomeSections({ withImages = false }: { withImages?: bool
             <div>
               <div className="h-auto rounded-[10px] bg-[#F8F8F8] p-[20px] lg:h-[382px]">
                 <h3 className="font-montserrat text-[16px] font-semibold text-black">
-                  Popular on the marketplace
+                  Popular products
                 </h3>
 
                 <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-[18px] sm:grid-cols-4 sm:gap-[13px]">
@@ -611,16 +611,16 @@ export default function HomeSections({ withImages = false }: { withImages?: bool
             </div>
 
             {/* A stacked pair of buttons is a phone-only problem to solve: below
-                `sm` "Learn About Us" is dropped and "Explore Marketplace"
+                `sm` "Learn About Us" is dropped and "Explore Products"
                 centres, so the band reads as one clear call to action. From 640px
                 up the design's pair is back — left-aligned inside the stacked
                 column, and centred once the band goes side-by-side at `lg`. */}
             <div className="flex w-full flex-wrap items-center justify-center gap-[12px] sm:w-auto sm:justify-start">
               <Link
-                to="/cococonnect"
+                to="/cococycle-hub"
                 className="flex h-[40px] items-center justify-center rounded-[15px] bg-white px-[30px] font-lora text-[16px] font-medium text-[#101010] transition-colors hover:bg-neutral-100"
               >
-                Explore Marketplace
+                Explore Products
               </Link>
               <Link
                 to="/about"

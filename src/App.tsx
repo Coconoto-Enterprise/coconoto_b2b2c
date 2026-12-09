@@ -28,7 +28,6 @@ import {
   BlogHome,
   BlogDetail,
   BlogEditor,
-  Marketplace,
   VendorLogin,
   VendorSignup,
   VendorDashboard,
@@ -46,10 +45,6 @@ import {
   Contact,
   FigmaBanner,
   FigmaIndex,
-  Shop,
-  ShopProduct,
-  ShopCheckout,
-  ShopConfirmed,
   SsoCallback,
   AuthComplete,
 } from './lazyComponents';
@@ -164,14 +159,9 @@ function App() {
               and it is what the sitemap should advertise. */}
           <Route path="/cocotech/*" element={<Cocotech />} />
           <Route path="/cococycle-hub/*" element={<CococycleHub />} />
-          <Route path="/cococonnect" element={<Marketplace />} />
-
-          {/* Coco-connect shop — the Figma frames: Desktop 41 (+ Frame 110 hero),
-              Desktop 49, the checkout form and the confirmation screen. */}
-          <Route path="/shop" element={<Shop />} />
-          <Route path="/shop/product/:slug" element={<ShopProduct />} />
-          <Route path="/shop/checkout" element={<ShopCheckout />} />
-          <Route path="/shop/order-confirmed" element={<ShopConfirmed />} />
+          {/* The old marketplace (`/cococonnect` + `/shop`) is not launched.
+              Its routes are deliberately absent so both paths fall through to
+              the 404 catch-all. */}
           <Route path="/contact" element={<Contact />} />
           {/* /login and /signup were the old site-wide auth frames. The Figma
               sign-in/sign-up screens ARE the CoCo-Connect auth now, so those
@@ -204,7 +194,6 @@ function App() {
               because React Router ranks by specificity, not source order. */}
           <Route path="/services/*" element={<LegacyRedirect to="/cocotech" />} />
           <Route path="/product/*" element={<LegacyRedirect to="/cococycle-hub" />} />
-          <Route path="/marketplace/*" element={<LegacyRedirect to="/cococonnect" />} />
 
           {/* ── Local-only Figma workspace ──────────────────────────────────
               The frame index and decorative banner strip are development
