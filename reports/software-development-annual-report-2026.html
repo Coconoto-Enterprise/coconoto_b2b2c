@@ -360,7 +360,7 @@
   <li><div><b>Vintage Dashboard export engine</b>: XLSX, CSV, JSON and PDF export built by hand with no third-party library, plus the 8 analytics datasets folded into the same modal. <span class="who">10/10 verification checks pass.</span></div></li>
   <li><div><b>Identity layer</b>: Clerk with Google SSO, 5 DNS records, headless password reset, session bridge to the marketplace cookie. <span class="who">All flows exercised on the deployed domain.</span></div></li>
   <li><div><b>Legal &amp; consent</b>: Privacy Policy expanded from 32 characters of placeholder to 11,279 characters; Terms from a 4-section stub to 19 real sections; cookie policy and opt-out control added.</div></li>
-  <li><div><b>Security remediation</b>: 10 audit findings triaged, 9 closed including all 4 criticals, admin session signed and httpOnly, PII tables locked, CSP and frame protection deployed. <span class="who">Anonymous <code>/api/data</code> now returns 401.</span></div></li>
+  <li><div><b>Security remediation</b>: 10 audit findings triaged, all 10 closed including all 4 criticals, admin session signed and httpOnly, PII tables locked, rate limiting, CSP and frame protection deployed. <span class="who">Anonymous <code>/api/data</code> now returns 401.</span></div></li>
   <li><div><b>Error handling</b>: branded 404 and 500 pages with catch-all routing replacing blank screens.</div></li>
   <li><div><b>Continuous integration</b>: GitHub Actions pipeline on every push and pull request. <span class="who">Audit, typecheck, 3 suites, build.</span></div></li>
 </ul>
@@ -372,7 +372,6 @@
     <tr><td>CocoConnect full redesign and launch gate</td><td><code>/cococonnect</code> and <code>/shop</code> are the same marketplace. A full redesign and development is under way under <code>/cococonnect</code>; it will retain the old <code>/shop</code> functionality and add more. Regulatory compliance, end-to-end user flow and security must all be signed off before launch; product photography and final copy are also outstanding. Both old routes now return 404. <code>/figma</code> is only a local preview workspace, not the marketplace.</td><td>Compliance, security and engineering</td></tr>
     <tr><td>Checkout payment integration</td><td>The old marketplace captures orders but no payment gateway is wired into the flow. Carries into the redesign.</td><td>Commercial decision</td></tr>
     <tr><td>Funnel-based conversion fixes</td><td>Analytics now records drop-off; the fixes it implies have not been prioritised yet.</td><td>Capacity</td></tr>
-    <tr><td>Security hardening backlog</td><td><b>Rate limiting</b> (capping repeated login attempts so passwords cannot be guessed at speed) remains open. CSP and frame protection were deployed in December and are no longer outstanding.</td><td>Capacity</td></tr>
   </tbody>
 </table>
 
@@ -526,13 +525,13 @@
     <tr><td>Blog content writable by anon key</td><td><span class="tag amber">High</span></td><td><span class="tag">Resolved</span> Admin-scoped policies</td></tr>
     <tr><td>Commenter name and email exposed publicly</td><td><span class="tag amber">High</span></td><td><span class="tag">Resolved</span> Column-level restriction</td></tr>
     <tr><td>Analytics endpoint accepted unbounded batches</td><td><span class="tag grey">Medium</span></td><td><span class="tag">Resolved</span> Payload and rate limits</td></tr>
-    <tr><td>No rate limiting on admin login</td><td><span class="tag grey">Medium</span></td><td><span class="tag amber">Open</span> Backlog</td></tr>
+    <tr><td>No rate limiting on admin login</td><td><span class="tag grey">Medium</span></td><td><span class="tag">Resolved</span> Rate limits deployed in December</td></tr>
     <tr><td>Missing CSP and frame protection headers</td><td><span class="tag grey">Medium</span></td><td><span class="tag">Resolved</span> Headers deployed in December</td></tr>
     <tr><td>CORS origin reflection with credentials</td><td><span class="tag grey">Low</span></td><td><span class="tag">Mitigated</span> SameSite cookie policy</td></tr>
   </tbody>
 </table>
-<div class="callout warn">
-  <p><b>Rate limiting</b> caps how many login attempts an address can make in a window, so passwords can't be brute-forced at speed. Currently open.</p>
+<div class="callout">
+  <p><b>Rate limiting</b> caps how many login attempts an address can make in a window, so passwords can't be brute-forced at speed. Deployed in December across authentication endpoints.</p>
   <p><b>CSP (Content Security Policy)</b> is a browser instruction saying which scripts, styles and frames a page may load. It limits damage if malicious code gets injected. Deployed in December together with frame protection (<code>X-Frame-Options</code>, <code>frame-ancestors</code>) and nosniff / referrer / permissions headers.</p>
 </div>
 <p><b>Structural change behind the fixes:</b> privileged access no longer relies on a browser flag. Admin endpoints now require a signed, httpOnly session issued at login, and every PII table carries explicit row-level security with the anon role revoked. Dependency posture moved from 49 known vulnerabilities to zero.</p>
@@ -667,7 +666,7 @@
 <p>No ticketing system was in use during 2026, so issue counts cannot be stated as a precise figure without inventing one. What can be stated accurately is the shape of the load and the resolution record.</p>
 <div class="stats">
   <div class="stat"><div class="n">15</div><div class="l">substantive defects logged and resolved in Section 4.2</div></div>
-  <div class="stat alt"><div class="n">10</div><div class="l">security findings triaged, 9 closed in-year</div></div>
+  <div class="stat alt"><div class="n">10</div><div class="l">security findings triaged and closed in-year</div></div>
   <div class="stat dark"><div class="n">7</div><div class="l">verification suites maintained as regression cover</div></div>
   <div class="stat"><div class="n">~1</div><div class="l">working day typical turnaround on reported production defects</div></div>
 </div>
@@ -801,11 +800,6 @@
       <td>CocoConnect is in redesign and deliberately withheld from navigation while regulatory compliance, user flow and security are verified. Identity flows additionally cannot be fully tested locally because keys are domain-locked.</td>
       <td>Give each gate an owner and a dated sign-off; restore navigation only after all three are cleared.</td>
     </tr>
-    <tr>
-      <td>Open security backlog</td>
-      <td>Rate limiting on authentication endpoints remains unresolved from the October audit. CSP and frame protection were deployed in December.</td>
-      <td>Close rate limiting in Q1. It is a small, bounded piece of work with disproportionate risk reduction.</td>
-    </tr>
   </tbody>
 </table>
 
@@ -820,12 +814,11 @@
   <li><b>Monitoring and alerting <span class="tag blue">Risk</span></b> Uptime checks, error tracking and a performance budget reported to a shared channel, so availability becomes a measured figure rather than an assertion.</li>
   <li><b>Staging environment and separated data <span class="tag blue">Risk</span></b> A second Supabase project and a preview deployment per pull request. Ends the practice of testing against production data.</li>
   <li><b>Automated database migrations <span class="tag blue">Risk</span></b> Supabase CLI wired into CI so schema changes are applied by pipeline, not by hand, with a documented rollback path.</li>
-  <li><b>Close the remaining security item <span class="tag blue">Risk</span></b> Rate limiting on all authentication endpoints. CSP, frame protection and supporting headers were deployed in December.</li>
   <li><b>Backup restore drill <span class="tag blue">Risk</span></b> One documented quarterly restore, timed and recorded, to convert an assumption into a control.</li>
 </ol>
 
 <h4>Commercial delivery (Q1–Q2)</h4>
-<ol class="goals" style="counter-reset:g 5">
+<ol class="goals" style="counter-reset:g 4">
   <li><b>Finish and launch the CocoConnect redesign <span class="tag">Revenue</span></b> The full redesign is being built under <code>/cococonnect</code> and will keep everything <code>/shop</code> had, plus more. Clear the three gates first: regulatory compliance, end-to-end user flow for buyers and vendors, and security sign-off; then finish photography and copy and launch with vendor onboarding support. No marketplace route or navigation link is restored before then.</li>
   <li><b>Payment integration in checkout <span class="tag">Revenue</span></b> Close the loop from order capture to settled payment, with reconciliation visible in the operations dashboard.</li>
   <li><b>Conversion work driven by the funnel <span class="tag">Revenue</span></b> Use the analytics now being collected to fix the largest drop-off in the shop journey, and measure the result against the baseline.</li>
@@ -833,7 +826,7 @@
 </ol>
 
 <h4>Platform and team (Q2–Q3)</h4>
-<ol class="goals" style="counter-reset:g 9">
+<ol class="goals" style="counter-reset:g 8">
   <li><b>Second engineer and documented runbooks <span class="tag blue">Risk</span></b> Reduce the bus factor from one. Runbooks for deploy, rollback, restore, incident and vendor access.</li>
   <li><b>Support ticketing and service levels <span class="tag blue">Operations</span></b> A shared queue with categories, so response time and recurring issues become measurable and reportable.</li>
   <li><b>Accessibility and performance budgets in CI <span class="tag">Quality</span></b> Fail the build when bundle size or accessibility regressions cross a threshold, the same way type errors already fail it.</li>
@@ -841,7 +834,7 @@
 </ol>
 
 <h4>Growth (Q3–Q4)</h4>
-<ol class="goals" style="counter-reset:g 13">
+<ol class="goals" style="counter-reset:g 12">
   <li><b>Vendor growth tooling <span class="tag">Growth</span></b> Seller performance view, listing quality checks and bulk product import, the features that make onboarding the tenth vendor easier than the first.</li>
   <li><b>Customer accounts and repeat purchase <span class="tag">Growth</span></b> Order history, saved details and reorder, built on the identity layer already in place.</li>
   <li><b>Content and SEO consolidation <span class="tag">Growth</span></b> Turn the blog and help centre into an acquisition channel with structured data, internal linking and measured organic performance.</li>
