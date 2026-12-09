@@ -524,7 +524,7 @@
 
 <h3>4.1 System uptime and availability</h3>
 <p>The platform ran on managed infrastructure (Vercel edge network, Supabase Postgres, Cloudflare DNS) for the full year. No extended outage was escalated to the department, and no customer-facing incident required a rollback of a release. Availability was therefore continuous in practical terms.</p>
-<div class="callout warn"><b>Measurement gap.</b> Uptime is asserted from operational experience, not from a monitoring system, because none is in place. The exact percentage for the year must be read from the Vercel and Cloudflare dashboards and attached as an appendix. Closing this gap, synthetic uptime checks with alerting, is recommendation 4 in Section 9.</div>
+<div class="callout warn"><b>Measurement gap.</b> No measured uptime percentage is stated because no monitoring system was in place during 2026. Provider dashboards show platform status, but they are not a measured application availability figure and cannot be used to reconstruct a verified annual percentage. Closing this gap with synthetic uptime checks and alerting is recommendation 4 in Section 9.</div>
 
 <h3>4.2 Bugs identified and resolved</h3>
 <p>Defects below are the substantive ones: each caused a visible failure, data error or blocked user journey, and each was fixed and re-verified rather than patched over.</p>
@@ -710,16 +710,15 @@
 <p>Stack: React 19, TypeScript 5, Vite 8, Tailwind CSS 3, React Router 7, Supabase JS, Clerk, Chart.js, Editor.js, Framer Motion, Resend, Playwright. No commercial licences are required for any part of the stack, all dependencies are open source, and the build pipeline is reproducible from a clean checkout with <code>npm ci</code>.</p>
 
 <h3>6.5 Cost record and financial evidence</h3>
-<p><b>Cost discipline:</b> the estate is deliberately concentrated on free or low tiers, with capability built in-house rather than bought. The clearest example is analytics, replacing a paid third-party session-recording service with an owned stack on infrastructure already being paid for.</p>
+<p><b>Cost discipline:</b> the estate is deliberately concentrated on free or low tiers, with capability built in-house rather than bought. The two cost decisions below are the only financial actions supplied for this report.</p>
 <table class="compact">
   <thead><tr><th class="w30">Cost decision</th><th>What was done</th><th class="w25">Financial evidence</th></tr></thead>
   <tbody>
     <tr><td>Google Business listing</td><td>Payment was stopped, removing the recurring charge.</td><td>No invoice or spend figure was supplied.</td></tr>
     <tr><td>Inbound email routing</td><td>Mail was moved to Cloudflare Email Routing with a worker that adds a reply action and falls back to plain forwarding.</td><td>No invoice or comparison figure was supplied.</td></tr>
-    <tr><td>Analytics</td><td>A paid third-party session-recording service was replaced with an owned stack on existing infrastructure.</td><td>No vendor quote or paid invoice was supplied.</td></tr>
   </tbody>
 </table>
-<p>No audited financial statement, invoice register or provider spend export was made available for this report. Monetary values are therefore not asserted. The three decisions above are the available financial record: each reduced or avoided recurring spend, and none can be stated as an amount without inventing one.</p>
+<p>No audited financial statement, invoice register or provider spend export was made available for this report. Monetary values are therefore not asserted. The two decisions above are the available financial record. Both reduced or avoided recurring spend, and neither can be stated as an amount without inventing one.</p>
 
 <!-- ============ 7 ============ -->
 <h2 id="s7"><span class="num">07</span> Technical Support</h2>
@@ -953,7 +952,7 @@
 <table class="compact">
   <thead><tr><th class="w25">Check</th><th>Method</th><th class="w25">Result</th></tr></thead>
   <tbody>
-    <tr><td>Report structure</td><td>Count of top-level sections, tables and figures in the HTML source</td><td>10 sections, 14 tables, 6 figures</td></tr>
+    <tr><td>Report structure</td><td>Count of top-level sections, tables and figures in the HTML source</td><td>10 sections, 16 tables, 6 figures</td></tr>
     <tr><td>Figure assets</td><td>Chromium render of the local report</td><td>All 6 images loaded</td></tr>
     <tr><td>Image format</td><td>Sharp metadata for every figure</td><td>All WebP, 1200px maximum width</td></tr>
     <tr><td>Em dashes</td><td>Plain-text scan of the report source</td><td>0 found</td></tr>
