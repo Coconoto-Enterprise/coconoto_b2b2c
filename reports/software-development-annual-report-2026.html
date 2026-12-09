@@ -211,6 +211,18 @@
   .toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent;}
   .toc a:hover{border-bottom-color:var(--lime);}
 
+  /* ---------- figures ---------- */
+  .figures{
+    display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 8px;
+  }
+  .figure{
+    border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper);
+  }
+  .figure img{display:block;width:100%;height:142px;object-fit:cover;object-position:top center;}
+  .figure figcaption{font-size:11px;color:var(--muted);padding:7px 10px 8px;line-height:1.4;}
+  .figure.wide{grid-column:1 / -1;}
+  .figure.wide img{height:210px;object-position:center 28%;}
+
   /* ---------- signature ---------- */
   .sign{
     margin-top:36px;border-top:2px solid var(--line);padding-top:20px;
@@ -235,7 +247,8 @@
     .band,footer{padding-left:20mm;padding-right:20mm;}
     h2{page-break-after:avoid;break-after:avoid;}
     h3,h4{page-break-after:avoid;break-after:avoid;}
-    .stat,.item,ol.goals li,tr,.callout,.chart{page-break-inside:avoid;break-inside:avoid;}
+    .stat,.item,ol.goals li,tr,.callout,.chart,.figure{page-break-inside:avoid;break-inside:avoid;}
+    .figures{page-break-inside:avoid;break-inside:avoid;}
     table{page-break-inside:auto;}
     tr{page-break-inside:avoid;}
     thead{display:table-header-group;}
@@ -260,7 +273,7 @@
   <p class="sub">A complete account of the software, platforms, infrastructure and support delivered for Coconoto Limited during 2026: what was built, what it cost in effort, what broke, what was fixed, and what comes next.</p>
   <div class="meta">
     <span><b>Reporting period:</b> 1 January – 8 December 2026</span>
-    <span><b>Prepared by:</b> Bamigboye Enoch · H.O.V</span>
+    <span><b>Prepared by:</b> Bamigboye Enoch</span>
     <span><b>Department:</b> Software Development &amp; Technology</span>
     <span><b>Basis:</b> repository history, work logs, live verification</span>
   </div>
@@ -419,6 +432,13 @@
   <li><b>Maintenance rhythm:</b> small production fixes were shipped continuously: copy corrections, layout defects, form validation, spelling and image swaps, many directly in the CMS and therefore invisible in the commit count. That invisible work is a real share of the year.</li>
   <li><b>Redirect hygiene:</b> old slugs permanently redirected (308) rather than handled client-side, so link equity is preserved and no user hits a blank route.</li>
 </ul>
+<div class="figures">
+  <figure class="figure"><img src="figures/home-hero.webp" alt="Coconoto homepage hero on the live site"><figcaption>Figure 1: The rebuilt homepage, captured from the live production site in December 2026.</figcaption></figure>
+  <figure class="figure"><img src="figures/cocotech-page.webp" alt="CocoTech equipment page on the live site"><figcaption>Figure 2: CocoTech product education, including real equipment photography.</figcaption></figure>
+  <figure class="figure"><img src="figures/cococycle-hub-page.webp" alt="CocoCycle Hub hero on the live site"><figcaption>Figure 3: CocoCycle Hub, the redesigned circular-products surface.</figcaption></figure>
+  <figure class="figure"><img src="figures/about-page.webp" alt="About page on the live site"><figcaption>Figure 4: The About page uses the shared navigation and brand system.</figcaption></figure>
+  <figure class="figure wide"><img src="figures/team-photograph.webp" alt="Coconoto team at an agriculture exhibition"><figcaption>Figure 5: The company story section connects the platform to the people and partners behind it.</figcaption></figure>
+</div>
 
 <h3>3.3 Internal company software and digital tools</h3>
 <table class="compact">
@@ -620,7 +640,7 @@
     <tr><td>Google Cloud</td><td>OAuth consent for Google sign-in</td><td>Free; app published out of test mode</td></tr>
   </tbody>
 </table>
-<p><b>Cost discipline:</b> the estate is deliberately concentrated on free or low tiers, with capability built in-house rather than bought. The clearest example is analytics, replacing a paid third-party session-recording service with an owned stack on infrastructure already being paid for.</p>
+<p><b>Cost discipline:</b> the estate is deliberately concentrated on free or low tiers, with capability built in-house rather than bought. The clearest example is analytics, replacing a paid third-party session-recording service with an owned stack on infrastructure already being paid for. Two further cost decisions are on record. Payment for the Google Business listing was stopped, removing that recurring charge. Inbound mail was moved to Cloudflare Email Routing as a cost-saving measure, with a worker delivering messages to the inbox and adding a reply action without a paid mail-routing service. Monetary amounts are not stated because no invoice or provider spend record was available for this report.</p>
 
 <h3>6.3 Cloud services and infrastructure</h3>
 <ul>
@@ -837,7 +857,7 @@
 </div>
 
 <div class="callout warn" style="margin-top:26px">
-  <b>Data basis and caveats.</b> Commit counts, line volumes, file counts, route counts, migration counts, bundle and image figures, dependency counts and test results are measured directly from the repository, its migration history and recorded verification runs for the period 1 January – 8 December 2026. Defect and support narratives are drawn from work logs and are representative rather than exhaustive, because no ticketing system was in use. Uptime percentage, hosting cost and subscription spend are <b>not</b> stated here as figures because they are held in provider dashboards rather than in the codebase; they should be attached as an appendix before this report is circulated.
+  <b>Data basis and caveats.</b> Commit counts, line volumes, file counts, route counts, migration counts, bundle and image figures, dependency counts and test results are measured directly from the repository, its migration history and recorded verification runs for the period 1 January – 8 December 2026. Defect and support narratives are drawn from work logs and are representative rather than exhaustive, because no ticketing system was in use. Uptime percentage is not stated as a figure because no monitoring system was in place. Monetary cost figures are <b>not</b> stated because no invoice or provider spend records were made available. The two documented cost decisions are the stopped payment for Google Business and the move to Cloudflare Email Routing for inbound mail.
 </div>
 
 </main>
