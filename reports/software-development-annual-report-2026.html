@@ -279,7 +279,7 @@
   </div>
 </header>
 
-<div class="band">Scope: <b>coconoto.africa</b> public website · CocoConnect marketplace · shop &amp; checkout · customer and vendor portals · internal operations dashboards · identity, email, analytics and cloud infrastructure</div>
+<div class="band">Scope: <b>coconoto.africa</b> public website · internal operations dashboards · identity, email, analytics and cloud infrastructure</div>
 
 <main>
 
@@ -311,8 +311,8 @@
   <div class="stat"><div class="n">11<small>/12</small></div><div class="l">serverless functions deployed against the platform ceiling</div></div>
 </div>
 <div class="stats">
-  <div class="stat alt"><div class="n">−80%</div><div class="l">entry bundle: 546 kB → 110.9 kB raw (162 → 34.5 kB gzip)</div></div>
-  <div class="stat"><div class="n">−84%</div><div class="l">image payload: 49.0 MB → 7.8 MB across 90 WebP assets</div></div>
+  <div class="stat alt"><div class="n">−69%</div><div class="l">entry bundle: 546 kB → 168.8 kB raw (162 → 51.7 kB gzip)</div></div>
+  <div class="stat"><div class="n">−84%</div><div class="l">image payload: 53.8 MB → 8.4 MB across 117 image sources</div></div>
   <div class="stat dark"><div class="n">49 → 0</div><div class="l">dependency vulnerabilities outstanding at year end</div></div>
   <div class="stat alt"><div class="n">35</div><div class="l">public routes live after the unlaunched marketplace was removed</div></div>
 </div>
@@ -353,9 +353,10 @@
 <h3>2.2 Projects completed</h3>
 <p>Completed means shipped to production, verified on the live domain, and covered by an automated check where one was practical.</p>
 <ul class="delivered">
+  <li><div><b>Complete development documentation</b>: started in December 2026. All dated work logs were consolidated into one chronological record, with a curated index and a rule that every completed task is recorded. <span class="who">28 logs combined into one working record.</span></div></li>
   <li><div><b>Public website rebuild</b>: 9 pages implemented from design, six inconsistent navigation bars consolidated into one, brand green unified site-wide. <span class="who">Verified on live domain, all routes 200.</span></div></li>
   <li><div><b>SEO server-rendering</b>: crawlers were indexing empty page shells; body HTML is now injected server-side with a crawlable 11-link nav, real 308 redirects and correct <code>index, follow</code> headers. <span class="who">22 pages indexed, up from 17; 26 URLs in sitemap.</span></div></li>
-  <li><div><b>Performance programme</b>: immutable caching on hashed assets, vendor chunk splitting, 44 lazy-loaded route components, image re-encoding. <span class="who">−80% entry bundle, −84% image payload.</span></div></li>
+  <li><div><b>Performance programme</b>: immutable caching on hashed assets, vendor chunk splitting, 43 lazy-loaded route components, image re-encoding. <span class="who">−69% entry bundle, −84% image payload.</span></div></li>
   <li><div><b>First-party analytics</b>: Clarity removed, owned stack deployed with consent gate and export. <span class="who">8 tables, 3 views, 2 RPC counters, 6 dashboard tabs.</span></div></li>
   <li><div><b>Vintage Dashboard export engine</b>: XLSX, CSV, JSON and PDF export built by hand with no third-party library, plus the 8 analytics datasets folded into the same modal. <span class="who">10/10 verification checks pass.</span></div></li>
   <li><div><b>Identity layer</b>: Clerk with Google SSO, 5 DNS records, headless password reset, session bridge to the marketplace cookie. <span class="who">All flows exercised on the deployed domain.</span></div></li>
@@ -466,6 +467,7 @@
   <li><b>Branded transactional email</b>: five customer-facing templates (waitlist, product enquiry, machine enquiry, contact, booking) plus internal notification templates, all on the white palm lockup.</li>
   <li><b>Design workspace</b>: an internal frame index retained for review only, explicitly excluded from the production build so test artwork never reaches customers.</li>
 </ul>
+<figure class="figure wide"><img src="figures/blog-page.webp" alt="Coconoto blog page with search, topic filters and article cards"><figcaption>Figure 6: The blog publishing surface, with search, topic filters, author attribution and article cards.</figcaption></figure>
 
 <!-- ============ 4 ============ -->
 <h2 id="s4"><span class="num">04</span> Technical Performance</h2>
@@ -500,14 +502,14 @@
 
 <h3>4.3 System performance improvements</h3>
 <div class="stats">
-  <div class="stat"><div class="n">546 → 111</div><div class="l">kB entry bundle, raw</div></div>
-  <div class="stat alt"><div class="n">162 → 34.5</div><div class="l">kB entry bundle, gzipped (−79%)</div></div>
-  <div class="stat dark"><div class="n">49.0 → 7.8</div><div class="l">MB total image payload</div></div>
-  <div class="stat"><div class="n">44</div><div class="l">route components lazy-loaded</div></div>
+  <div class="stat"><div class="n">546 → 169</div><div class="l">kB entry bundle, raw</div></div>
+  <div class="stat alt"><div class="n">162 → 51.7</div><div class="l">kB entry bundle, gzipped (−68%)</div></div>
+  <div class="stat dark"><div class="n">53.8 → 8.4</div><div class="l">MB total image payload</div></div>
+  <div class="stat"><div class="n">43</div><div class="l">route components lazy-loaded</div></div>
 </div>
 <ul>
   <li><b>Bundle:</b> vendor chunk splitting plus route-level code splitting removed the single monolithic entry point; first paint no longer waits on dashboards and editors the visitor will never open.</li>
-  <li><b>Assets:</b> 103 images re-encoded to WebP at quality 80 with transparency preserved, a 41 MB reduction with no visible quality loss.</li>
+  <li><b>Assets:</b> the December audit covered 117 image sources and found a 53.8 MB payload reducible to 8.4 MB at quality 80 with transparency preserved. 96 WebP assets are already in the source tree. Report figures use the same quality 80 WebP standard.</li>
   <li><b>Caching:</b> immutable, long-lived cache headers on hashed assets so repeat visits load from disk; the HTML shell stays short-lived so deploys still propagate.</li>
   <li><b>Rendering:</b> server-injected body HTML means the first meaningful paint contains real content rather than an empty root node.</li>
   <li><b>Function count:</b> folding Cloudflare analytics into the visitor-tracking endpoint brought the deployment from the 12-function ceiling to 11, restoring one slot of headroom.</li>
