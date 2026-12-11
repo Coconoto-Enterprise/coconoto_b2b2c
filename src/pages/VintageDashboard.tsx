@@ -1019,13 +1019,15 @@ const VintageDashboard: React.FC = () => {
         </nav>
       </div>
 
-      {/* Desktop Navigation - Centered */}
+      {/* Desktop Navigation — full width */}
       <div className="hidden md:block bg-white border-b border-gray-200/80 sticky top-0 z-30">
-        <div className="px-2 sm:px-4 lg:px-5">
+        <div className="px-1 sm:px-2">
           {/* 11 tabs wrapped onto two or three lines on tablet widths. Let the
-              strip scroll horizontally instead so the bar stays one row tall. */}
+              strip scroll horizontally instead so the bar stays one row tall.
+              `justify-between` spreads the tabs across the full viewport instead
+              of leaving a dead gutter either side of a centred strip. */}
           <nav
-            className="flex justify-start lg:justify-center gap-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex w-full justify-between gap-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             aria-label="Tabs"
           >
             {[
