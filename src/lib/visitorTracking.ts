@@ -186,10 +186,16 @@ let flushTimer: ReturnType<typeof setTimeout> | null = null;
 const FLUSH_INTERVAL_MS = 4000;  // flush every 4 seconds
 const MAX_QUEUE_SIZE = 15;       // or when queue hits 15 events
 
-function queueEvent(data: Record<string, unknown>): void {
+/**
+ * Returns true only when the event actually entered the queue. Callers use the
+ * return value to tell "recorded" apart from "dropped because the visitor had
+ * not accepted the banner yet" — a distinction the old void signature threw
+ * away, which is what silently lost the landing page view.
+ */
+function queueEvent(data: Record<string, unknown>): boolean {
   // Last line of defence: even if a caller forgets to check consent, no event
   // enters the pipeline after opting out.
-  if (!hasAnalyticsConsent() || isAnalyticsPreview()) return;
+  if (!hasAnalyticsConsent() || isAnalyticsPreview()) return false;
   eventQueue.push(data);
   touchSession();
 
@@ -198,6 +204,7 @@ function queueEvent(data: Record<string, unknown>): void {
   } else if (!flushTimer) {
     flushTimer = setTimeout(flushQueue, FLUSH_INTERVAL_MS);
   }
+  return true;
 }
 
 export function flushQueue(): void {
@@ -228,6 +235,15 @@ function sendBeacon(data: Record<string, unknown>): void {
 
 // ── Tracking state ─────────────────────────────────────────────────────────
 let sessionStarted = false;
+// Whether session_start actually reached the queue. A visitor who lands before
+// accepting the banner has this false: startSession() ran, but queueEvent()
+// dropped the event. startSession() is called a second time on consent, and
+// that second call must not be a no-op.
+let sessionStartRecorded = false;
+// Whether the current path's page_view reached the queue. Same trap: the
+// landing page view is dropped pre-consent and nothing re-fires it, because
+// the VisitorTracker effect is keyed on pathname and pathname never changes.
+let landingViewRecorded = false;
 let currentPath = '';
 let currentPathEnteredAt = 0;
 let maxScrollDepth = 0;
@@ -324,9 +340,9 @@ export function startSession(path: string): void {
   pageCount = 1;
   eventSeq = 0;
 
-  if (!sessionStarted) {
-    sessionStarted = true;
-    queueEvent({
+  sessionStarted = true;
+  if (!sessionStartRecorded) {
+    sessionStartRecorded = queueEvent({
       type: 'session_start',
       sessionId,
       path,
@@ -373,20 +389,47 @@ export function trackPageChange(path: string): void {
   currentPathEnteredAt = Date.now();
   maxScrollDepth = 0;
   pageCount++;
-
+  landingViewRecorded = false;
   firePageView(path);
   logSessionEvent('navigation', { to: path, funnelStage: getFunnelStage(path) });
 }
 
-function firePageView(path: string): void {
+/**
+ * The visitor accepted the banner after the page had already loaded.
+ *
+ * Everything the mount pass tried to record was dropped by the consent guard
+ * in queueEvent — session_start, the landing page_view, and the navigation
+ * timeline entry — and nothing re-fires them, because neither effect in
+ * VisitorTracker re-runs (pathname has not changed). Left alone, the visitor
+ * shows up in the dashboard with resize/visibility events only and
+ * "No page views", which is exactly what session s_mxjd7d7v7 was.
+ *
+ * Safe to call more than once: session_start is only queued while
+ * sessionStartRecorded is false, and the page view only while the current path
+ * has none.
+ */
+export function resumeAfterConsent(path: string): void {
+  if (!isTrackable(path)) return;
+  // Re-runs the parts of session start that the consent guard swallowed, and
+  // re-arms scroll/mouse sampling (both starters are idempotent).
+  startSession(path);
+  if (!landingViewRecorded) {
+    firePageView(path);
+    logSessionEvent('navigation', { to: path, funnelStage: getFunnelStage(path) });
+  }
+}
+
+function firePageView(path: string): boolean {
   const sessionId = getSessionId();
-  queueEvent({
+  const queued = queueEvent({
     type: 'page_view',
     sessionId,
     path,
     title: document.title || null,
     funnelStage: getFunnelStage(path),
   });
+  if (queued) landingViewRecorded = true;
+  return queued;
 }
 
 function firePageExit(path: string, exitType: string): void {
@@ -439,6 +482,11 @@ function stopTrackingOnOptOut(): void {
   eventQueue.length = 0;
   if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
   sessionStarted = false;
+  // Consent was withdrawn, so nothing has been recorded for this session. If
+  // the visitor re-accepts later, the next startSession() must record
+  // session_start again rather than assume it already did.
+  sessionStartRecorded = false;
+  landingViewRecorded = false;
 }
 
 if (typeof window !== 'undefined') {

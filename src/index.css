@@ -1,12 +1,40 @@
 @import url('https://fonts.googleapis.com/css2?family=Gelasio:wght@400;700&family=Inter:wght@400;500;600;700&family=Lora:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Open+Sans:wght@600;700&family=Quicksand:wght@400;500;600&display=swap');
 
+/* Figma uses Coolvetica for headings and bold copy. It is a commercial font,
+ * so it is loaded from the local machine when installed; the stack falls back
+ * to Helvetica/Arial, which keeps the same tight geometric proportions. */
+@font-face {
+  font-family: 'Coolvetica';
+  src: local('Coolvetica'), local('Coolvetica Regular');
+  font-weight: 400 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Coolvetica';
+  src: local('Coolvetica Bold'), local('Coolvetica-Bold');
+  font-weight: 600 900;
+  font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  /* Light-only site. `color-scheme: light` on the root is the CSS half of the
+     opt-out declared in index.html: it tells the browser that form controls,
+     scrollbars and the canvas are light, so a phone's force-dark mode has
+     nothing to invert. Without it, Android Chrome could repaint the white hero
+     as black while leaving the brand greens untouched. */
+  :root {
+    color-scheme: light;
+    background-color: #ffffff;
+  }
+
   html {
     scroll-behavior: smooth;
+    background-color: #ffffff;
   }
 
   * {
@@ -14,7 +42,7 @@
   }
 
   body {
-    @apply font-inter text-gray-900 bg-white;
+    @apply font-montserrat text-gray-900 bg-white;
   }
 
   input,
@@ -30,21 +58,34 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-gelasio font-bold;
+    @apply font-display font-bold;
+  }
+}
+
+/* ── Site-wide Figma typography ─────────────────────────────────────────────
+ * Large / bold copy is Coolvetica; everything else is Montserrat. These
+ * overrides replace the legacy Lora / Inter / Gelasio utilities so a page
+ * cannot drift back to the old faces just because it still carries an old
+ * `font-lora` or `font-inter` class.
+ * ------------------------------------------------------------------------- */
+@layer utilities {
+  .font-lora,
+  .font-inter,
+  .font-gelasio,
+  .font-open-sans,
+  .font-quicksand {
+    font-family: theme('fontFamily.montserrat') !important;
+  }
+
+  .font-semibold,
+  .font-bold,
+  .font-extrabold,
+  .font-black {
+    font-family: theme('fontFamily.display') !important;
   }
 }
 
 @layer components {
-  .figma-about .font-montserrat {
-    @apply font-inter;
-  }
-
-  .figma-about h1.font-montserrat,
-  .figma-about h2.font-montserrat,
-  .figma-about h3.font-montserrat {
-    @apply font-gelasio;
-  }
-
   .btn-dark {
     @apply whitespace-nowrap bg-black text-white rounded-full py-3 px-6 text-base font-medium capitalize hover:bg-gray-900 transition;
   }
@@ -92,35 +133,35 @@
 
 /* Typography - Blog specific only */
 #editorjs h1 {
-  @apply font-gelasio text-5xl font-bold leading-snug !important;
+  @apply font-display text-5xl font-bold leading-snug !important;
 }
 
 #editorjs h2 {
-  @apply font-gelasio text-4xl font-bold leading-normal md:text-3xl !important;
+  @apply font-display text-4xl font-bold leading-normal md:text-3xl !important;
 }
 
 #editorjs h3 {
-  @apply font-gelasio text-3xl font-bold leading-loose md:text-2xl !important;
+  @apply font-display text-3xl font-bold leading-loose md:text-2xl !important;
 }
 
 #editorjs h4 {
-  @apply font-gelasio text-2xl font-bold !important;
+  @apply font-display text-2xl font-bold !important;
 }
 
 .blog-page-content h1 {
-  @apply font-gelasio text-5xl font-bold leading-snug !important;
+  @apply font-display text-5xl font-bold leading-snug !important;
 }
 
 .blog-page-content h2 {
-  @apply font-gelasio text-4xl font-bold leading-normal md:text-3xl !important;
+  @apply font-display text-4xl font-bold leading-normal md:text-3xl !important;
 }
 
 .blog-page-content h3 {
-  @apply font-gelasio text-3xl font-bold leading-loose md:text-2xl !important;
+  @apply font-display text-3xl font-bold leading-loose md:text-2xl !important;
 }
 
 .blog-page-content h4 {
-  @apply font-gelasio text-2xl font-bold !important;
+  @apply font-display text-2xl font-bold !important;
 }
 
 #editorjs a,

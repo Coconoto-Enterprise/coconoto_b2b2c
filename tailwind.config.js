@@ -36,6 +36,11 @@ export default {
   theme: {
     extend: {
       fontFamily: {
+        // Figma typography: Coolvetica for large / bold copy, Montserrat for
+        // everything else. Coolvetica is loaded from the local system when it
+        // is installed; the Helvetica/Arial fallback keeps the same geometric
+        // proportions until the font file is supplied.
+        display: ['Coolvetica', '"Helvetica Neue"', 'Helvetica', 'Arial', 'sans-serif'],
         inter: ['Inter', 'sans-serif'],
         gelasio: ['Gelasio', 'serif'],
         lora: ['Lora', 'serif'],

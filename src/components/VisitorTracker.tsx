@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { CONSENT_EVENT } from '../lib/analyticsConsent';
 import {
   startSession,
+  resumeAfterConsent,
   trackPageChange,
   trackClick,
   trackMouseMove,
@@ -36,10 +37,12 @@ export default function VisitorTracker() {
   }, []);
 
   // ── Consent granted after page load ────────────────────────────────────
-  // Analytics is opt-in. If the visitor accepts from the banner, start the
-  // session right away rather than waiting for a reload.
+  // Analytics is opt-in. If the visitor accepts from the banner, everything
+  // the mount pass queued was already dropped by the consent guard, so this
+  // has to re-record session_start AND the landing page view — pathname does
+  // not change, so the route-change effect below never re-runs.
   useEffect(() => {
-    const onConsent = () => startSession(pathname);
+    const onConsent = () => resumeAfterConsent(pathname);
     window.addEventListener(CONSENT_EVENT, onConsent);
     return () => window.removeEventListener(CONSENT_EVENT, onConsent);
     // eslint-disable-next-line react-hooks/exhaustive-deps
