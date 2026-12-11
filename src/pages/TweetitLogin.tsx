@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Mail, Lock, ArrowLeft, Loader2, Sparkles, ShieldCheck, Send, Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { Mail, Lock, ArrowLeft, Loader2, ShieldCheck, Send, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import BrandMark from '../components/BrandMark';
 
 const TweetitLogin: React.FC = () => {
@@ -99,51 +99,49 @@ const TweetitLogin: React.FC = () => {
             <span className="hidden sm:inline">Back to Coconoto</span>
             <span className="sm:hidden">Back</span>
           </button>
-          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-700">
-            <Send className="h-3.5 w-3.5" />
+          <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-gray-400">
             Tweetit Email Portal
-          </div>
+          </span>
         </div>
       </header>
 
       <div className="flex-1 flex items-center justify-center px-4 py-10 sm:py-16">
         <div className="max-w-5xl w-full grid lg:grid-cols-2 gap-10 items-center">
-          {/* Branding panel */}
-          <div className="hidden lg:flex flex-col gap-8">
-            <div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-700">
-                <Sparkles className="h-3.5 w-3.5" />
-                Welcome back
-              </div>
-              <h1 className="mt-5 text-4xl sm:text-5xl font-black text-gray-900 leading-tight tracking-tight">
-                Sign in to <span className="text-emerald-600">Tweetit</span>.
-              </h1>
-              <p className="mt-4 text-base text-gray-600 max-w-md leading-relaxed">
-                Compose, track, and send branded emails from your Coconoto mailbox.
-                One dashboard, every campaign.
-              </p>
-            </div>
+          {/* Branding panel — type and rules only. The capsule badges, the
+              green highlight on "Tweetit" and the pastel icon tiles were all
+              decoration standing in for hierarchy. */}
+          <div className="hidden lg:flex flex-col">
+            <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-gray-400">
+              Coconoto Mail
+            </p>
+            <h1 className="mt-4 text-4xl font-semibold leading-[1.1] tracking-tight text-gray-900 sm:text-5xl">
+              Sign in to Tweetit.
+            </h1>
+            <p className="mt-5 max-w-md text-base leading-relaxed text-gray-500">
+              Compose, track, and send branded emails from your Coconoto mailbox.
+              One dashboard, every campaign.
+            </p>
 
-            <ul className="space-y-3 text-sm">
-              <li className="flex items-start gap-3 rounded-2xl bg-white/70 backdrop-blur-sm border border-emerald-100 p-4 shadow-sm">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white">
-                  <ShieldCheck className="h-4 w-4" />
-                </span>
+            <dl className="mt-10 divide-y divide-gray-200/80 border-t border-gray-200/80">
+              <div className="flex items-start gap-3 py-4">
+                <ShieldCheck className="mt-0.5 h-4 w-4 flex-shrink-0 text-gray-400" />
                 <div>
-                  <p className="font-semibold text-gray-900">Secure mailbox access</p>
-                  <p className="text-gray-600">Encrypted sessions, scoped to Coconoto staff only.</p>
+                  <dt className="text-sm font-medium text-gray-900">Secure mailbox access</dt>
+                  <dd className="mt-0.5 text-sm text-gray-500">
+                    Encrypted sessions, scoped to Coconoto staff only.
+                  </dd>
                 </div>
-              </li>
-              <li className="flex items-start gap-3 rounded-2xl bg-white/70 backdrop-blur-sm border border-emerald-100 p-4 shadow-sm">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white">
-                  <Send className="h-4 w-4" />
-                </span>
+              </div>
+              <div className="flex items-start gap-3 py-4">
+                <Send className="mt-0.5 h-4 w-4 flex-shrink-0 text-gray-400" />
                 <div>
-                  <p className="font-semibold text-gray-900">Branded templates</p>
-                  <p className="text-gray-600">Customer and team templates ready in one click.</p>
+                  <dt className="text-sm font-medium text-gray-900">Branded templates</dt>
+                  <dd className="mt-0.5 text-sm text-gray-500">
+                    Customer and team templates ready in one click.
+                  </dd>
                 </div>
-              </li>
-            </ul>
+              </div>
+            </dl>
           </div>
 
           {/* Form panel */}
