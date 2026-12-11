@@ -1102,7 +1102,7 @@ const VintageDashboard: React.FC = () => {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-xs font-medium text-gray-500">{label}</span>
-                    <Icon className="h-4 w-4 flex-shrink-0 text-gray-300" />
+                    <Icon className="h-4 w-4 flex-shrink-0 text-gray-500" />
                   </div>
                   <p className="mt-2 text-2xl font-semibold tracking-tight text-gray-900">{value}</p>
                 </div>
