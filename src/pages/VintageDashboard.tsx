@@ -29,7 +29,7 @@ import AnalyticsPanel from '../components/AnalyticsPanel';
 import VisitorAnalyticsPanel from '../components/VisitorAnalyticsPanel';
 import TeamPanel from '../components/admin/TeamPanel';
 import ExportDataModal from '../components/admin/ExportDataModal';
-import Logo from '../assets/Logo_1.png';
+import BrandMark from '../components/BrandMark';
 
 interface Email {
   id: string;
@@ -922,13 +922,13 @@ const VintageDashboard: React.FC = () => {
               >
                 <Menu className="h-5 w-5" />
               </button>
-              {/* Logo_1.png is a 760×121 wordmark (6.28:1). The old h-24 w-24 box
-                  letterboxed it into a ~96×15px smudge. Height only, width follows. */}
-              <img
-                src={Logo}
-                alt="Coconoto"
-                className="h-5 sm:h-8 lg:h-9 w-auto object-contain flex-shrink-0"
-              />
+              {/* Emblem only. The full 6.28:1 wordmark needed 226px of a 64px
+                  header and had to be shrunk to 20px on mobile to clear the
+                  buttons, which is what made it look squeezed. */}
+              <BrandMark size="md" />
+              <span className="text-sm font-semibold tracking-tight text-gray-900 flex-shrink-0">
+                Vintage
+              </span>
               <span className="hidden sm:inline-flex items-center rounded-full bg-emerald-700/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-800 flex-shrink-0">
                 Admin
               </span>

@@ -12,12 +12,11 @@ import {
   Check,
   Loader2,
   ChevronDown,
-  Sparkles,
 } from 'lucide-react';
 import { SentEmailsList } from '../components/admin/SentEmailsList';
 import EmailUsersPanel from '../components/admin/EmailUsersPanel';
 import { getAllSenderConfigs, getMailUsers, EmailSenderConfig, MailUser } from '../services/emailConfigService';
-import Logo from '../assets/Logo_1.png';
+import BrandMark from '../components/BrandMark';
 
 interface TweetitUser {
   id: string;
@@ -275,20 +274,13 @@ const TweetitDashboard: React.FC = () => {
               >
                 <Menu className="h-5 w-5" />
               </button>
-              {/* Logo_1.png is a 760×121 wordmark (6.28:1). Forcing it into a
-                  square box (`h-12 w-12` + object-contain) letterboxed it down
-                  to ~48×8px. Give it height only and let the width follow. */}
-              <img
-                src={Logo}
-                alt="Coconoto"
-                className="hidden md:block h-7 lg:h-9 xl:h-10 w-auto object-contain flex-shrink-0"
-              />
+              {/* Emblem instead of the 6.28:1 wordmark, which needed ~230px of
+                  the header and pushed the actions on narrow screens. */}
+              <BrandMark size="md" className="hidden md:inline-flex" />
               {/* Badge + title sit side by side, on one line. */}
               <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
-                <span className="hidden sm:inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 lg:px-2.5">
-                  <Sparkles className="h-3 w-3" />
-                  Tweetit
-                </span>
+                {/* The chip duplicated "Email Center" next to the emblem. The
+                    emblem carries the brand; the title names the product. */}
                 <h2 className="min-w-0 truncate text-base font-bold leading-tight tracking-tight text-gray-900 lg:text-lg xl:text-xl">
                   Email Center
                 </h2>

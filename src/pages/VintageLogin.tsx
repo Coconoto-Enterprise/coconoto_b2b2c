@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff, Loader2, Lock, ShieldCheck } from 'lucide-react';
-import Logo from '../assets/Logo_1.png';
+import BrandMark from '../components/BrandMark';
 
 const VintageLogin: React.FC = () => {
   const [password, setPassword] = useState('');
@@ -68,16 +68,16 @@ const VintageLogin: React.FC = () => {
 
       <main className="flex flex-1 items-center justify-center px-4 py-10 sm:py-14">
         <div className="w-full max-w-sm">
-          {/* Wordmark sits at its own aspect ratio; the old 80×80 emoji tile
-              letterboxed the 6.28:1 logo down to a few pixels tall. */}
-          <div className="mb-8 flex flex-col items-center text-center">
-            <img src={Logo} alt="Coconoto" className="h-9 w-auto object-contain" />
-            <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#6F4A32]/60">
-              Heritage Portal
-            </p>
-          </div>
-
           <div className="rounded-2xl border border-[#6F4A32]/10 bg-white p-7 shadow-[0_18px_45px_-25px_rgba(31,22,17,0.35)] sm:p-8">
+            {/* The emblem sits inside the card: floating above it, the badge read
+                as a detached logo rather than the head of the form. */}
+            <div className="mb-6 flex flex-col items-center text-center">
+              <BrandMark size="xl" />
+              <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#6F4A32]/55">
+                Coconoto
+              </p>
+            </div>
+
             <h1 className="font-display text-2xl font-bold tracking-tight text-[#1f1611]">
               Vintage access
             </h1>
