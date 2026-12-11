@@ -422,13 +422,14 @@ const VintageDashboard: React.FC = () => {
     return `${day}/${month}/${year}, ${hours}:${minutes}:${seconds}`;
   };
 
+  // One accent per meaning: green for finished, red for failed, neutral for
+  // everything still in flight. The old blue / yellow / purple set turned every
+  // table into a colour wheel and made "pending" look like an alarm.
   const getStatusColor = (status: string) => {
     switch (status?.toLowerCase()) {
-      case 'delivered': case 'completed': return 'text-green-600 bg-green-100';
-      case 'sent': case 'pending': return 'text-blue-600 bg-blue-100';
-      case 'bounced': case 'cancelled': return 'text-red-600 bg-red-100';
-      case 'processing': return 'text-yellow-600 bg-yellow-100';
-      default: return 'text-gray-600 bg-gray-100';
+      case 'delivered': case 'completed': return 'capitalize text-emerald-800 bg-emerald-700/10';
+      case 'bounced': case 'cancelled': case 'failed': return 'capitalize text-red-700 bg-red-50';
+      default: return 'capitalize text-gray-600 bg-gray-100';
     }
   };
 
@@ -1080,85 +1081,35 @@ const VintageDashboard: React.FC = () => {
         {activeTab === 'overview' && (
           <div className="space-y-6 sm:space-y-8">
             {/* Stats Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
-              <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-100 text-center">
-                <div className="flex flex-col items-center gap-3">
-                  <div className="bg-green-100 p-2 rounded-lg">
-                    <Calendar className="h-5 w-5 sm:h-6 sm:w-6 text-green-600" />
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
+              {[
+                { label: 'DrinkEat', value: allData.bookEventRequests?.length || 0, Icon: Calendar },
+                { label: 'Product Orders', value: allData.productOrders?.length || 0, Icon: ShoppingCart },
+                { label: 'Husk Sales', value: allData.huskSaleRequests?.length || 0, Icon: ShoppingCart },
+                { label: 'Waitlist', value: allData.waitlist?.length || 0, Icon: Users },
+                { label: 'Contact', value: allData.serviceContacts?.length || 0, Icon: Mail },
+                {
+                  label: 'Total',
+                  value: Object.values(allData).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0),
+                  Icon: BarChart3,
+                },
+              ].map(({ label, value, Icon }) => (
+                <div
+                  key={label}
+                  className="rounded-xl border border-gray-200/70 bg-white px-4 py-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-xs font-medium text-gray-500">{label}</span>
+                    <Icon className="h-4 w-4 flex-shrink-0 text-gray-300" />
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="text-xl sm:text-2xl font-bold text-gray-900">{allData.bookEventRequests?.length || 0}</h3>
-                    <p className="text-xs sm:text-sm text-gray-600">DrinkEat</p>
-                  </div>
+                  <p className="mt-2 text-2xl font-semibold tracking-tight text-gray-900">{value}</p>
                 </div>
-              </div>
-
-              <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-100 text-center">
-                <div className="flex flex-col items-center gap-3">
-                  <div className="bg-purple-100 p-2 rounded-lg">
-                    <ShoppingCart className="h-5 w-5 sm:h-6 sm:w-6 text-purple-600" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="text-xl sm:text-2xl font-bold text-gray-900">{allData.productOrders?.length || 0}</h3>
-                    <p className="text-xs sm:text-sm text-gray-600">Product Orders</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-100 text-center">
-                <div className="flex flex-col items-center gap-3">
-                  <div className="bg-cyan-100 p-2 rounded-lg">
-                    <ShoppingCart className="h-5 w-5 sm:h-6 sm:w-6 text-cyan-600" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="text-xl sm:text-2xl font-bold text-gray-900">{allData.huskSaleRequests?.length || 0}</h3>
-                    <p className="text-xs sm:text-sm text-gray-600">Husk Sales</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-100 text-center">
-                <div className="flex flex-col items-center gap-3">
-                  <div className="bg-orange-100 p-2 rounded-lg">
-                    <Users className="h-5 w-5 sm:h-6 sm:w-6 text-orange-600" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="text-xl sm:text-2xl font-bold text-gray-900">{allData.waitlist?.length || 0}</h3>
-                    <p className="text-xs sm:text-sm text-gray-600">Waitlist</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-100 text-center">
-                <div className="flex flex-col items-center gap-3">
-                  <div className="bg-pink-100 p-2 rounded-lg">
-                    <Mail className="h-5 w-5 sm:h-6 sm:w-6 text-pink-600" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="text-xl sm:text-2xl font-bold text-gray-900">{allData.serviceContacts?.length || 0}</h3>
-                    <p className="text-xs sm:text-sm text-gray-600">Contact</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-100 text-center">
-                <div className="flex flex-col items-center gap-3">
-                  <div className="bg-yellow-100 p-2 rounded-lg">
-                    <BarChart3 className="h-5 w-5 sm:h-6 sm:w-6 text-yellow-600" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="text-xl sm:text-2xl font-bold text-gray-900">
-                      {Object.values(allData).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0)}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-gray-600">Total</p>
-                  </div>
-                </div>
-              </div>
+              ))}
             </div>
 
             {/* Recent Activity */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-              <div className="bg-white rounded-lg shadow-sm border border-gray-100">
+              <div className="bg-white rounded-xl border border-gray-200/70 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
                 <div className="px-4 sm:px-6 py-3 sm:py-4 border-b">
                   <h2 className="text-base sm:text-lg font-semibold text-gray-900">Recent DrinkEat</h2>
                 </div>
@@ -1167,7 +1118,7 @@ const VintageDashboard: React.FC = () => {
                     <div key={request?.id || Math.random()} className="p-3 sm:p-4 hover:bg-gray-50 transition-colors">
                       <p className="text-sm font-medium text-gray-900 truncate">{request?.full_name || 'Unknown'}</p>
                       <p className="text-xs sm:text-xs text-gray-500 mt-0.5 line-clamp-2">{request?.event_type || 'Unknown'} • {request?.event_date || 'No date'}</p>
-                      <span className="inline-block mt-2 px-2 py-0.5 text-xs rounded-full bg-green-100 text-green-700">
+                      <span className="inline-block mt-2 px-2 py-0.5 text-xs rounded-full bg-emerald-700/10 text-emerald-800 font-medium">
                         New
                       </span>
                     </div>
@@ -1177,7 +1128,7 @@ const VintageDashboard: React.FC = () => {
                 </div>
               </div>
 
-              <div className="bg-white rounded-lg shadow-sm border border-gray-100">
+              <div className="bg-white rounded-xl border border-gray-200/70 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
                 <div className="px-4 sm:px-6 py-3 sm:py-4 border-b">
                   <h2 className="text-base sm:text-lg font-semibold text-gray-900">Recent Machines</h2>
                 </div>
@@ -1186,7 +1137,7 @@ const VintageDashboard: React.FC = () => {
                     <div key={order?.id || Math.random()} className="p-3 sm:p-4 hover:bg-gray-50 transition-colors">
                       <p className="text-sm font-medium text-gray-900 truncate">{order?.name || 'Unknown'}</p>
                       <p className="text-xs sm:text-xs text-gray-500 mt-0.5">{order?.type || 'Unknown'} × {order?.quantity || 1}</p>
-                      <span className="inline-block mt-2 px-2 py-0.5 text-xs rounded-full bg-blue-100 text-blue-700">
+                      <span className="inline-block mt-2 px-2 py-0.5 text-xs rounded-full bg-gray-100 text-gray-600 font-medium">
                         Pending
                       </span>
                     </div>
@@ -1196,7 +1147,7 @@ const VintageDashboard: React.FC = () => {
                 </div>
               </div>
 
-              <div className="bg-white rounded-lg shadow-sm border border-gray-100">
+              <div className="bg-white rounded-xl border border-gray-200/70 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
                 <div className="px-4 sm:px-6 py-3 sm:py-4 border-b">
                   <h2 className="text-base sm:text-lg font-semibold text-gray-900">Waitlist</h2>
                 </div>
@@ -1205,7 +1156,7 @@ const VintageDashboard: React.FC = () => {
                     <div key={entry?.id || Math.random()} className="p-3 sm:p-4 hover:bg-gray-50 transition-colors">
                       <p className="text-sm font-medium text-gray-900 truncate">{entry?.name || 'Unknown'}</p>
                       <p className="text-xs sm:text-xs text-gray-500 mt-0.5 line-clamp-1">{entry?.company || 'No company'}</p>
-                      <span className="inline-block mt-2 px-2 py-0.5 text-xs rounded-full bg-purple-100 text-purple-700">
+                      <span className="inline-block mt-2 px-2 py-0.5 text-xs rounded-full bg-gray-100 text-gray-600 font-medium">
                         {entry?.account_type || 'User'}
                       </span>
                     </div>
@@ -1223,14 +1174,14 @@ const VintageDashboard: React.FC = () => {
 
         {/* Business Emails Tab */}
         {activeTab === 'business-emails' && (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-100">
+          <div className="bg-white rounded-xl border border-gray-200/70 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
             <div className="px-4 sm:px-6 py-3 sm:py-4 border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <h2 className="text-base sm:text-lg font-semibold text-gray-900">Business Emails ({filterByStatus(businessEmails, statusFilters['business-emails']).length})</h2>
               <div className="flex items-center gap-2">
                 <select
                   value={statusFilters['business-emails']}
                   onChange={e => setStatusFilters({ ...statusFilters, 'business-emails': e.target.value })}
-                  className="border rounded px-3 py-1.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/25 sm:text-sm"
                 >
                   <option value="pending">Pending</option>
                   <option value="processing">Processing</option>
@@ -1239,7 +1190,7 @@ const VintageDashboard: React.FC = () => {
                 </select>
                 <button
                   onClick={() => openExport('businessEmails')}
-                  className="inline-flex items-center gap-1 rounded border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:border-green-500 hover:bg-green-50 hover:text-green-700"
+                  className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50"
                   title="Export this section"
                 >
                   <Download className="h-3.5 w-3.5" />
@@ -1274,7 +1225,7 @@ const VintageDashboard: React.FC = () => {
                     </select>
                     <button 
                       onClick={() => setSelectedEmail(email)}
-                      className="text-green-600 hover:text-green-900 text-xs whitespace-nowrap"
+                      className="text-gray-600 hover:text-gray-900 text-xs whitespace-nowrap"
                     >
                       View
                     </button>
@@ -1293,11 +1244,11 @@ const VintageDashboard: React.FC = () => {
               <table className="w-full">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Subject</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">To</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Subject</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">To</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Status</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Date</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
@@ -1325,7 +1276,7 @@ const VintageDashboard: React.FC = () => {
                       <td className="px-6 py-4">
                         <button 
                           onClick={() => setSelectedEmail(email)}
-                          className="text-green-600 hover:text-green-900 inline-flex items-center gap-1"
+                          className="text-gray-600 hover:text-gray-900 inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs hover:bg-gray-100"
                         >
                           <Eye className="h-4 w-4" />
                           View
@@ -1348,14 +1299,14 @@ const VintageDashboard: React.FC = () => {
 
         {/* Book Event Requests Tab */}
         {activeTab === 'book-events' && (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-100">
+          <div className="bg-white rounded-xl border border-gray-200/70 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
             <div className="px-4 sm:px-6 py-3 sm:py-4 border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <h2 className="text-base sm:text-lg font-semibold text-gray-900">DrinkEat Requests ({filterByStatus(allData.bookEventRequests, statusFilters['book-events']).length})</h2>
               <div className="flex items-center gap-2">
                 <select
                   value={statusFilters['book-events']}
                   onChange={e => setStatusFilters({ ...statusFilters, 'book-events': e.target.value })}
-                  className="border rounded px-3 py-1.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/25 sm:text-sm"
                 >
                   <option value="pending">Pending</option>
                   <option value="processing">Processing</option>
@@ -1364,7 +1315,7 @@ const VintageDashboard: React.FC = () => {
                 </select>
                 <button
                   onClick={() => openExport('bookEventRequests')}
-                  className="inline-flex items-center gap-1 rounded border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:border-green-500 hover:bg-green-50 hover:text-green-700"
+                  className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50"
                   title="Export this section"
                 >
                   <Download className="h-3.5 w-3.5" />
@@ -1395,19 +1346,19 @@ const VintageDashboard: React.FC = () => {
                   <div className="flex items-center gap-1.5 pt-2 border-t flex-wrap">
                     <button 
                       onClick={() => openDetailModal('Event Request Details', request)}
-                      className="text-green-600 hover:text-green-900 text-xs px-2 py-1 rounded hover:bg-green-50"
+                      className="text-gray-600 hover:text-gray-900 text-xs px-2 py-1 rounded hover:bg-gray-100"
                     >
                       View
                     </button>
                     <button 
                       onClick={() => openEditPriceModal('Event Request', request, 'bookEventRequests')}
-                      className="text-blue-600 hover:text-blue-900 text-xs px-2 py-1 rounded hover:bg-blue-50"
+                      className="text-gray-600 hover:text-gray-900 text-xs px-2 py-1 rounded hover:bg-gray-100"
                     >
                       Edit
                     </button>
                     <button 
                       onClick={() => openDeleteModal('Event Request', request, 'bookEventRequests')}
-                      className="text-red-600 hover:text-red-900 text-xs px-2 py-1 rounded hover:bg-red-50"
+                      className="text-gray-500 hover:text-red-600 text-xs px-2 py-1 rounded hover:bg-red-50"
                     >
                       Delete
                     </button>
@@ -1426,14 +1377,14 @@ const VintageDashboard: React.FC = () => {
               <table className="w-full">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Customer</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Event Type</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Event Date</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Guests</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Price</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Customer</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Event Type</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Event Date</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Guests</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Price</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Date</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Status</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
@@ -1458,21 +1409,21 @@ const VintageDashboard: React.FC = () => {
                         <div className="flex items-center gap-2">
                           <button 
                             onClick={() => openDetailModal('Event Request Details', request)}
-                            className="text-green-600 hover:text-green-900 inline-flex items-center gap-1"
+                            className="text-gray-600 hover:text-gray-900 inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs hover:bg-gray-100"
                           >
                             <Eye className="h-4 w-4" />
                             View
                           </button>
                           <button 
                             onClick={() => openEditPriceModal('Event Request', request, 'bookEventRequests')}
-                            className="text-blue-600 hover:text-blue-900 inline-flex items-center gap-1 text-xs"
+                            className="text-gray-500 hover:text-gray-900 inline-flex items-center gap-1 rounded-md p-1.5 hover:bg-gray-100 text-xs"
                             title="Edit Price & Status"
                           >
                             <Edit className="h-4 w-4" />
                           </button>
                           <button 
                             onClick={() => openDeleteModal('Event Request', request, 'bookEventRequests')}
-                            className="text-red-600 hover:text-red-900 inline-flex items-center gap-1 text-xs"
+                            className="text-gray-500 hover:text-red-600 inline-flex items-center gap-1 rounded-md p-1.5 hover:bg-red-50 text-xs"
                             title="Delete Record"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -1498,14 +1449,14 @@ const VintageDashboard: React.FC = () => {
 
         {/* Machine Orders Tab */}
         {activeTab === 'machine-orders' && (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-100">
+          <div className="bg-white rounded-xl border border-gray-200/70 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
             <div className="px-4 sm:px-6 py-3 sm:py-4 border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <h2 className="text-base sm:text-lg font-semibold text-gray-900">Machine Orders ({filterByStatus(allData.machineOrders, statusFilters['machine-orders']).length})</h2>
               <div className="flex items-center gap-2">
                 <select
                   value={statusFilters['machine-orders']}
                   onChange={e => setStatusFilters({ ...statusFilters, 'machine-orders': e.target.value })}
-                  className="border rounded px-3 py-1.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/25 sm:text-sm"
                 >
                   <option value="pending">Pending</option>
                   <option value="processing">Processing</option>
@@ -1514,7 +1465,7 @@ const VintageDashboard: React.FC = () => {
                 </select>
                 <button
                   onClick={() => openExport('machineOrders')}
-                  className="inline-flex items-center gap-1 rounded border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:border-green-500 hover:bg-green-50 hover:text-green-700"
+                  className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50"
                   title="Export this section"
                 >
                   <Download className="h-3.5 w-3.5" />
@@ -1545,19 +1496,19 @@ const VintageDashboard: React.FC = () => {
                   <div className="flex items-center gap-1.5 pt-2 border-t flex-wrap">
                     <button 
                       onClick={() => openDetailModal('Machine Order Details', order)}
-                      className="text-green-600 hover:text-green-900 text-xs px-2 py-1 rounded hover:bg-green-50"
+                      className="text-gray-600 hover:text-gray-900 text-xs px-2 py-1 rounded hover:bg-gray-100"
                     >
                       View
                     </button>
                     <button 
                       onClick={() => openEditPriceModal('Machine Order', order, 'machineOrders')}
-                      className="text-blue-600 hover:text-blue-900 text-xs px-2 py-1 rounded hover:bg-blue-50"
+                      className="text-gray-600 hover:text-gray-900 text-xs px-2 py-1 rounded hover:bg-gray-100"
                     >
                       Edit
                     </button>
                     <button 
                       onClick={() => openDeleteModal('Machine Order', order, 'machineOrders')}
-                      className="text-red-600 hover:text-red-900 text-xs px-2 py-1 rounded hover:bg-red-50"
+                      className="text-gray-500 hover:text-red-600 text-xs px-2 py-1 rounded hover:bg-red-50"
                     >
                       Delete
                     </button>
@@ -1576,14 +1527,14 @@ const VintageDashboard: React.FC = () => {
               <table className="w-full">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Customer</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Machine Type</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Quantity</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Price</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Address</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Customer</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Machine Type</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Quantity</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Price</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Address</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Date</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Status</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
@@ -1608,21 +1559,21 @@ const VintageDashboard: React.FC = () => {
                         <div className="flex items-center gap-2">
                           <button 
                             onClick={() => openDetailModal('Machine Order Details', order)}
-                            className="text-green-600 hover:text-green-900 inline-flex items-center gap-1"
+                            className="text-gray-600 hover:text-gray-900 inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs hover:bg-gray-100"
                           >
                             <Eye className="h-4 w-4" />
                             View
                           </button>
                           <button 
                             onClick={() => openEditPriceModal('Machine Order', order, 'machineOrders')}
-                            className="text-blue-600 hover:text-blue-900 inline-flex items-center gap-1 text-xs"
+                            className="text-gray-500 hover:text-gray-900 inline-flex items-center gap-1 rounded-md p-1.5 hover:bg-gray-100 text-xs"
                             title="Edit Price & Status"
                           >
                             <Edit className="h-4 w-4" />
                           </button>
                           <button 
                             onClick={() => openDeleteModal('Machine Order', order, 'machineOrders')}
-                            className="text-red-600 hover:text-red-900 inline-flex items-center gap-1 text-xs"
+                            className="text-gray-500 hover:text-red-600 inline-flex items-center gap-1 rounded-md p-1.5 hover:bg-red-50 text-xs"
                             title="Delete Record"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -1646,14 +1597,14 @@ const VintageDashboard: React.FC = () => {
 
         {/* Product Orders Tab */}
         {activeTab === 'product-orders' && (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-100">
+          <div className="bg-white rounded-xl border border-gray-200/70 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
             <div className="px-4 sm:px-6 py-3 sm:py-4 border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <h2 className="text-base sm:text-lg font-semibold text-gray-900">Product Orders ({filterByStatus(allData.productOrders, statusFilters['product-orders']).length})</h2>
               <div className="flex items-center gap-2">
                 <select
                   value={statusFilters['product-orders']}
                   onChange={e => setStatusFilters({ ...statusFilters, 'product-orders': e.target.value })}
-                  className="border rounded px-3 py-1.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/25 sm:text-sm"
                 >
                   <option value="pending">Pending</option>
                   <option value="processing">Processing</option>
@@ -1662,7 +1613,7 @@ const VintageDashboard: React.FC = () => {
                 </select>
                 <button
                   onClick={() => openExport('productOrders')}
-                  className="inline-flex items-center gap-1 rounded border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:border-green-500 hover:bg-green-50 hover:text-green-700"
+                  className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50"
                   title="Export this section"
                 >
                   <Download className="h-3.5 w-3.5" />
@@ -1694,19 +1645,19 @@ const VintageDashboard: React.FC = () => {
                   <div className="flex items-center gap-1.5 pt-2 border-t flex-wrap">
                     <button 
                       onClick={() => openDetailModal('Product Order Details', order)}
-                      className="text-green-600 hover:text-green-900 text-xs px-2 py-1 rounded hover:bg-green-50"
+                      className="text-gray-600 hover:text-gray-900 text-xs px-2 py-1 rounded hover:bg-gray-100"
                     >
                       View
                     </button>
                     <button 
                       onClick={() => openEditPriceModal('Product Order', order, 'productOrders')}
-                      className="text-blue-600 hover:text-blue-900 text-xs px-2 py-1 rounded hover:bg-blue-50"
+                      className="text-gray-600 hover:text-gray-900 text-xs px-2 py-1 rounded hover:bg-gray-100"
                     >
                       Edit
                     </button>
                     <button 
                       onClick={() => openDeleteModal('Product Order', order, 'productOrders')}
-                      className="text-red-600 hover:text-red-900 text-xs px-2 py-1 rounded hover:bg-red-50"
+                      className="text-gray-500 hover:text-red-600 text-xs px-2 py-1 rounded hover:bg-red-50"
                     >
                       Delete
                     </button>
@@ -1725,13 +1676,13 @@ const VintageDashboard: React.FC = () => {
               <table className="w-full">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Customer</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Products</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Total Price</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Address</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Customer</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Products</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Total Price</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Address</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Date</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Status</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
@@ -1757,21 +1708,21 @@ const VintageDashboard: React.FC = () => {
                         <div className="flex items-center gap-2">
                           <button 
                             onClick={() => openDetailModal('Product Order Details', order)}
-                            className="text-green-600 hover:text-green-900 inline-flex items-center gap-1"
+                            className="text-gray-600 hover:text-gray-900 inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs hover:bg-gray-100"
                           >
                             <Eye className="h-4 w-4" />
                             View
                           </button>
                           <button 
                             onClick={() => openEditPriceModal('Product Order', order, 'productOrders')}
-                            className="text-blue-600 hover:text-blue-900 inline-flex items-center gap-1 text-xs"
+                            className="text-gray-500 hover:text-gray-900 inline-flex items-center gap-1 rounded-md p-1.5 hover:bg-gray-100 text-xs"
                             title="Edit Price & Status"
                           >
                             <Edit className="h-4 w-4" />
                           </button>
                           <button 
                             onClick={() => openDeleteModal('Product Order', order, 'productOrders')}
-                            className="text-red-600 hover:text-red-900 inline-flex items-center gap-1 text-xs"
+                            className="text-gray-500 hover:text-red-600 inline-flex items-center gap-1 rounded-md p-1.5 hover:bg-red-50 text-xs"
                             title="Delete Record"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -1795,14 +1746,14 @@ const VintageDashboard: React.FC = () => {
 
         {/* Service Contacts Tab */}
         {activeTab === 'service-contacts' && (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-100">
+          <div className="bg-white rounded-xl border border-gray-200/70 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
             <div className="px-4 sm:px-6 py-3 sm:py-4 border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <h2 className="text-base sm:text-lg font-semibold text-gray-900">Contact Messages ({filterByStatus(allData.serviceContacts, statusFilters['service-contacts']).length})</h2>
               <div className="flex items-center gap-2">
                 <select
                   value={statusFilters['service-contacts']}
                   onChange={e => setStatusFilters({ ...statusFilters, 'service-contacts': e.target.value })}
-                  className="border rounded px-3 py-1.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/25 sm:text-sm"
                 >
                   <option value="pending">Pending</option>
                   <option value="processing">Processing</option>
@@ -1811,7 +1762,7 @@ const VintageDashboard: React.FC = () => {
                 </select>
                 <button
                   onClick={() => openExport('serviceContacts')}
-                  className="inline-flex items-center gap-1 rounded border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:border-green-500 hover:bg-green-50 hover:text-green-700"
+                  className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50"
                   title="Export this section"
                 >
                   <Download className="h-3.5 w-3.5" />
@@ -1840,19 +1791,19 @@ const VintageDashboard: React.FC = () => {
                   <div className="flex items-center gap-1.5 pt-2 border-t flex-wrap">
                     <button 
                       onClick={() => openDetailModal('Service Contact Details', contact)}
-                      className="text-green-600 hover:text-green-900 text-xs px-2 py-1 rounded hover:bg-green-50"
+                      className="text-gray-600 hover:text-gray-900 text-xs px-2 py-1 rounded hover:bg-gray-100"
                     >
                       View
                     </button>
                     <button 
                       onClick={() => openEditPriceModal('Service Contact', contact, 'serviceContacts')}
-                      className="text-blue-600 hover:text-blue-900 text-xs px-2 py-1 rounded hover:bg-blue-50"
+                      className="text-gray-600 hover:text-gray-900 text-xs px-2 py-1 rounded hover:bg-gray-100"
                     >
                       Edit
                     </button>
                     <button 
                       onClick={() => openDeleteModal('Service Contact', contact, 'serviceContacts')}
-                      className="text-red-600 hover:text-red-900 text-xs px-2 py-1 rounded hover:bg-red-50"
+                      className="text-gray-500 hover:text-red-600 text-xs px-2 py-1 rounded hover:bg-red-50"
                     >
                       Delete
                     </button>
@@ -1871,13 +1822,13 @@ const VintageDashboard: React.FC = () => {
               <table className="w-full">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Phone</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Message Preview</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Name</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Email</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Phone</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Message Preview</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Date</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Status</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
@@ -1898,21 +1849,21 @@ const VintageDashboard: React.FC = () => {
                         <div className="flex items-center gap-2">
                           <button 
                             onClick={() => openDetailModal('Service Contact Details', contact)}
-                            className="text-green-600 hover:text-green-900 inline-flex items-center gap-1"
+                            className="text-gray-600 hover:text-gray-900 inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs hover:bg-gray-100"
                           >
                             <Eye className="h-4 w-4" />
                             View
                           </button>
                           <button 
                             onClick={() => openEditPriceModal('Service Contact', contact, 'serviceContacts')}
-                            className="text-blue-600 hover:text-blue-900 inline-flex items-center gap-1 text-xs"
+                            className="text-gray-500 hover:text-gray-900 inline-flex items-center gap-1 rounded-md p-1.5 hover:bg-gray-100 text-xs"
                             title="Edit Status"
                           >
                             <Edit className="h-4 w-4" />
                           </button>
                           <button 
                             onClick={() => openDeleteModal('Service Contact', contact, 'serviceContacts')}
-                            className="text-red-600 hover:text-red-900 inline-flex items-center gap-1 text-xs"
+                            className="text-gray-500 hover:text-red-600 inline-flex items-center gap-1 rounded-md p-1.5 hover:bg-red-50 text-xs"
                             title="Delete Record"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -1936,14 +1887,14 @@ const VintageDashboard: React.FC = () => {
 
         {/* Husk Sales Tab */}
         {activeTab === 'husk-sales' && (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-100">
+          <div className="bg-white rounded-xl border border-gray-200/70 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
             <div className="px-4 sm:px-6 py-3 sm:py-4 border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <h2 className="text-base sm:text-lg font-semibold text-gray-900">Husk Sales ({filterByStatus(allData.huskSaleRequests, statusFilters['husk-sales']).length})</h2>
               <div className="flex items-center gap-2">
                 <select
                   value={statusFilters['husk-sales']}
                   onChange={e => setStatusFilters({ ...statusFilters, 'husk-sales': e.target.value })}
-                  className="border rounded px-3 py-1.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/25 sm:text-sm"
                 >
                   <option value="pending">Pending</option>
                   <option value="processing">Processing</option>
@@ -1952,7 +1903,7 @@ const VintageDashboard: React.FC = () => {
                 </select>
                 <button
                   onClick={() => openExport('huskSaleRequests')}
-                  className="inline-flex items-center gap-1 rounded border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:border-green-500 hover:bg-green-50 hover:text-green-700"
+                  className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50"
                   title="Export this section"
                 >
                   <Download className="h-3.5 w-3.5" />
@@ -1985,19 +1936,19 @@ const VintageDashboard: React.FC = () => {
                   <div className="flex items-center gap-1.5 pt-2 border-t flex-wrap">
                     <button 
                       onClick={() => openDetailModal('Husk Sale Request Details', request)}
-                      className="text-green-600 hover:text-green-900 text-xs px-2 py-1 rounded hover:bg-green-50"
+                      className="text-gray-600 hover:text-gray-900 text-xs px-2 py-1 rounded hover:bg-gray-100"
                     >
                       View
                     </button>
                     <button 
                       onClick={() => openEditPriceModal('Husk Sale', request, 'huskSaleRequests')}
-                      className="text-blue-600 hover:text-blue-900 text-xs px-2 py-1 rounded hover:bg-blue-50"
+                      className="text-gray-600 hover:text-gray-900 text-xs px-2 py-1 rounded hover:bg-gray-100"
                     >
                       Edit
                     </button>
                     <button 
                       onClick={() => openDeleteModal('Husk Sale', request, 'huskSaleRequests')}
-                      className="text-red-600 hover:text-red-900 text-xs px-2 py-1 rounded hover:bg-red-50"
+                      className="text-gray-500 hover:text-red-600 text-xs px-2 py-1 rounded hover:bg-red-50"
                     >
                       Delete
                     </button>
@@ -2016,12 +1967,12 @@ const VintageDashboard: React.FC = () => {
               <table className="w-full">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Seller</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Phone</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Sacks</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Seller</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Phone</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Sacks</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Date</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Status</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
@@ -2046,21 +1997,21 @@ const VintageDashboard: React.FC = () => {
                         <div className="flex items-center gap-2">
                           <button 
                             onClick={() => openDetailModal('Husk Sale Request Details', request)}
-                            className="text-green-600 hover:text-green-900 inline-flex items-center gap-1"
+                            className="text-gray-600 hover:text-gray-900 inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs hover:bg-gray-100"
                           >
                             <Eye className="h-4 w-4" />
                             View
                           </button>
                           <button 
                             onClick={() => openEditPriceModal('Husk Sale', request, 'huskSaleRequests')}
-                            className="text-blue-600 hover:text-blue-900 inline-flex items-center gap-1 text-xs"
+                            className="text-gray-500 hover:text-gray-900 inline-flex items-center gap-1 rounded-md p-1.5 hover:bg-gray-100 text-xs"
                             title="Edit Status"
                           >
                             <Edit className="h-4 w-4" />
                           </button>
                           <button 
                             onClick={() => openDeleteModal('Husk Sale', request, 'huskSaleRequests')}
-                            className="text-red-600 hover:text-red-900 inline-flex items-center gap-1 text-xs"
+                            className="text-gray-500 hover:text-red-600 inline-flex items-center gap-1 rounded-md p-1.5 hover:bg-red-50 text-xs"
                             title="Delete Record"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -2084,12 +2035,12 @@ const VintageDashboard: React.FC = () => {
 
         {/* Waitlist Tab */}
         {activeTab === 'waitlist' && (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-100">
+          <div className="bg-white rounded-xl border border-gray-200/70 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
             <div className="px-4 sm:px-6 py-3 sm:py-4 border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <h2 className="text-base sm:text-lg font-semibold text-gray-900">Waitlist Entries ({allData.waitlist.length})</h2>
               <button
                 onClick={() => openExport('waitlist')}
-                className="inline-flex items-center gap-1 rounded border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:border-green-500 hover:bg-green-50 hover:text-green-700"
+                className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50"
                 title="Export this section"
               >
                 <Download className="h-3.5 w-3.5" />
@@ -2114,13 +2065,13 @@ const VintageDashboard: React.FC = () => {
                   <div className="flex items-center gap-1.5 pt-2 border-t">
                     <button 
                       onClick={() => openDetailModal('Waitlist Entry Details', entry)}
-                      className="text-green-600 hover:text-green-900 text-xs px-2 py-1 rounded hover:bg-green-50 flex-1"
+                      className="text-gray-600 hover:text-gray-900 text-xs px-2 py-1 rounded hover:bg-gray-100 flex-1"
                     >
                       View
                     </button>
                     <button 
                       onClick={() => openDeleteModal('Waitlist Entry', entry, 'waitlist')}
-                      className="text-red-600 hover:text-red-900 text-xs px-2 py-1 rounded hover:bg-red-50 flex-1"
+                      className="text-gray-500 hover:text-red-600 text-xs px-2 py-1 rounded hover:bg-red-50 flex-1"
                     >
                       Delete
                     </button>
@@ -2138,12 +2089,12 @@ const VintageDashboard: React.FC = () => {
               <table className="w-full">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Company</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Account Type</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Country</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Name</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Company</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Account Type</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Country</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Date</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
@@ -2161,14 +2112,14 @@ const VintageDashboard: React.FC = () => {
                         <div className="flex items-center gap-2">
                           <button 
                             onClick={() => openDetailModal('Waitlist Entry Details', entry)}
-                            className="text-green-600 hover:text-green-900 inline-flex items-center gap-1"
+                            className="text-gray-600 hover:text-gray-900 inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs hover:bg-gray-100"
                           >
                             <Eye className="h-4 w-4" />
                             View
                           </button>
                           <button 
                             onClick={() => openDeleteModal('Waitlist Entry', entry, 'waitlist')}
-                            className="text-red-600 hover:text-red-900 inline-flex items-center gap-1 text-xs"
+                            className="text-gray-500 hover:text-red-600 inline-flex items-center gap-1 rounded-md p-1.5 hover:bg-red-50 text-xs"
                             title="Delete Record"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -2193,7 +2144,7 @@ const VintageDashboard: React.FC = () => {
         {activeTab === 'accounts' && (
           <div className="space-y-4">
             {/* Header with stats + search */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-100">
+            <div className="bg-white rounded-xl border border-gray-200/70 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
               <div className="px-4 sm:px-6 py-3 sm:py-4 border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="bg-green-100 p-2 rounded-lg">
@@ -2230,7 +2181,7 @@ const VintageDashboard: React.FC = () => {
                   </select>
                   <button
                     onClick={() => fetchMarketplaceAccounts()}
-                    className="inline-flex items-center gap-1 rounded border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                    className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50"
                     title="Refresh accounts"
                   >
                     <RefreshCw className={`h-3.5 w-3.5 ${accountsLoading ? 'animate-spin' : ''}`} />
@@ -2241,7 +2192,7 @@ const VintageDashboard: React.FC = () => {
             </div>
 
             {/* Accounts Table */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-100">
+            <div className="bg-white rounded-xl border border-gray-200/70 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
               {accountsLoading ? (
                 <div className="flex items-center justify-center py-16">
                   <RefreshCw className="animate-spin h-6 w-6 text-green-600" />
@@ -2270,8 +2221,8 @@ const VintageDashboard: React.FC = () => {
                               <p className="text-sm font-medium text-gray-900 truncate">{account.display_name}</p>
                               <span className={`px-1.5 py-0.5 text-[10px] rounded-full whitespace-nowrap ${
                                 account.account_type === 'vendor'
-                                  ? 'bg-purple-100 text-purple-700'
-                                  : 'bg-blue-100 text-blue-700'
+                                  ? 'bg-[#6F4A32]/10 text-[#6F4A32]'
+                                  : 'bg-emerald-700/10 text-emerald-800'
                               }`}>
                                 {account.account_type === 'vendor' ? 'Vendor' : 'Buyer'}
                               </span>
@@ -2296,28 +2247,28 @@ const VintageDashboard: React.FC = () => {
                         <div className="flex items-center gap-1.5 pt-2 border-t flex-wrap">
                           <button
                             onClick={() => fetchAccountDetail(account.account_type, account.id)}
-                            className="text-green-600 hover:text-green-900 text-xs px-2 py-1 rounded hover:bg-green-50 inline-flex items-center gap-1"
+                            className="text-gray-600 hover:text-gray-900 text-xs px-2 py-1 rounded hover:bg-gray-100 inline-flex items-center gap-1"
                           >
                             <Eye className="h-3.5 w-3.5" /> Details
                           </button>
                           {account.is_active ? (
                             <button
                               onClick={() => openDeleteAccountModal(account, 'deactivate')}
-                              className="text-orange-600 hover:text-orange-900 text-xs px-2 py-1 rounded hover:bg-orange-50 inline-flex items-center gap-1"
+                              className="text-gray-500 hover:text-gray-900 text-xs px-2 py-1 rounded hover:bg-gray-100 inline-flex items-center gap-1"
                             >
                               <Shield className="h-3.5 w-3.5" /> Deactivate
                             </button>
                           ) : (
                             <button
                               onClick={() => reactivateAccount(account)}
-                              className="text-green-600 hover:text-green-900 text-xs px-2 py-1 rounded hover:bg-green-50 inline-flex items-center gap-1"
+                              className="text-gray-600 hover:text-gray-900 text-xs px-2 py-1 rounded hover:bg-gray-100 inline-flex items-center gap-1"
                             >
                               <RotateCcw className="h-3.5 w-3.5" /> Reactivate
                             </button>
                           )}
                           <button
                             onClick={() => openDeleteAccountModal(account, 'permanent')}
-                            className="text-red-600 hover:text-red-900 text-xs px-2 py-1 rounded hover:bg-red-50 inline-flex items-center gap-1"
+                            className="text-gray-500 hover:text-red-600 text-xs px-2 py-1 rounded hover:bg-red-50 inline-flex items-center gap-1"
                           >
                             <Trash2 className="h-3.5 w-3.5" /> Delete
                           </button>
@@ -2331,13 +2282,13 @@ const VintageDashboard: React.FC = () => {
                     <table className="w-full">
                       <thead className="bg-gray-50">
                         <tr>
-                          <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
-                          <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-                          <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Contact</th>
-                          <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Orders</th>
-                          <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                          <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Joined</th>
-                          <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                          <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Name</th>
+                          <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Type</th>
+                          <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Contact</th>
+                          <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Orders</th>
+                          <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Status</th>
+                          <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Joined</th>
+                          <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Actions</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-200">
@@ -2350,8 +2301,8 @@ const VintageDashboard: React.FC = () => {
                             <td className="px-6 py-4">
                               <span className={`px-2 py-1 text-xs rounded-full ${
                                 account.account_type === 'vendor'
-                                  ? 'bg-purple-100 text-purple-700'
-                                  : 'bg-blue-100 text-blue-700'
+                                  ? 'bg-[#6F4A32]/10 text-[#6F4A32]'
+                                  : 'bg-emerald-700/10 text-emerald-800'
                               }`}>
                                 {account.account_type === 'vendor' ? 'Vendor' : 'Buyer'}
                               </span>
@@ -2385,7 +2336,7 @@ const VintageDashboard: React.FC = () => {
                               <div className="flex items-center gap-1.5">
                                 <button
                                   onClick={() => fetchAccountDetail(account.account_type, account.id)}
-                                  className="text-green-600 hover:text-green-900 inline-flex items-center gap-1 text-xs"
+                                  className="text-gray-500 hover:text-gray-900 inline-flex items-center gap-1 rounded-md p-1.5 hover:bg-gray-100 text-xs"
                                   title="View details"
                                 >
                                   <Eye className="h-4 w-4" />
@@ -2393,7 +2344,7 @@ const VintageDashboard: React.FC = () => {
                                 {account.is_active ? (
                                   <button
                                     onClick={() => openDeleteAccountModal(account, 'deactivate')}
-                                    className="text-orange-600 hover:text-orange-900 inline-flex items-center gap-1 text-xs"
+                                    className="text-gray-500 hover:text-gray-900 inline-flex items-center gap-1 text-xs"
                                     title="Deactivate account"
                                   >
                                     <Shield className="h-4 w-4" />
@@ -2401,7 +2352,7 @@ const VintageDashboard: React.FC = () => {
                                 ) : (
                                   <button
                                     onClick={() => reactivateAccount(account)}
-                                    className="text-green-600 hover:text-green-900 inline-flex items-center gap-1 text-xs"
+                                    className="text-gray-500 hover:text-gray-900 inline-flex items-center gap-1 rounded-md p-1.5 hover:bg-gray-100 text-xs"
                                     title="Reactivate account"
                                   >
                                     <RotateCcw className="h-4 w-4" />
@@ -2409,7 +2360,7 @@ const VintageDashboard: React.FC = () => {
                                 )}
                                 <button
                                   onClick={() => openDeleteAccountModal(account, 'permanent')}
-                                  className="text-red-600 hover:text-red-900 inline-flex items-center gap-1 text-xs"
+                                  className="text-gray-500 hover:text-red-600 inline-flex items-center gap-1 rounded-md p-1.5 hover:bg-red-50 text-xs"
                                   title="Permanently delete"
                                 >
                                   <Trash2 className="h-4 w-4" />
@@ -2429,7 +2380,7 @@ const VintageDashboard: React.FC = () => {
 
         {/* Analytics Tab */}
         {activeTab === 'analytics' && (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-100">
+          <div className="bg-white rounded-xl border border-gray-200/70 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
             <div className="px-4 sm:px-6 py-3 sm:py-4 border-b flex flex-wrap items-center gap-3">
               <h2 className="text-base sm:text-lg font-semibold text-gray-900">Analytics</h2>
               <div className="ml-auto flex gap-1 bg-gray-100 p-1 rounded-lg">
@@ -2459,7 +2410,7 @@ const VintageDashboard: React.FC = () => {
 
         {/* Team Tab */}
         {activeTab === 'team' && (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-100">
+          <div className="bg-white rounded-xl border border-gray-200/70 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
             <div className="p-4 sm:p-6">
               <TeamPanel />
             </div>
@@ -2812,8 +2763,8 @@ const VintageDashboard: React.FC = () => {
           <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[85vh] overflow-hidden flex flex-col">
             <div className="flex items-center justify-between p-4 sm:p-6 border-b flex-shrink-0">
               <div className="flex items-center gap-3">
-                <div className={`p-2 rounded-lg ${accountDetail?.account.account_type === 'vendor' ? 'bg-purple-100' : 'bg-blue-100'}`}>
-                  <UserCircle className={`h-5 w-5 sm:h-6 sm:w-6 ${accountDetail?.account.account_type === 'vendor' ? 'text-purple-600' : 'text-blue-600'}`} />
+                <div className={`p-2 rounded-lg ${accountDetail?.account.account_type === 'vendor' ? 'bg-[#6F4A32]/10' : 'bg-emerald-700/10'}`}>
+                  <UserCircle className={`h-5 w-5 sm:h-6 sm:w-6 ${accountDetail?.account.account_type === 'vendor' ? 'text-[#6F4A32]' : 'text-emerald-800'}`} />
                 </div>
                 <div>
                   <h2 className="text-base sm:text-xl font-bold text-gray-900">{accountDetail?.account.display_name}</h2>
@@ -2867,8 +2818,8 @@ const VintageDashboard: React.FC = () => {
                     </div>
                     {/* Linked vendor for buyers who are also sellers */}
                     {accountDetail.account.linked_vendor && (
-                      <div className="mt-3 p-3 bg-purple-50 rounded-lg border border-purple-200">
-                        <p className="text-xs text-purple-700">
+                      <div className="mt-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
+                        <p className="text-xs text-gray-600">
                           <Shield className="inline h-3.5 w-3.5 mr-1" />
                           Also registered as a seller: <strong>{accountDetail.account.linked_vendor.business_name}</strong>
                           {!accountDetail.account.linked_vendor.is_active && ' (inactive)'}
@@ -2938,7 +2889,7 @@ const VintageDashboard: React.FC = () => {
                         setShowAccountDetailModal(false);
                         openDeleteAccountModal(accountDetail.account as MarketplaceAccount, 'deactivate');
                       }}
-                      className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-orange-600 text-white rounded-md hover:bg-orange-700 transition-colors inline-flex items-center gap-1"
+                      className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-gray-800 text-white rounded-md hover:bg-gray-900 transition-colors inline-flex items-center gap-1"
                     >
                       <Shield className="h-3.5 w-3.5" /> Deactivate
                     </button>
@@ -2976,7 +2927,7 @@ const VintageDashboard: React.FC = () => {
             <div className="px-4 sm:px-6 py-3 sm:py-4 border-b flex items-center justify-between">
               <h3 className="text-base sm:text-lg font-semibold text-gray-900 flex items-center gap-2">
                 {deleteAccountMode === 'deactivate' ? (
-                  <><Shield className="h-5 w-5 text-orange-600" /> Deactivate Account</>
+                  <><Shield className="h-5 w-5 text-gray-500" /> Deactivate Account</>
                 ) : (
                   <><AlertTriangle className="h-5 w-5 text-red-600" /> Delete Account</>
                 )}
@@ -3002,8 +2953,8 @@ const VintageDashboard: React.FC = () => {
                   <div className="flex items-center gap-2 mt-2">
                     <span className={`px-1.5 py-0.5 text-[10px] rounded-full ${
                       deleteAccountTarget.account_type === 'vendor'
-                        ? 'bg-purple-100 text-purple-700'
-                        : 'bg-blue-100 text-blue-700'
+                        ? 'bg-[#6F4A32]/10 text-[#6F4A32]'
+                        : 'bg-emerald-700/10 text-emerald-800'
                     }`}>
                       {deleteAccountTarget.account_type === 'vendor' ? 'Vendor' : 'Buyer'}
                     </span>
@@ -3038,7 +2989,7 @@ const VintageDashboard: React.FC = () => {
                 disabled={deleteAccountLoading}
                 className={`px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm text-white rounded-md disabled:opacity-50 inline-flex items-center gap-1 sm:gap-2 ${
                   deleteAccountMode === 'deactivate'
-                    ? 'bg-orange-600 hover:bg-orange-700'
+                    ? 'bg-gray-800 hover:bg-gray-900'
                     : 'bg-red-600 hover:bg-red-700'
                 }`}
               >

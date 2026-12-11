@@ -119,12 +119,12 @@ export const MernBlogManagement: React.FC = () => {
       {/* Header */}
       <div className="flex justify-between items-center mb-6 gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <BookOpen className="w-6 h-6 text-amber-700" />
-          <h2 className="text-2xl font-bold text-amber-900 whitespace-nowrap">Blog Management</h2>
+          <BookOpen className="w-5 h-5 text-gray-400" />
+          <h2 className="text-xl font-semibold tracking-tight text-gray-900 whitespace-nowrap">Blog Management</h2>
         </div>
         <button
           onClick={() => setShowNewBlogModal(true)}
-          className="flex items-center gap-2 bg-amber-700 text-white px-2 py-2 sm:px-4 rounded-lg hover:bg-amber-800 transition"
+          className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800"
         >
           <Plus className="w-4 h-4" />
           <span className="hidden sm:inline">New Blog</span>
@@ -137,7 +137,7 @@ export const MernBlogManagement: React.FC = () => {
           onClick={() => setActiveTab('published')}
           className={`px-4 py-2 font-medium ${
             activeTab === 'published'
-              ? 'border-b-2 border-amber-700 text-amber-700'
+              ? 'border-b-2 border-emerald-700 text-emerald-800'
               : 'text-gray-600 hover:text-gray-900'
           }`}
         >
@@ -147,7 +147,7 @@ export const MernBlogManagement: React.FC = () => {
           onClick={() => setActiveTab('drafts')}
           className={`px-4 py-2 font-medium ${
             activeTab === 'drafts'
-              ? 'border-b-2 border-amber-700 text-amber-700'
+              ? 'border-b-2 border-emerald-700 text-emerald-800'
               : 'text-gray-600 hover:text-gray-900'
           }`}
         >
@@ -166,7 +166,7 @@ export const MernBlogManagement: React.FC = () => {
       {/* Loading State */}
       {loading && (
         <div className="flex justify-center items-center py-12">
-          <Loader className="w-8 h-8 text-amber-700 animate-spin" />
+          <Loader className="w-6 h-6 text-gray-400 animate-spin" />
         </div>
       )}
 
@@ -195,14 +195,14 @@ export const MernBlogManagement: React.FC = () => {
                   <h3 className="text-lg font-bold text-gray-900 mb-2">{blog.title}</h3>
                   {blog.des && <p className="text-sm text-gray-600 mb-2">{blog.des}</p>}
                   <div className="flex gap-4 text-sm text-gray-500 mb-3">
-                    <span>📖 {blog.total_reads} reads</span>
-                    <span>❤️ {blog.total_likes} likes</span>
-                    <span>💬 {blog.total_comments} comments</span>
+                    <span>{blog.total_reads} reads</span>
+                    <span>{blog.total_likes} likes</span>
+                    <span>{blog.total_comments} comments</span>
                   </div>
                   {blog.tags.length > 0 && (
                     <div className="flex gap-2 flex-wrap mb-3">
                       {blog.tags.map((tag) => (
-                        <span key={tag} className="bg-amber-100 text-amber-700 text-xs px-2 py-1 rounded">
+                        <span key={tag} className="rounded bg-gray-100 px-2 py-1 text-xs text-gray-600">
                           #{tag}
                         </span>
                       ))}
@@ -213,7 +213,7 @@ export const MernBlogManagement: React.FC = () => {
                   <button
                     onClick={() => navigate(`/blog-editor/${blog.blog_id}`)}
                     title="Edit blog"
-                    className="flex items-center gap-2 px-3 py-1.5 bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition text-sm"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
                   >
                     <Edit className="w-4 h-4" />
                     Edit
@@ -222,7 +222,7 @@ export const MernBlogManagement: React.FC = () => {
                     <button
                       onClick={() => handlePublishBlog(blog)}
                       title="Publish blog"
-                      className="flex items-center gap-2 px-3 py-1.5 bg-green-100 text-green-700 rounded hover:bg-green-200 transition text-sm"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-700/25 bg-emerald-700/5 px-3 py-1.5 text-sm font-medium text-emerald-800 transition hover:bg-emerald-700/10"
                     >
                       <Eye className="w-4 h-4" />
                       Publish
@@ -234,7 +234,7 @@ export const MernBlogManagement: React.FC = () => {
                       setShowDeleteModal(true);
                     }}
                     title="Delete blog"
-                    className="flex items-center gap-2 px-3 py-1.5 bg-red-100 text-red-700 rounded hover:bg-red-200 transition text-sm"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-transparent px-3 py-1.5 text-sm font-medium text-gray-500 transition hover:bg-red-50 hover:text-red-600"
                   >
                     <Trash2 className="w-4 h-4" />
                     Delete
@@ -268,7 +268,7 @@ export const MernBlogManagement: React.FC = () => {
               value={newBlogTitle}
               onChange={(e) => setNewBlogTitle(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && handleCreateNewBlog()}
-              className="w-full border border-gray-300 rounded px-3 py-2 mb-4 focus:outline-none focus:ring-2 focus:ring-amber-700"
+              className="w-full border border-gray-300 rounded px-3 py-2 mb-4 focus:outline-none focus:ring-2 focus:ring-emerald-700"
               autoFocus
             />
             <div className="flex gap-2">
@@ -284,7 +284,7 @@ export const MernBlogManagement: React.FC = () => {
               <button
                 onClick={handleCreateNewBlog}
                 disabled={!newBlogTitle.trim()}
-                className="flex-1 px-4 py-2 bg-amber-700 text-white rounded hover:bg-amber-800 transition disabled:opacity-50"
+                className="flex-1 rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white transition hover:bg-emerald-800 disabled:opacity-50"
               >
                 Create
               </button>

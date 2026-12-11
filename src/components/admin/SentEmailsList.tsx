@@ -193,7 +193,7 @@ export const SentEmailsList: React.FC<SentEmailsListProps> = ({ isLoading: initi
       {mobileSidebarOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={onToggleMobileSidebar} />
-          <div className="absolute left-0 top-0 bottom-0 w-[80vw] max-w-xs bg-white border-r border-gray-200 flex flex-col min-h-full shadow-xl" style={{ borderRightColor: '#d4a574' }}>
+          <div className="absolute left-0 top-0 bottom-0 w-[80vw] max-w-xs bg-white border-r border-gray-200 flex flex-col min-h-full shadow-xl">
             <div className="flex items-center justify-between p-3 border-b border-gray-200">
               <div className="flex items-center">
                 {/* Wordmark (760×121) — height only, width follows. */}
@@ -249,7 +249,7 @@ export const SentEmailsList: React.FC<SentEmailsListProps> = ({ isLoading: initi
                         onToggleMobileSidebar?.();
                       }}
                       className={`w-full text-left px-4 py-3 rounded-xl transition ${
-                        showAllSenders ? 'bg-green-100 text-green-900 font-semibold' : 'text-gray-700 hover:bg-gray-100'
+                        showAllSenders ? 'bg-emerald-700/10 text-emerald-800 font-semibold' : 'text-gray-700 hover:bg-gray-100'
                       }`}
                     >
                       All users
@@ -266,7 +266,7 @@ export const SentEmailsList: React.FC<SentEmailsListProps> = ({ isLoading: initi
                           onToggleMobileSidebar?.();
                         }}
                         className={`w-full text-left px-4 py-3 rounded-xl transition ${
-                          selectedSender === user.sender_email ? 'bg-green-100 text-green-900 font-semibold' : 'text-gray-700 hover:bg-gray-100'
+                          selectedSender === user.sender_email ? 'bg-emerald-700/10 text-emerald-800 font-semibold' : 'text-gray-700 hover:bg-gray-100'
                         }`}
                       >
                         {user.login_email}
@@ -303,7 +303,7 @@ export const SentEmailsList: React.FC<SentEmailsListProps> = ({ isLoading: initi
 
 
       {/* Left Sidebar */}
-        <div className="hidden md:flex w-64 xl:w-72 bg-white border-r border-gray-200 flex-col h-full min-h-0" style={{ borderRightColor: '#d4a574' }}>
+        <div className="hidden md:flex w-64 xl:w-72 bg-white border-r border-gray-200 flex-col h-full min-h-0">
         <div className="flex-1 overflow-y-auto py-2">
           <nav className="space-y-1 px-2">
             {[
@@ -341,7 +341,7 @@ export const SentEmailsList: React.FC<SentEmailsListProps> = ({ isLoading: initi
                     <button
                       onClick={handleShowAllUsers}
                       className={`w-full text-left px-3 py-2 rounded-lg mb-2 transition ${
-                        showAllSenders ? 'bg-green-100 text-green-900 font-semibold' : 'text-gray-700 hover:bg-gray-100'
+                        showAllSenders ? 'bg-emerald-700/10 text-emerald-800 font-semibold' : 'text-gray-700 hover:bg-gray-100'
                       }`}
                     >
                       <span className="block truncate">All users</span>
@@ -355,7 +355,7 @@ export const SentEmailsList: React.FC<SentEmailsListProps> = ({ isLoading: initi
                         key={user.id}
                         onClick={() => handleUserSelection(user.sender_email)}
                         className={`w-full text-left px-3 py-2 rounded-lg mb-2 transition ${
-                          selectedSender === user.sender_email ? 'bg-green-100 text-green-900 font-semibold' : 'text-gray-700 hover:bg-gray-100'
+                          selectedSender === user.sender_email ? 'bg-emerald-700/10 text-emerald-800 font-semibold' : 'text-gray-700 hover:bg-gray-100'
                         }`}
                       >
                         <span className="block truncate">{user.login_email}</span>
@@ -389,14 +389,14 @@ export const SentEmailsList: React.FC<SentEmailsListProps> = ({ isLoading: initi
       <div className="flex-1 flex flex-col min-w-0 w-full max-w-full bg-white h-full min-h-0">
         {showMobileDetail ? (
           <div className="flex-1 flex flex-col min-h-0">
-            <div className="flex items-center justify-between border-b border-gray-200 p-4" style={{ borderBottomColor: '#d4a574' }}>
+            <div className="flex items-center justify-between border-b border-gray-200 p-4">
               <button
                 onClick={() => setSelectedEmail(null)}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-gray-700 hover:text-gray-900"
               >
                 ← Back
               </button>
-              <h3 className="font-bold text-lg" style={{ color: '#8b5e47' }}>
+              <h3 className="text-base font-semibold text-gray-900">
                 Email Details
               </h3>
               <div className="flex items-center gap-2">
@@ -435,8 +435,13 @@ export const SentEmailsList: React.FC<SentEmailsListProps> = ({ isLoading: initi
               )}
               <div>
                 <label className="block text-xs font-semibold text-gray-600 uppercase mb-2">Status</label>
-                <div className="inline-block text-sm px-3 py-1.5 rounded-full text-white font-semibold"
-                  style={{ backgroundColor: selectedEmail?.status === 'delivered' ? '#618A42' : selectedEmail?.status === 'failed' ? '#dc2626' : '#f59e0b' }}
+                <div className={`inline-block rounded-full px-3 py-1 text-sm font-medium ${
+                  selectedEmail?.status === 'delivered'
+                    ? 'bg-emerald-700/10 text-emerald-800'
+                    : selectedEmail?.status === 'failed'
+                    ? 'bg-red-50 text-red-700'
+                    : 'bg-gray-100 text-gray-600'
+                }`}
                 >
                   {selectedEmail?.status ? selectedEmail.status.charAt(0).toUpperCase() + selectedEmail.status.slice(1) : ''}
                 </div>
@@ -475,7 +480,7 @@ export const SentEmailsList: React.FC<SentEmailsListProps> = ({ isLoading: initi
         ) : (
           <>
             {/* Search Bar */}
-            <div className="border-b border-gray-200 p-4 min-w-0 w-full max-w-full" style={{ borderBottomColor: '#d4a574' }}>
+            <div className="border-b border-gray-200 p-4 min-w-0 w-full max-w-full">
               <input
                 type="text"
                 placeholder="Search emails by subject, sender, or recipient..."
@@ -514,10 +519,11 @@ export const SentEmailsList: React.FC<SentEmailsListProps> = ({ isLoading: initi
                     <div
                       key={email.id}
                       onClick={() => setSelectedEmail(email)}
-                      className={`border-b border-gray-100 w-full min-w-0 max-w-full overflow-hidden px-4 sm:px-6 py-4 hover:bg-gray-50 cursor-pointer transition ${
-                        selectedEmail?.id === email.id ? 'bg-blue-50' : ''
+                      className={`w-full min-w-0 max-w-full cursor-pointer overflow-hidden border-b border-gray-100 px-4 py-4 transition sm:px-6 ${
+                        selectedEmail?.id === email.id
+                          ? 'bg-gray-50 shadow-[inset_2px_0_0_0_#17AD10]'
+                          : 'hover:bg-gray-50'
                       }`}
-                      style={selectedEmail?.id === email.id ? { backgroundColor: '#f0e5d8' } : {}}
                     >
                       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-2 gap-3 min-w-0">
                         <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -528,7 +534,7 @@ export const SentEmailsList: React.FC<SentEmailsListProps> = ({ isLoading: initi
 
                           {/* From Address */}
                           <div className="flex-1 min-w-0 overflow-hidden">
-                            <p className="font-semibold truncate break-all" style={{ color: '#8b5e47' }}>
+                            <p className="font-semibold truncate break-all text-gray-900">
                               {email.from_address}
                             </p>
                             <p className="text-sm text-gray-600 break-words whitespace-normal">
@@ -567,7 +573,7 @@ export const SentEmailsList: React.FC<SentEmailsListProps> = ({ isLoading: initi
 
                 {/* Pagination */}
                 {totalPages > 1 && (
-                  <div className="border-t border-gray-200 px-6 py-3 flex items-center justify-between" style={{ borderTopColor: '#d4a574' }}>
+                  <div className="border-t border-gray-200 px-6 py-3 flex items-center justify-between">
                     <div className="text-sm text-gray-600">
                       Page {page} of {totalPages} ({totalEmails} total)
                     </div>
@@ -597,18 +603,18 @@ export const SentEmailsList: React.FC<SentEmailsListProps> = ({ isLoading: initi
 
       {/* Email Detail Panel (Right Side) */}
       {selectedEmail && (
-        <div className="hidden md:flex w-[36rem] border-l border-gray-200 bg-white overflow-y-auto flex flex-col" style={{ borderLeftColor: '#d4a574' }}>
+        <div className="hidden md:flex w-[36rem] border-l border-gray-200 bg-white overflow-y-auto flex flex-col">
           {/* Detail Header */}
-          <div className="border-b border-gray-200 p-4 sticky top-0 bg-white" style={{ borderBottomColor: '#d4a574' }}>
+          <div className="border-b border-gray-200 p-4 sticky top-0 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="font-bold text-lg" style={{ color: '#8b5e47' }}>
+              <h3 className="text-base font-semibold text-gray-900">
                 Email Details
               </h3>
               <div className="flex items-center gap-2">
                 {currentUser?.role === 'admin' && (
                   <button
                     onClick={() => handleDeleteEmailClick(selectedEmail.id)}
-                    className="bg-red-600 text-white px-3 py-1 rounded-md text-sm hover:bg-red-700"
+                    className="inline-flex items-center justify-center rounded-lg border border-red-200 bg-white px-3 py-1.5 text-sm font-medium text-red-600 transition hover:bg-red-50 hover:border-red-300"
                   >
                     Delete
                   </button>
@@ -651,8 +657,13 @@ export const SentEmailsList: React.FC<SentEmailsListProps> = ({ isLoading: initi
             {/* Status */}
             <div>
               <label className="block text-xs font-semibold text-gray-600 uppercase mb-2">Status</label>
-              <div className="inline-block text-sm px-3 py-1.5 rounded-full text-white font-semibold"
-                style={{ backgroundColor: selectedEmail.status === 'delivered' ? '#618A42' : selectedEmail.status === 'failed' ? '#dc2626' : '#f59e0b' }}
+              <div className={`inline-block rounded-full px-3 py-1 text-sm font-medium ${
+                selectedEmail.status === 'delivered'
+                  ? 'bg-emerald-700/10 text-emerald-800'
+                  : selectedEmail.status === 'failed'
+                  ? 'bg-red-50 text-red-700'
+                  : 'bg-gray-100 text-gray-600'
+              }`}
               >
                 {selectedEmail.status.charAt(0).toUpperCase() + selectedEmail.status.slice(1)}
               </div>
