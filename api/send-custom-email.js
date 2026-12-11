@@ -490,6 +490,25 @@ export default async function handler(req, res) {
     const result = await resend.emails.send(emailData);
     const emailStatus = determineEmailStatus(result);
 
+    // `resend.emails.send()` does NOT throw on API errors — it resolves to
+    // `{ data: null, error: { name, message, statusCode } }`. Previously this
+    // error was discarded entirely: no log line, nothing persisted, and the
+    // handler still answered 200 `success: true`, so the dashboard toasted
+    // "Email sent successfully!" while the row it had just written said
+    // "Failed". Keep the reason now — it is the only way to tell a revoked key
+    // from an unverified domain from a quota hit.
+    const sendError = result?.error || null;
+    if (sendError) {
+      console.error('[send-custom-email] Resend rejected the send:', {
+        name: sendError.name,
+        message: sendError.message,
+        statusCode: sendError.statusCode,
+        from: safeFromDomain,
+        to: recipients,
+        template: templateUsed,
+      });
+    }
+
     let logResult = null;
     if (supabase) {
       // The envelope `from` stays on our own verified domain — a client-supplied
@@ -527,6 +546,24 @@ export default async function handler(req, res) {
         console.error('[send-custom-email] unexpected log error:', logError?.message);
         logResult = { success: false, error: logError?.message };
       }
+    }
+
+    // A rejected send must not look like a success. The log row above is kept
+    // (so the Failed folder still shows the attempt) but the caller now gets a
+    // real error instead of a green toast over a dead mail.
+    if (sendError) {
+      return res.status(502).json({
+        success: false,
+        error: `Resend rejected the message: ${sendError.message || sendError.name || 'unknown error'}`,
+        status: emailStatus,
+        resend_error: {
+          name: sendError.name || null,
+          message: sendError.message || null,
+          statusCode: sendError.statusCode || null,
+        },
+        template_used: templateUsed,
+        log: logResult,
+      });
     }
 
     return res.status(200).json({

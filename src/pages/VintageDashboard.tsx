@@ -586,6 +586,11 @@ const VintageDashboard: React.FC = () => {
       if (json.success) {
         setShowDeleteAccountModal(false);
         fetchMarketplaceAccounts(); // Refresh list
+        // A permanent delete also removes the Clerk credential. The server
+        // reports the outcome so the admin knows whether a login was found.
+        if (action === 'delete' && json.message) {
+          alert(json.message);
+        }
       } else {
         alert(`Failed: ${json.error}`);
       }
@@ -904,54 +909,65 @@ const VintageDashboard: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="bg-white shadow-sm border-b">
+      <div className="bg-white border-b border-gray-200/80 shadow-[0_1px_2px_rgba(31,22,17,0.04)]">
         <div className="px-3 sm:px-4 lg:px-6">
-          <div className="flex items-center justify-between h-14 sm:h-16">
+          <div className="flex items-center justify-between h-16">
             <div className="flex items-center min-w-0 gap-2 sm:gap-3">
               {/* Mobile Menu Button */}
               <button
                 onClick={() => setShowMobileMenu(!showMobileMenu)}
-                className="md:hidden text-gray-600 hover:text-gray-900 flex-shrink-0"
+                className="md:hidden -ml-1 rounded-lg p-2 text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 flex-shrink-0"
                 title="Menu"
+                aria-label="Open menu"
               >
-                <Menu className="h-6 w-6" />
+                <Menu className="h-5 w-5" />
               </button>
-              {/* Logo */}
-              <img src={Logo} alt="Coconoto" className="h-16 w-16 md:h-20 md:w-20 lg:h-24 lg:w-24 object-contain flex-shrink-0" />
+              {/* Logo_1.png is a 760×121 wordmark (6.28:1). The old h-24 w-24 box
+                  letterboxed it into a ~96×15px smudge. Height only, width follows. */}
+              <img
+                src={Logo}
+                alt="Coconoto"
+                className="h-5 sm:h-8 lg:h-9 w-auto object-contain flex-shrink-0"
+              />
+              <span className="hidden sm:inline-flex items-center rounded-full bg-emerald-700/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-800 flex-shrink-0">
+                Admin
+              </span>
             </div>
-            <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
               <button
                 onClick={() => openExport()}
-                className="bg-white text-green-700 border border-green-600 px-2 sm:px-4 py-1.5 sm:py-2 rounded-md hover:bg-green-50 transition-colors inline-flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2 sm:px-3 py-2 text-xs sm:text-sm font-medium text-gray-700 transition hover:border-gray-300 hover:bg-gray-50"
                 title="Export dashboard data for the data team"
+                aria-label="Export dashboard data"
               >
                 <Download className="h-4 w-4" />
+                {/* Icon-only below sm — the label was colliding with Refresh on
+                    a 390px header once the wordmark took its true width. */}
                 <span className="hidden sm:inline">Export Data</span>
-                <span className="sm:hidden">Export</span>
               </button>
               <button
                 onClick={handleRefresh}
-                className="bg-green-600 text-white px-2 sm:px-4 py-1.5 sm:py-2 rounded-md hover:bg-green-700 transition-colors inline-flex items-center gap-1 sm:gap-2 text-xs sm:text-sm"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800"
                 title="Refresh data"
               >
                 <RefreshCw className="h-4 w-4" />
                 <span className="hidden sm:inline">Refresh</span>
               </button>
               <button
+                onClick={() => navigate('/tweetit')}
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-emerald-700/30 bg-emerald-700/5 px-3 py-2 text-sm font-medium text-emerald-800 transition hover:bg-emerald-700/10"
+                title="Email Center"
+              >
+                <Plus className="h-4 w-4" />
+                <span>Email Center</span>
+              </button>
+              <button
                 onClick={handleLogout}
-                className="bg-red-600 text-white px-2 sm:px-4 py-1.5 sm:py-2 rounded-md hover:bg-red-700 transition-colors inline-flex items-center gap-1 sm:gap-2 text-xs sm:text-sm"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-medium text-red-600 transition hover:bg-red-50"
                 title="Logout"
               >
                 <LogOut className="h-4 w-4" />
                 <span className="hidden sm:inline">Logout</span>
-              </button>
-              <button
-                onClick={() => navigate('/tweetit')}
-                className="bg-green-600 text-white px-2 sm:px-4 py-1.5 sm:py-2 rounded-md hover:bg-green-700 transition-colors inline-flex items-center gap-1 sm:gap-2 text-xs sm:text-sm"
-                title="Email Center"
-              >
-                <Plus className="h-4 w-4" />
-                <span className="hidden sm:inline">Email Center</span>
               </button>
             </div>
           </div>
@@ -962,7 +978,7 @@ const VintageDashboard: React.FC = () => {
       {showMobileMenu && (
         <div className="md:hidden fixed inset-0 bg-black bg-opacity-50 z-40" onClick={() => setShowMobileMenu(false)} />
       )}
-      <div className={`md:hidden fixed left-0 top-14 bottom-0 w-56 bg-white z-50 transform transition-transform duration-300 ease-in-out overflow-y-auto ${
+      <div className={`md:hidden fixed left-0 top-16 bottom-0 w-56 bg-white z-50 transform transition-transform duration-300 ease-in-out overflow-y-auto ${
         showMobileMenu ? 'translate-x-0' : '-translate-x-full'
       }`}>
         <nav className="p-4 space-y-1">
@@ -990,8 +1006,8 @@ const VintageDashboard: React.FC = () => {
                 }}
                 className={`w-full text-left px-4 py-3 rounded-lg flex items-center gap-2 transition-colors ${
                   activeTab === tab.id
-                    ? 'bg-green-100 text-green-600 font-semibold'
-                    : 'text-gray-700 hover:bg-gray-100'
+                    ? 'bg-emerald-700/10 text-emerald-800 font-semibold'
+                    : 'text-gray-700 hover:bg-gray-50'
                 }`}
               >
                 <Icon className="h-5 w-5 flex-shrink-0" />
@@ -1003,9 +1019,14 @@ const VintageDashboard: React.FC = () => {
       </div>
 
       {/* Desktop Navigation - Centered */}
-      <div className="hidden md:block bg-white border-b sticky top-0 z-30">
-        <div className="px-3 sm:px-4 lg:px-6">
-          <nav className="flex justify-center flex-wrap gap-1" aria-label="Tabs">
+      <div className="hidden md:block bg-white border-b border-gray-200/80 sticky top-0 z-30">
+        <div className="px-2 sm:px-4 lg:px-5">
+          {/* 11 tabs wrapped onto two or three lines on tablet widths. Let the
+              strip scroll horizontally instead so the bar stays one row tall. */}
+          <nav
+            className="flex justify-start lg:justify-center gap-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            aria-label="Tabs"
+          >
             {[
               { id: 'overview', name: 'Overview', icon: BarChart3 },
               { id: 'blog', name: 'Blog', icon: BookOpen },
@@ -1027,11 +1048,11 @@ const VintageDashboard: React.FC = () => {
                   onClick={() => setActiveTab(tab.id)}
                   className={`${
                     activeTab === tab.id
-                      ? 'border-green-500 text-green-600'
-                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                  } py-3 sm:py-4 px-2 sm:px-4 border-b-2 font-medium text-xs sm:text-sm inline-flex items-center gap-1 sm:gap-2 transition-colors`}
+                      ? 'border-emerald-700 text-emerald-800 bg-emerald-700/[0.06]'
+                      : 'border-transparent text-gray-500 hover:text-gray-800 hover:border-gray-300'
+                  } py-3 sm:py-4 px-2 sm:px-3 border-b-2 font-medium text-xs sm:text-sm inline-flex items-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-t-lg transition-colors`}
                 >
-                  <Icon className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" />
+                  <Icon className="h-4 w-4 flex-shrink-0" />
                   <span>{tab.name}</span>
                 </button>
               );
@@ -2998,7 +3019,7 @@ const VintageDashboard: React.FC = () => {
                   <div className="text-xs space-y-1">
                     <p className="text-red-600 font-medium flex items-center gap-1">
                       <AlertTriangle className="h-3.5 w-3.5 inline" />
-                      This will permanently delete the account and all related data (orders, products, profile).
+                      This will permanently delete the account and all related data (orders, products, profile), including the Clerk login for this email.
                     </p>
                     <p className="text-red-600 font-medium">This action CANNOT be undone.</p>
                   </div>

@@ -227,7 +227,7 @@ export const SentEmailsList: React.FC<SentEmailsListProps> = ({ isLoading: initi
                       }}
                       className={`w-full text-left px-4 py-3 rounded-xl transition ${
                         currentFolder === folder.value
-                          ? 'font-semibold text-white bg-green-600'
+                          ? 'font-semibold text-emerald-800 bg-emerald-700/10'
                           : 'text-gray-700 hover:bg-gray-100'
                       }`}
                     >
@@ -303,7 +303,7 @@ export const SentEmailsList: React.FC<SentEmailsListProps> = ({ isLoading: initi
 
 
       {/* Left Sidebar */}
-        <div className="hidden md:flex w-96 bg-white border-r border-gray-200 flex-col h-full min-h-0" style={{ borderRightColor: '#d4a574' }}>
+        <div className="hidden md:flex w-64 xl:w-72 bg-white border-r border-gray-200 flex-col h-full min-h-0" style={{ borderRightColor: '#d4a574' }}>
         <div className="flex-1 overflow-y-auto py-2">
           <nav className="space-y-1 px-2">
             {[
@@ -317,16 +317,11 @@ export const SentEmailsList: React.FC<SentEmailsListProps> = ({ isLoading: initi
                   setCurrentFolder(folder.value as any);
                   setPage(1);
                 }}
-                className={`w-full text-left px-4 py-2 rounded-lg transition ${
+                className={`w-full text-left px-3.5 py-2 rounded-lg transition ${
                   currentFolder === folder.value
-                    ? 'font-semibold text-white'
+                    ? 'font-semibold text-emerald-800 bg-emerald-700/10'
                     : 'text-gray-700 hover:bg-gray-100'
                 }`}
-                style={
-                  currentFolder === folder.value
-                    ? { backgroundColor: '#8CC63F' }
-                    : {}
-                }
               >
                 {folder.label}
               </button>
@@ -408,7 +403,7 @@ export const SentEmailsList: React.FC<SentEmailsListProps> = ({ isLoading: initi
                 {currentUser?.role === 'admin' && selectedEmail && (
                   <button
                     onClick={() => handleDeleteEmailClick(selectedEmail.id)}
-                    className="inline-flex items-center justify-center px-3 py-1.5 rounded-md bg-red-600 text-white text-sm hover:bg-red-700"
+                    className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg border border-red-200 bg-white text-red-600 text-sm font-medium hover:bg-red-50 hover:border-red-300 transition"
                   >
                     Delete
                   </button>
@@ -560,8 +555,7 @@ export const SentEmailsList: React.FC<SentEmailsListProps> = ({ isLoading: initi
                       {email.email_type && (
                         <div className="ml-0 md:ml-9 mt-2">
                           <span
-                            className="inline-block text-xs px-2 py-1 rounded-full text-white"
-                            style={{ backgroundColor: '#8CC63F' }}
+                            className="inline-block text-xs px-2 py-1 rounded-full font-medium bg-emerald-700/10 text-emerald-800"
                           >
                             {email.email_type.replace(/_/g, ' ')}
                           </span>

@@ -151,9 +151,10 @@ const TweetitLogin: React.FC = () => {
             <div className="bg-white/85 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/60 p-7 sm:p-10">
               {/* Logo */}
               <div className="flex flex-col items-center mb-7">
-                <div className="h-20 w-20 rounded-3xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center mb-4 shadow-lg ring-4 ring-emerald-100">
-                  <img src={Logo} alt="Tweetit Logo" className="h-14 w-14 object-contain" />
-                </div>
+                {/* Logo_1.png is a 760×121 wordmark. The old 80×80 gradient tile
+                    forced it into a square and letterboxed it to ~80×13px, so it
+                    read as a smudge. Show the wordmark at its own ratio instead. */}
+                <img src={Logo} alt="Coconoto" className="h-9 w-auto object-contain mb-5" />
                 <h2 className="text-2xl font-bold text-gray-900 tracking-tight">Tweetit Email Portal</h2>
                 <p className="text-sm text-gray-500 mt-1">Login with your Coconoto email user account.</p>
               </div>

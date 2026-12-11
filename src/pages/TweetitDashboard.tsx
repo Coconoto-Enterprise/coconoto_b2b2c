@@ -245,6 +245,9 @@ const TweetitDashboard: React.FC = () => {
         setShowComposer(false);
         setRefreshKey((k) => k + 1);
       } else {
+        // A rejected send still writes a "failed" log row, so refresh the list
+        // to make the attempt (and the Failed filter) match what just happened.
+        setRefreshKey((k) => k + 1);
         showToast('error', `Failed to send email: ${data.error}`);
       }
     } catch (err) {
@@ -296,7 +299,7 @@ const TweetitDashboard: React.FC = () => {
               {currentUser.role === 'admin' && (
                 <button
                   onClick={() => setShowUserManager(true)}
-                  className="hidden lg:inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-full text-sm font-medium transition shadow-sm hover:shadow-md"
+                  className="hidden lg:inline-flex items-center gap-2 border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:border-gray-300 px-4 py-2 rounded-full text-sm font-medium transition"
                 >
                   <Users className="h-4 w-4" />
                   Manage Users
@@ -305,8 +308,9 @@ const TweetitDashboard: React.FC = () => {
               {currentUser.role === 'admin' && (
                 <button
                   onClick={() => setShowUserManager(true)}
-                  className="lg:hidden inline-flex items-center justify-center h-10 w-10 rounded-full bg-indigo-600 text-white shadow-sm"
+                  className="lg:hidden inline-flex items-center justify-center h-10 w-10 rounded-full border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 transition"
                   title="Manage Users"
+                  aria-label="Manage Users"
                 >
                   <Users className="h-4 w-4" />
                 </button>
@@ -320,8 +324,9 @@ const TweetitDashboard: React.FC = () => {
               </button>
               <button
                 onClick={handleLogout}
-                className="inline-flex items-center gap-2 bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 border border-red-200/70 px-3 sm:px-4 py-2 rounded-full text-sm font-medium transition"
+                className="inline-flex items-center gap-2 text-gray-600 hover:text-red-600 hover:bg-red-50 border border-transparent px-3 sm:px-4 py-2 rounded-full text-sm font-medium transition"
                 title="Logout"
+                aria-label="Logout"
               >
                 <LogOut className="h-4 w-4" />
                 <span className="hidden sm:inline">Logout</span>
